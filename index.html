@@ -39,7 +39,10 @@
 
       <div id="availabilityControl">
         <span id="availabilityStatus"></span>
-        <button type="button" id="availabilityButton" class="is-closed">
+        <button
+          type="button"
+          id="availabilityButton"
+          class="is-closed">
         </button>
       </div>
     </section>
@@ -72,7 +75,11 @@
       </div>
 
       <div class="filters">
-        <input class="control search" id="search" type="search" placeholder="Search IGN, weapon, role...">
+        <input
+          class="control search"
+          id="search"
+          type="search"
+          placeholder="Search IGN, weapon, role...">
 
         <select class="control" id="roleFilter">
           <option value="">All roles</option>
@@ -85,7 +92,10 @@
         </select>
       </div>
 
-      <button class="btn remove-btn" type="button" id="removeAllRegistrationsButton"
+      <button
+        class="btn remove-btn"
+        type="button"
+        id="removeAllRegistrationsButton"
         onclick="adminRemoveAllRegistrations()">
         REMOVE ALL REGISTRATIONS
       </button>
@@ -100,7 +110,10 @@
       </div>
     </div>
 
-    <section class="roster" id="roster" aria-live="polite">
+    <section
+      class="roster"
+      id="roster"
+      aria-live="polite">
     </section>
 
     <!-- FOOTER -->
@@ -111,7 +124,12 @@
   </main>
 
   <!-- REGISTER MODAL -->
-  <div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div
+    class="modal-backdrop"
+    id="registerModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle">
 
     <div class="modal">
 
@@ -142,25 +160,12 @@
   </div>
 
   <!-- TRANSFER MODAL -->
-  <div class="modal-backdrop" id="transferModal" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
-
-    <div class="modal">
-
-      <h3 id="transferModalTitle">TRANSFER ROSTER</h3>
-
-      <p>
-        Move your registration to another available roster slot.
-      </p>
-
-
-    </div>
-
-  </div>
-  </div>
-
-  <!-- ADMIN REMOVE MODAL -->
-  <!-- TRANSFER MODAL -->
-  <div class="modal-backdrop" id="transferModal" role="dialog" aria-modal="true" aria-labelledby="transferModalTitle">
+  <div
+    class="modal-backdrop"
+    id="transferModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="transferModalTitle">
 
     <div class="modal">
 
@@ -174,21 +179,12 @@
         CURRENT PLAYER:
         <strong id="transferCurrentIGN"></strong>
       </div>
-
-      <label for="transferTargetSlot">
-        DESTINATION ROSTER
-      </label>
-
-      <select id="transferTargetSlot">
-        <option value="">Select an available slot</option>
-      </select>
-
       <div id="transferFeedback" class="feedback"></div>
 
       <div class="modal-actions">
 
         <button class="btn" type="button" id="cancelTransfer">
-          CANCEL
+          Cancel
         </button>
 
         <button class="btn primary" type="button" id="confirmTransfer">
@@ -200,6 +196,58 @@
     </div>
   </div>
 
-</body>
+  <!-- ADMIN REMOVE MODAL -->
+  <div
+    id="removeModal"
+    class="remove-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="removeModalTitle">
 
+    <div class="remove-modal-box">
+
+      <div class="remove-icon">⚔</div>
+
+      <h2 id="removeModalTitle">REMOVE REGISTRATION</h2>
+
+      <p class="remove-warning">
+        You are about to remove this player's roster registration.
+      </p>
+
+      <div class="remove-player-info">
+        <span>PLAYER</span>
+        <strong id="removePlayerIGN">Player IGN</strong>
+
+        <span>WEAPON</span>
+        <strong id="removePlayerWeapon">Weapon</strong>
+      </div>
+
+      <label for="removeAdminPassword">
+        ADMIN PASSWORD
+      </label>
+
+      <input
+        type="password"
+        id="removeAdminPassword"
+        placeholder="Enter your admin password"
+        autocomplete="current-password">
+
+      <p id="removeFeedback"></p>
+
+      <div class="remove-actions">
+
+        <button type="button" id="cancelRemove">
+          CANCEL
+        </button>
+
+        <button type="button" id="confirmRemove">
+          CONFIRM REMOVAL
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+</body>
 </html>
