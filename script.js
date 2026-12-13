@@ -766,7 +766,6 @@ $("transferModal").addEventListener("click", event => {
 });
 
 
-$("search").addEventListener("input", render);
 $("roleFilter").addEventListener("change", render);
 $("statusFilter").addEventListener("change", render);
 
