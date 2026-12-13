@@ -275,7 +275,8 @@ h1 {
 
 .roster {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(300px, 450px));
+    justify-content: center;
     gap: 12px;
 }
 
@@ -460,8 +461,9 @@ h1 {
     margin-top: 25px;
     padding-top: 17px;
     border-top: 1px solid #ffffff12;
-    color: #738194;
-    font-size: 11px;
+    color: #ffffff;
+    font-size: 25px;
+    font-weight: bold;
     display: flex;
     justify-content: space-between;
     gap: 12px;
@@ -484,11 +486,11 @@ h1 {
 }
 
 .modal {
-    width: min(100%, 430px);
+    width: min(100%, 300px);
     background: #17202b;
     border: 1px solid #48576a;
-    border-radius: 15px;
-    padding: 22px;
+    border-radius: 12px;
+    padding: 16px;
     box-shadow: 0 25px 80px #000c;
 }
 
@@ -673,11 +675,11 @@ h1 {
 
 .remove-modal-box {
     width: 100%;
-    max-width: 420px;
+    max-width: 200px;
     background: #17191e;
     border: 1px solid rgba(201, 160, 76, 0.4);
-    border-radius: 14px;
-    padding: 30px;
+    border-radius: 12px;
+    padding: 20px;
     box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
     animation: removeModalIn 0.2s ease;
 }
@@ -966,4 +968,18 @@ h1 {
     #availabilityButton.is-open::before {
         transform: translateX(26px);
     }
+}
+
+#registerModal .modal {
+    width: 20%;
+    max-width: 320px;
+    padding: 16px;
+    margin: auto;
+}
+
+/* REMOVE REGISTRATION MODAL */
+#removeModal .remove-modal-box {
+    width: 20%;
+    max-width: 320px;
+    padding: 20px;
 }

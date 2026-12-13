@@ -100,10 +100,6 @@ function updateAvailabilityUI() {
 
         button.classList.toggle("is-open", registrationAvailable);
         button.classList.toggle("is-closed", !registrationAvailable);
-
-        status.textContent = registrationAvailable
-            ? "REGISTRATION IS OPEN"
-            : "REGISTRATION IS CLOSED";
     } else {
         control.style.display = "none";
     }
@@ -145,8 +141,11 @@ async function toggleAvailability() {
         console.error("Availability update error:", error);
 
         const status = $("availabilityStatus");
+
         if (status) {
-            status.textContent = error.message;
+            status.textContent = registrationAvailable
+                ? "REGISTRATION OPEN"
+                : "REGISTRATION CLOSED";
         }
 
     } finally {
@@ -172,11 +171,13 @@ const esc = value =>
 function updateStats() {
     const filled = roster.filter(p => p.ign.trim()).length;
 
-    $("totalSlots").textContent = roster.length;
-    $("filledSlots").textContent = filled;
-    $("openSlots").textContent = roster.length - filled;
-    $("onlineSlots").textContent =
-        roster.filter(p => p.online).length;
+    const totalSlots = $("totalSlots");
+    const filledSlots = $("filledSlots");
+    const openSlots = $("openSlots");
+
+    if (totalSlots) totalSlots.textContent = roster.length;
+    if (filledSlots) filledSlots.textContent = filled;
+    if (openSlots) openSlots.textContent = roster.length - filled;
 }
 
 function populateRoles() {
@@ -228,9 +229,6 @@ function render() {
         activeParty === "all"
             ? "All assigned roles and equipment"
             : "Assigned roles and equipment";
-
-    $("visibleCount").textContent =
-        `${list.length} SLOT${list.length === 1 ? "" : "S"}`;
 
     $("roster").innerHTML = list.length
         ? list.map(cardHTML).join("")
