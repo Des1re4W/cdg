@@ -175,8 +175,6 @@ function updateStats() {
     $("totalSlots").textContent = roster.length;
     $("filledSlots").textContent = filled;
     $("openSlots").textContent = roster.length - filled;
-    $("onlineSlots").textContent =
-        roster.filter(p => p.online).length;
 }
 
 function populateRoles() {

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,8 +17,8 @@
     <div class="topinner">
       <div class="brand">
         <div class="crest">
-    <img src="logo.png" alt="Guild Crest">
-</div>
+          <img src="logo.png" alt="Guild Crest">
+        </div>
         <div>Coup De Grace</div>
       </div>
   </header>
@@ -28,7 +29,7 @@
       </div>
       <div id="availabilityControl">
         <span id="availabilityStatus">
-               REGISTRATION IS CLOSED
+          REGISTRATION IS CLOSED
         </span>
         <button type="button" id="availabilityButton" class="is-closed">
           OPEN REGISTRATION
@@ -37,10 +38,20 @@
     </section>
 
     <section class="stats">
-      <div class="stat"><strong id="totalSlots">40</strong><span>Total slots</span></div>
-      <div class="stat"><strong id="filledSlots">0</strong><span>IGN registered</span></div>
-      <div class="stat"><strong id="openSlots">40</strong><span>Open slots</span></div>
-      <div class="stat"><strong id="onlineSlots">0</strong><span>Online</span></div>
+      <div class="stat">
+        <strong id="totalSlots">40</strong>
+        <span>Total slots</span>
+      </div>
+
+      <div class="stat">
+        <strong id="filledSlots">0</strong>
+        <span>IGN registered</span>
+      </div>
+
+      <div class="stat">
+        <strong id="openSlots">40</strong>
+        <span>Open slots</span>
+      </div>
     </section>
 
     <div class="toolbar">
@@ -60,7 +71,8 @@
           <option value="open">Available</option>
         </select>
       </div>
-      <button class="btn remove-btn" type="button" id="removeAllRegistrationsButton" onclick="adminRemoveAllRegistrations()">
+      <button class="btn remove-btn" type="button" id="removeAllRegistrationsButton"
+        onclick="adminRemoveAllRegistrations()">
         REMOVE ALL REGISTRATIONS
       </button>
     </div>
@@ -69,7 +81,6 @@
         <h2 id="sectionTitle">PARTY 1</h2>
         <p id="sectionSubtitle">Assigned roles and equipment</p>
       </div>
-      <div class="count" id="visibleCount"></div>
     </div>
     <section class="roster" id="roster" aria-live="polite"></section>
     <footer class="footer"><span>Guild Command · Roster interface</span><span>Frontend demo · Connect your own backend
