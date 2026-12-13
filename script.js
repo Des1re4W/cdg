@@ -636,7 +636,7 @@ function openTransfer() {
     const availableSlots = roster.filter(p =>
         !p.ign.trim() &&
         !(p.party === currentSlot.party &&
-          p.slot === currentSlot.slot)
+            p.slot === currentSlot.slot)
     );
 
     select.innerHTML =
@@ -663,6 +663,64 @@ function closeTransfer() {
 
     $("transferTargetSlot").value = "";
     $("transferPassword").value = "";
+}
+let transferring = false;
+
+async function submitTransfer() {
+    if (transferring) return;
+
+    const destination = $("transferTargetSlot").value;
+    const password = $("transferPassword").value;
+    const btn = $("confirmTransfer");
+    const feedback = $("transferFeedback");
+
+    if (!destination || !password) {
+        feedback.textContent = "Please select a slot and enter your password.";
+        feedback.className = "feedback error";
+        return;
+    }
+
+    const [party, slot] = destination.split("-").map(Number);
+    const targetPlayer = roster.find(p => p.party === party && p.slot === slot);
+
+    if (!targetPlayer || targetPlayer.ign.trim()) {
+        feedback.textContent = "This roster slot is no longer available.";
+        feedback.className = "feedback error";
+        return;
+    }
+
+    transferring = true;
+    btn.disabled = true;
+    btn.textContent = "TRANSFERRING...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc("transfer_roster_registration", {
+            p_current_ign: currentUser.ign,
+            p_current_password: password,
+            p_target_party: party,
+            p_target_slot: slot,
+            p_target_weapon: targetPlayer.weapon
+        });
+
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.message || "Transfer failed.");
+
+        feedback.textContent = "Registration transferred successfully!";
+        feedback.className = "feedback success";
+        btn.textContent = "SUCCESS";
+
+        await loadRoster();
+        setTimeout(closeTransfer, 1500);
+
+    } catch (error) {
+        console.error("Transfer error:", error);
+        feedback.textContent = error.message;
+        feedback.className = "feedback error";
+        btn.disabled = false;
+        btn.textContent = "Confirm Transfer";
+    } finally {
+        transferring = false;
+    }
 }
 
 async function submitTransfer() {
@@ -731,18 +789,6 @@ async function submitTransfer() {
     }
 }
 
-$("cancelTransfer").addEventListener("click", closeTransfer);
-
-$("confirmTransfer").addEventListener(
-    "click",
-    submitTransfer
-);
-
-$("transferModal").addEventListener("click", event => {
-    if (event.target === $("transferModal")) {
-        closeTransfer();
-    }
-});
 
 $("cancelTransfer").addEventListener("click", closeTransfer);
 
