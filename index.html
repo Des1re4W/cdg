@@ -109,17 +109,19 @@
   </div>
   <div class="modal-backdrop" id="transferModal">
     <div class="modal">
-      <h3>TRANSFER REGISTRATION</h3>
+      <h3>TRANSFER ROSTER</h3>
 
-      <p>Transfer your existing roster slot to another player.</p>
+      <p>Move your registration to another available roster slot.</p>
 
       <div class="logged-in-player">
         CURRENT PLAYER:
         <strong id="transferCurrentIGN"></strong>
       </div>
 
-      <label for="transferTargetIGN">RECIPIENT IGN</label>
-      <input type="text" id="transferTargetIGN" placeholder="Enter recipient IGN">
+      <label for="transferTargetSlot">DESTINATION ROSTER</label>
+      <select id="transferTargetSlot">
+        <option value="">Select an available slot</option>
+      </select>
 
       <label for="transferPassword">YOUR PASSWORD</label>
       <input type="password" id="transferPassword" placeholder="Confirm your password">
