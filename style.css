@@ -484,7 +484,7 @@ h1 {
 }
 
 .modal {
-    width: min(100%, 360px);
+    width: min(100%, 300px);
     background: #17202b;
     border: 1px solid #48576a;
     border-radius: 12px;
@@ -673,7 +673,7 @@ h1 {
 
 .remove-modal-box {
     width: 100%;
-    max-width: 340px;
+    max-width: 200px;
     background: #17191e;
     border: 1px solid rgba(201, 160, 76, 0.4);
     border-radius: 12px;
