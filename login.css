@@ -48,15 +48,23 @@ body {
 }
 
 .crest {
-    width: 55px;
-    height: 55px;
+    width: 90px;
+    height: 90px;
     margin: auto;
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border: 1px solid var(--gold);
-    color: var(--gold2);
     border-radius: 12px;
-    font-size: 30px;
+    overflow: hidden;
+    padding: 8px;
+}
+
+.crest img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
 }
 
 .brand {
