@@ -69,7 +69,6 @@ button {
     color: var(--gold2);
     display: grid;
     place-items: center;
-    transform: rotate(45deg);
     border-radius: 8px;
     font-size: 19px;
 }
