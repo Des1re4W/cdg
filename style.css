@@ -632,3 +632,17 @@ h1 {
 .logged-in-player strong {
     color: #d8b46a;
 }
+
+.remove-btn {
+    background: #8b2929;
+    color: white;
+    border: 1px solid #bd4545;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.remove-btn:hover {
+    background: #b83232;
+}

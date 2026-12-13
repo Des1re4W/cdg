@@ -6,47 +6,47 @@ if (!currentUser || !currentUser.ign) {
 }
 
 const roster = [
-{party:1,slot:1,notes:"Listen to Caller",role:"SHOTCALLER",weapon:"Earthrune",ign:"",offhand:"",head:"Cleric Cowl",chest:"Judi / Knight / Valor Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:1,slot:2,notes:"Stop Enemy After Zerg Engage",role:"OFF-TANK",weapon:"1H Hammer",ign:"",offhand:"",head:"Hellion Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:1,slot:3,notes:"Always Look For Bomb",role:"OFF-TANK",weapon:"Great Arcane",ign:"",offhand:"",head:"Assassin Hood",chest:"Knight Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:1,slot:4,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Perma Frost",ign:"",offhand:"",head:"Assassin Hood",chest:"Scholar Robe",boots:"GG boots",cape:"Morgana",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:1,slot:5,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Realmbreaker",ign:"",offhand:"",head:"Knight helmet",chest:"Royal Jacket",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:1,slot:6,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Spirit Hunter",ign:"",offhand:"",head:"Assassin Hood",chest:"Royal Jacket",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:1,slot:7,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Spike Gauntlet",ign:"",offhand:"",head:"Cleric Cowl",chest:"Mistwalker Jacket",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:1,slot:8,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Damnation",ign:"",offhand:"",head:"Assassin Hood",chest:"Scholar Robe",boots:"GG boots",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
-{party:1,slot:9,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Witchwork",ign:"",offhand:"Cryptcandle",head:"Assassin Hood",chest:"Robe of Purity",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:1,slot:10,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Dawnsong",ign:"",offhand:"",head:"Assassin Hood",chest:"Robe of Purity",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:1,slot:11,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Rotcaller",ign:"",offhand:"Cryptcandle",head:"Assassin Hood",chest:"Robe of Purity",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:1,slot:12,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Lifecursed",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Demon Armor",boots:"Guardian boots",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
-{party:1,slot:13,notes:"",role:"SUPPORT",weapon:"Enigmatic",ign:"",offhand:"",head:"Assassin Hood",chest:"Judicator Armor",boots:"Stalker/Merc shoes",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
-{party:1,slot:14,notes:"GuardRunes Offensive",role:"SUPPORT",weapon:"Bedrock",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Demon Armor",boots:"Guardian boots",cape:"Lymhurst",food:"Ava Omelette 7.2",potion:"Giga",online:false},
-{party:1,slot:15,notes:"GuardRunes Offensive",role:"SUPPORT",weapon:"Bedrock",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Demon Armor",boots:"Guardian boots",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:1,slot:16,notes:"Use in Defensive",role:"SUPPORT",weapon:"Occult Staff",ign:"",offhand:"",head:"Assassin Hood",chest:"Royal Jacket",boots:"Stalker / Cleric / Merc",cape:"Smuggler",food:"Pork Ome 7.2",potion:"Giga",online:false},
-{party:1,slot:17,notes:"Holy beam, Passive 1",role:"HEALER",weapon:"HallowFall",ign:"",offhand:"Shield",head:"Cleanse Hood",chest:"Robe of Purity",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Omelette 7.2",potion:"Giga",online:false},
-{party:1,slot:18,notes:"Holy Beam, Passive 4",role:"HEALER",weapon:"HallowFall",ign:"",offhand:"Shield",head:"Cleanse Hood",chest:"Robe of Purity",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Omelette 7.2",potion:"Giga",online:false},
-{party:1,slot:19,notes:"Holy Beam, Passive 4",role:"HEALER",weapon:"Exalted Staff",ign:"",offhand:"",head:"Assassin Hood",chest:"Royal Jacket",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Ome.2",potion:"Giga",online:false},
-{party:1,slot:20,notes:"Cleanse W",role:"HEALER",weapon:"Wild Staff",ign:"",offhand:"",head:"Assassin Hood",chest:"Purity Robe",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Omelette 7.2",potion:"Giga",online:false},
+    { party: 1, slot: 1, notes: "Listen to Caller", role: "SHOTCALLER", weapon: "Earthrune", ign: "", offhand: "", head: "Cleric Cowl", chest: "Judi / Knight / Valor Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 2, notes: "Stop Enemy After Zerg Engage", role: "OFF-TANK", weapon: "1H Hammer", ign: "", offhand: "", head: "Hellion Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 3, notes: "Always Look For Bomb", role: "OFF-TANK", weapon: "Great Arcane", ign: "", offhand: "", head: "Assassin Hood", chest: "Knight Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 4, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Perma Frost", ign: "", offhand: "", head: "Assassin Hood", chest: "Scholar Robe", boots: "GG boots", cape: "Morgana", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 5, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Realmbreaker", ign: "", offhand: "", head: "Knight helmet", chest: "Royal Jacket", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 6, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Spirit Hunter", ign: "", offhand: "", head: "Assassin Hood", chest: "Royal Jacket", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 7, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Spike Gauntlet", ign: "", offhand: "", head: "Cleric Cowl", chest: "Mistwalker Jacket", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 8, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Damnation", ign: "", offhand: "", head: "Assassin Hood", chest: "Scholar Robe", boots: "GG boots", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
+    { party: 1, slot: 9, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Witchwork", ign: "", offhand: "Cryptcandle", head: "Assassin Hood", chest: "Robe of Purity", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 10, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Dawnsong", ign: "", offhand: "", head: "Assassin Hood", chest: "Robe of Purity", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 11, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Rotcaller", ign: "", offhand: "Cryptcandle", head: "Assassin Hood", chest: "Robe of Purity", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 12, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Lifecursed", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Demon Armor", boots: "Guardian boots", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
+    { party: 1, slot: 13, notes: "", role: "SUPPORT", weapon: "Enigmatic", ign: "", offhand: "", head: "Assassin Hood", chest: "Judicator Armor", boots: "Stalker/Merc shoes", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
+    { party: 1, slot: 14, notes: "GuardRunes Offensive", role: "SUPPORT", weapon: "Bedrock", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Demon Armor", boots: "Guardian boots", cape: "Lymhurst", food: "Ava Omelette 7.2", potion: "Giga", online: false },
+    { party: 1, slot: 15, notes: "GuardRunes Offensive", role: "SUPPORT", weapon: "Bedrock", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Demon Armor", boots: "Guardian boots", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 1, slot: 16, notes: "Use in Defensive", role: "SUPPORT", weapon: "Occult Staff", ign: "", offhand: "", head: "Assassin Hood", chest: "Royal Jacket", boots: "Stalker / Cleric / Merc", cape: "Smuggler", food: "Pork Ome 7.2", potion: "Giga", online: false },
+    { party: 1, slot: 17, notes: "Holy beam, Passive 1", role: "HEALER", weapon: "HallowFall", ign: "", offhand: "Shield", head: "Cleanse Hood", chest: "Robe of Purity", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Omelette 7.2", potion: "Giga", online: false },
+    { party: 1, slot: 18, notes: "Holy Beam, Passive 4", role: "HEALER", weapon: "HallowFall", ign: "", offhand: "Shield", head: "Cleanse Hood", chest: "Robe of Purity", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Omelette 7.2", potion: "Giga", online: false },
+    { party: 1, slot: 19, notes: "Holy Beam, Passive 4", role: "HEALER", weapon: "Exalted Staff", ign: "", offhand: "", head: "Assassin Hood", chest: "Royal Jacket", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Ome.2", potion: "Giga", online: false },
+    { party: 1, slot: 20, notes: "Cleanse W", role: "HEALER", weapon: "Wild Staff", ign: "", offhand: "", head: "Assassin Hood", chest: "Purity Robe", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Omelette 7.2", potion: "Giga", online: false },
 
-{party:2,slot:1,notes:"Bring More Players in Caller Engage Clump",role:"OFF-TANK",weapon:"HOJ",ign:"",offhand:"",head:"Assassin Hood",chest:"Judi / Knight / Valor Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:2,notes:"Fake for Caller and Backup calls if caller die",role:"FAKE/BACKUP CALLER",weapon:"Earthrune",ign:"",offhand:"",head:"Assassin Hood",chest:"Judi / Knight / Valor Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:3,notes:"Snare Charge W, Hellion Hood in Clump",role:"DTANK",weapon:"H Mace (NE)",ign:"",offhand:"",head:"Hellion Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:4,notes:"Drop E on enemy backline/dps to reduce damage",role:"DTANK",weapon:"1H Mace (NW)",ign:"",offhand:"",head:"Hellion Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:5,notes:"Inertia Ring W for Kite and delay enemy",role:"DTANK",weapon:"1H Hammer",ign:"",offhand:"",head:"Hellion Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:6,notes:"Fake Engage",role:"DTANK",weapon:"1H Arcane (Front)",ign:"",offhand:"",head:"Assassin Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:7,notes:"Drop on 2second Caller Count",role:"DPS",weapon:"Perma Frost (Fake gf)",ign:"",offhand:"",head:"Assassin Hood",chest:"Scholar Robe",boots:"GG / Stalker / Valor",cape:"Morgana",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:2,slot:8,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Brimstone",ign:"",offhand:"",head:"Assassin Hood",chest:"Scholar Robe/Dragon armor",boots:"GG / Stalker / Valor",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:2,slot:9,notes:"Drop E on enemy backline/dps to reduce damage",role:"DPS",weapon:"Longbow",ign:"",offhand:"",head:"Mistwalker hood",chest:"Robe of Purity",boots:"GG / Stalker / Valor",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:2,slot:10,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Energy Shaper",ign:"",offhand:"",head:"Assassin Hood",chest:"Dragon armor",boots:"GG / Stalker / Valor",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
-{party:2,slot:11,notes:"",role:"SUPPORT",weapon:"Oathkeeper",ign:"",offhand:"",head:"Assassin Hood",chest:"Demon Armor",boots:"Guardian Boots",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
-{party:2,slot:12,notes:"Cleanse W, Offensive E",role:"SUPPORT",weapon:"Hoarfrost Staff",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Demon Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
-{party:2,slot:13,notes:"Cleanse W, Defensive E",role:"SUPPORT",weapon:"Malevolent Locus",ign:"",offhand:"",head:"Assassin Hood",chest:"Judicator Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
-{party:2,slot:14,notes:"Drop E after Engage",role:"SUPPORT",weapon:"Rootbound",ign:"",offhand:"",head:"Assassin Hood",chest:"Judicator Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:15,notes:"Scout Enemy",role:"BATTLEMOUNT",weapon:"Bastion",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Plate armor",boots:"Blink / Royal / Valor",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:16,notes:"Provide mana",role:"BATTLEMOUNT",weapon:"Chariot",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Plate armor",boots:"Blink / Royal / Valor",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
-{party:2,slot:17,notes:"Look for defensive",role:"SUPPORT",weapon:"Fallen Staff",ign:"",offhand:"",head:"Druid",chest:"Purity / Feyscale",boots:"Stalker / Cleric / Scholar",cape:"Smuggler",food:"Crab Ome.2",potion:"Giga",online:false},
-{party:2,slot:18,notes:"Holy Beam, Passive 4",role:"HEALER",weapon:"Fallen Staff",ign:"",offhand:"",head:"Druid",chest:"Purity / Feyscale",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Ava Ome 7.2",potion:"Giga",online:false},
-{party:2,slot:19,notes:"Holy Orb, Passive 1 Defensive",role:"HEALER",weapon:"Exalted Staff",ign:"",offhand:"",head:"Assassin",chest:"Royal Jacket",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Ome.3",potion:"Giga",online:false},
-{party:2,slot:20,notes:"Cleanse W",role:"HEALER",weapon:"Rampant Staff",ign:"",offhand:"",head:"Assassin",chest:"Feyscale",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Pork Ome 7.2",potion:"Giga",online:false}
+    { party: 2, slot: 1, notes: "Bring More Players in Caller Engage Clump", role: "OFF-TANK", weapon: "HOJ", ign: "", offhand: "", head: "Assassin Hood", chest: "Judi / Knight / Valor Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 2, notes: "Fake for Caller and Backup calls if caller die", role: "FAKE/BACKUP CALLER", weapon: "Earthrune", ign: "", offhand: "", head: "Assassin Hood", chest: "Judi / Knight / Valor Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 3, notes: "Snare Charge W, Hellion Hood in Clump", role: "DTANK", weapon: "H Mace (NE)", ign: "", offhand: "", head: "Hellion Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 4, notes: "Drop E on enemy backline/dps to reduce damage", role: "DTANK", weapon: "1H Mace (NW)", ign: "", offhand: "", head: "Hellion Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 5, notes: "Inertia Ring W for Kite and delay enemy", role: "DTANK", weapon: "1H Hammer", ign: "", offhand: "", head: "Hellion Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 6, notes: "Fake Engage", role: "DTANK", weapon: "1H Arcane (Front)", ign: "", offhand: "", head: "Assassin Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 7, notes: "Drop on 2second Caller Count", role: "DPS", weapon: "Perma Frost (Fake gf)", ign: "", offhand: "", head: "Assassin Hood", chest: "Scholar Robe", boots: "GG / Stalker / Valor", cape: "Morgana", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 8, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Brimstone", ign: "", offhand: "", head: "Assassin Hood", chest: "Scholar Robe/Dragon armor", boots: "GG / Stalker / Valor", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 9, notes: "Drop E on enemy backline/dps to reduce damage", role: "DPS", weapon: "Longbow", ign: "", offhand: "", head: "Mistwalker hood", chest: "Robe of Purity", boots: "GG / Stalker / Valor", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 10, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Energy Shaper", ign: "", offhand: "", head: "Assassin Hood", chest: "Dragon armor", boots: "GG / Stalker / Valor", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 11, notes: "", role: "SUPPORT", weapon: "Oathkeeper", ign: "", offhand: "", head: "Assassin Hood", chest: "Demon Armor", boots: "Guardian Boots", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
+    { party: 2, slot: 12, notes: "Cleanse W, Offensive E", role: "SUPPORT", weapon: "Hoarfrost Staff", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Demon Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
+    { party: 2, slot: 13, notes: "Cleanse W, Defensive E", role: "SUPPORT", weapon: "Malevolent Locus", ign: "", offhand: "", head: "Assassin Hood", chest: "Judicator Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
+    { party: 2, slot: 14, notes: "Drop E after Engage", role: "SUPPORT", weapon: "Rootbound", ign: "", offhand: "", head: "Assassin Hood", chest: "Judicator Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 15, notes: "Scout Enemy", role: "BATTLEMOUNT", weapon: "Bastion", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Plate armor", boots: "Blink / Royal / Valor", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 16, notes: "Provide mana", role: "BATTLEMOUNT", weapon: "Chariot", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Plate armor", boots: "Blink / Royal / Valor", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
+    { party: 2, slot: 17, notes: "Look for defensive", role: "SUPPORT", weapon: "Fallen Staff", ign: "", offhand: "", head: "Druid", chest: "Purity / Feyscale", boots: "Stalker / Cleric / Scholar", cape: "Smuggler", food: "Crab Ome.2", potion: "Giga", online: false },
+    { party: 2, slot: 18, notes: "Holy Beam, Passive 4", role: "HEALER", weapon: "Fallen Staff", ign: "", offhand: "", head: "Druid", chest: "Purity / Feyscale", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Ava Ome 7.2", potion: "Giga", online: false },
+    { party: 2, slot: 19, notes: "Holy Orb, Passive 1 Defensive", role: "HEALER", weapon: "Exalted Staff", ign: "", offhand: "", head: "Assassin", chest: "Royal Jacket", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Ome.3", potion: "Giga", online: false },
+    { party: 2, slot: 20, notes: "Cleanse W", role: "HEALER", weapon: "Rampant Staff", ign: "", offhand: "", head: "Assassin", chest: "Feyscale", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Pork Ome 7.2", potion: "Giga", online: false }
 ];
 
 let activeParty = "1";
@@ -161,11 +161,10 @@ function cardHTML(p) {
                         ${esc(p.weapon || "Weapon not specified")}
                     </div>
 
-                    ${
-                        filled
-                        ? `<div class="player">♟ ${esc(p.ign)}</div>`
-                        : `<div class="empty-player">not registered</div>`
-                    }
+                    ${filled
+            ? `<div class="player">♟ ${esc(p.ign)}</div>`
+            : `<div class="empty-player">not registered</div>`
+        }
                 </div>
             </div>
 
@@ -185,15 +184,21 @@ function cardHTML(p) {
 
         ${p.notes ? `<div class="note">✦ ${esc(p.notes)}</div>` : ""}
 
-        ${
-            !filled
+        ${!filled
             ? `<div class="slot-actions">
-                <button class="btn primary"
-                    onclick="openRegister(${p.party},${p.slot})">
-                    Register
-                </button>
-            </div>`
-            : ""
+        <button class="btn primary"
+            onclick="openRegister(${p.party},${p.slot})">
+            Register
+        </button>
+    </div>`
+            : currentUser?.role === true
+                ? `<div class="slot-actions">
+            <button class="btn remove-btn"
+                onclick="adminRemoveRegistration(${p.party},${p.slot})">
+                Remove Registration
+            </button>
+        </div>`
+                : ""
         }
     </article>`;
 }
@@ -283,6 +288,61 @@ async function submitIGN() {
         btn.textContent = "Confirm Registration";
     }
 }
+// ==========================================
+// ADMIN: REMOVE REGISTRATION
+// ==========================================
+
+
+// ==========================================
+// ADMIN: REMOVE REGISTRATION
+// ==========================================
+
+
+
+
+async function adminRemoveRegistration(party, slot) {
+
+    if (currentUser?.role !== true) {
+        alert("Admin access only!");
+        return;
+    }
+
+    const player = roster.find(p =>
+        p.party === party && p.slot === slot
+    );
+
+    if (!player || !player.ign.trim()) {
+        alert("No registered player found.");
+        return;
+    }
+
+    if (!confirm(`Remove ${player.ign}'s registration?`)) {
+        return;
+    }
+
+    try {
+        const playerIGN = player.ign.trim();
+
+        // Clear register field
+        const { error } = await supabaseClient
+            .from("user")
+            .update({ register: null })
+            .eq("ign", playerIGN);
+
+        if (error) throw error;
+
+        // Reload database roster
+        await loadRoster();
+
+        alert(`${playerIGN}'s registration has been removed!`);
+
+    } catch (error) {
+        console.error("Remove registration error:", error);
+        alert("Unable to remove registration: " + error.message);
+    }
+}
+
+
 
 // ==========================================
 // LOAD REGISTRATIONS FROM SUPABASE
@@ -313,22 +373,26 @@ async function loadRoster() {
             }
         });
 
-        $("connectionTag").textContent = "SUPABASE CONNECTED";
-        $("connectionTag").style.color = "var(--green)";
+        const connectionTag = $("connectionTag");
+
+        if (connectionTag) {
+            connectionTag.textContent = "SUPABASE CONNECTED";
+            connectionTag.style.color = "var(--green)";
+        }
 
     } catch (error) {
         console.error("Roster loading error:", error);
+        const connectionTag = $("connectionTag");
 
-        $("connectionTag").textContent = "DATABASE ERROR";
-        $("connectionTag").style.color = "var(--red)";
+        if (connectionTag) {
+            connectionTag.textContent = "DATABASE ERROR";
+            connectionTag.style.color = "var(--red)";
+        }
     }
 
     render();
 }
 
-// ==========================================
-// EVENT LISTENERS
-// ==========================================
 
 document.querySelectorAll(".tab").forEach(button => {
     button.addEventListener("click", () => {
