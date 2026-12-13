@@ -236,7 +236,8 @@ function render() {
 
     updateStats();
 }
-
+const myIgn = currentUser.ign.trim().toLowerCase();
+const myRegistration = roster.find(r => r.ign.trim().toLowerCase() === myIgn);
 function cardHTML(p) {
     const filled = !!p.ign.trim();
 
@@ -290,11 +291,17 @@ function cardHTML(p) {
 
 ${!filled
             ? `<div class="slot-actions">
-        <button class="btn primary"
-            ${!registrationAvailable ? "disabled" : ""}
-            onclick="openRegister(${p.party},${p.slot})">
-            ${registrationAvailable ? "Register" : "Registration Closed"}
-        </button>
+        ${myRegistration
+                ? `<button class="btn primary"
+                    onclick="openTransfer(${p.party},${p.slot})">
+                    Transfer Here
+               </button>`
+                : `<button class="btn primary"
+                    ${!registrationAvailable ? "disabled" : ""}
+                    onclick="openRegister(${p.party},${p.slot})">
+                    ${registrationAvailable ? "Register" : "Registration Closed"}
+               </button>`
+            }
     </div>`
             : `<div class="slot-actions">
         ${currentUser?.role === true
