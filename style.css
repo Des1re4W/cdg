@@ -844,6 +844,8 @@ h1 {
 #availabilityStatus {
     display: block;
     margin: 0 auto;
+    display: flex;
+    align-items: center;
     color: #f87171;
     font-size: 13px;
     font-weight: 800;
