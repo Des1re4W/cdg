@@ -243,13 +243,15 @@ function getMyRegistration() {
         r.ign.trim().toLowerCase() === myIgn
     );
 }
-function transferTo(party, slot) {
-    const target = roster.find(p =>
-        p.party === party && p.slot === slot
-    );
+
+async function transferTo(party, slot) {
+    if (transferring) return;
+
+    const target = roster.find(p => p.party === party && p.slot === slot);
 
     if (!target || target.ign.trim()) {
         alert("This roster slot is no longer available.");
+        await loadRoster();
         return;
     }
 
@@ -258,9 +260,29 @@ function transferTo(party, slot) {
         return;
     }
 
-    openTransfer();
+    transferring = true;
 
-    $("transferTargetSlot").value = `${party}-${slot}`;
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "transfer_roster_registration",
+            {
+                p_current_ign: currentUser.ign,
+                p_target_party: party,
+                p_target_slot: slot,
+                p_target_weapon: target.weapon
+            }
+        );
+
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.message || "Transfer failed.");
+
+    } catch (error) {
+        console.error("Transfer error:", error);
+        alert(error.message || "Unable to transfer.");
+    } finally {
+        transferring = false;
+        await loadRoster();
+    }
 }
 function cardHTML(p) {
     const filled = !!p.ign.trim();
@@ -297,9 +319,9 @@ function cardHTML(p) {
                     </div>
 
                     ${filled
-                        ? `<div class="player">♟ ${esc(p.ign)}</div>`
-                        : `<div class="empty-player">not registered</div>`
-                    }
+            ? `<div class="player">♟ ${esc(p.ign)}</div>`
+            : `<div class="empty-player">not registered</div>`
+        }
                 </div>
             </div>
 
@@ -324,25 +346,25 @@ function cardHTML(p) {
                 <button class="btn primary"
                     ${!myRegistration && !registrationAvailable ? "disabled" : ""}
                     onclick="${myRegistration
-                        ? `transferTo(${p.party},${p.slot})`
-                        : `openRegister(${p.party},${p.slot})`
-                    }">
+                ? `transferTo(${p.party},${p.slot})`
+                : `openRegister(${p.party},${p.slot})`
+            }">
                     ${myRegistration
-                        ? "TRANSFER REGISTRATION"
-                        : registrationAvailable
-                            ? "REGISTER"
-                            : "REGISTRATION CLOSED"
-                    }
+                ? "TRANSFER REGISTRATION"
+                : registrationAvailable
+                    ? "REGISTER"
+                    : "REGISTRATION CLOSED"
+            }
                 </button>
             </div>`
             : `<div class="slot-actions">
                 ${currentUser?.role === true
-                    ? `<button class="btn remove-btn"
+                ? `<button class="btn remove-btn"
                         onclick="adminRemoveRegistration(${p.party},${p.slot})">
                         Remove Registration
                        </button>`
-                    : ""
-                }
+                : ""
+            }
             </div>`
         }
     </article>`;
@@ -662,7 +684,7 @@ function openTransfer() {
     const availableSlots = roster.filter(p =>
         !p.ign.trim() &&
         !(p.party === currentSlot.party &&
-          p.slot === currentSlot.slot)
+            p.slot === currentSlot.slot)
     );
 
     select.innerHTML =
