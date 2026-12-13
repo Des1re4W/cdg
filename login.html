@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Coup De Grace | Login</title>
+    <link rel="stylesheet" href="login.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js" defer></script>
+    <script src="auth.js" defer></script>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <div class="crest">✦</div>
+
+        <div class="brand">
+            COUP DE GRACE
+            <span>CLAP KITE</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <h1>Welcome Back</h1>
+        <p class="subtitle">
+            Sign in to access the guild roster.
+        </p>
+
+        <form id="loginForm">
+
+            <label for="ign">IGN</label>
+
+            <input
+                type="text"
+                id="ign"
+                placeholder="Enter your IGN"
+                autocomplete="username"
+                required
+                maxlength="50"
+            >
+
+            <label for="password">PASSWORD</label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <div id="loginMessage" class="message"></div>
+
+            <button type="submit" id="loginButton">
+                SIGN IN
+            </button>
+
+        </form>
+
+        <div class="login-footer">
+            AUTHORIZED GUILD MEMBERS ONLY
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
