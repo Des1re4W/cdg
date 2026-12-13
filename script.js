@@ -141,8 +141,9 @@ async function toggleAvailability() {
         console.error("Availability update error:", error);
 
         const status = $("availabilityStatus");
+
         if (status) {
-            status.textContent = error.message;
+            status.textContent = isOpen ? "REGISTRATION OPEN" : "REGISTRATION CLOSED";
         }
 
     } finally {
