@@ -296,13 +296,24 @@ ${!filled
             ${registrationAvailable ? "Register" : "Registration Closed"}
         </button>
     </div>`
-            : currentUser?.role === true
-                ? `<div class="slot-actions">
-            <button class="btn remove-btn"
+            : `<div class="slot-actions">
+        ${currentUser?.role === true
+                ? `<button class="btn remove-btn"
                 onclick="adminRemoveRegistration(${p.party},${p.slot})">
                 Remove Registration
-            </button>
-        </div>`
+            </button>`
+                : ""
+            }
+
+        ${p.ign.trim().toLowerCase() === currentUser.ign.trim().toLowerCase()
+                ? `<button class="btn primary"
+                onclick="openTransfer()">
+                TRANSFER REGISTRATION
+            </button>`
+                : ""
+            }
+    </div>`
+        }
                 : ""
         }
     </article>`;
