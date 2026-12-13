@@ -462,7 +462,8 @@ h1 {
     padding-top: 17px;
     border-top: 1px solid #ffffff12;
     color: #738194;
-    font-size: 11px;
+    font-size: 55px;
+    font-weight: bold;
     display: flex;
     justify-content: space-between;
     gap: 12px;
