@@ -244,46 +244,6 @@ function getMyRegistration() {
     );
 }
 
-async function transferTo(party, slot) {
-    if (transferring) return;
-
-    const target = roster.find(p => p.party === party && p.slot === slot);
-
-    if (!target || target.ign.trim()) {
-        alert("This roster slot is no longer available.");
-        await loadRoster();
-        return;
-    }
-
-    if (!getMyRegistration()) {
-        alert("You don't have an existing registration to transfer.");
-        return;
-    }
-
-    transferring = true;
-
-    try {
-        const { data, error } = await supabaseClient.rpc(
-            "transfer_roster_registration",
-            {
-                p_current_ign: currentUser.ign,
-                p_target_party: party,
-                p_target_slot: slot,
-                p_target_weapon: target.weapon
-            }
-        );
-
-        if (error) throw error;
-        if (!data?.success) throw new Error(data?.message || "Transfer failed.");
-
-    } catch (error) {
-        console.error("Transfer error:", error);
-        alert(error.message || "Unable to transfer.");
-    } finally {
-        transferring = false;
-        await loadRoster();
-    }
-}
 function cardHTML(p) {
     const filled = !!p.ign.trim();
     const myRegistration = getMyRegistration();
@@ -345,10 +305,10 @@ function cardHTML(p) {
             ? `<div class="slot-actions">
                 <button class="btn primary"
                     ${!myRegistration && !registrationAvailable ? "disabled" : ""}
-                    onclick="${myRegistration
-                ? `transferTo(${p.party},${p.slot})`
+                   onclick="${myRegistration
+                ? `openTransfer(${p.party},${p.slot})`
                 : `openRegister(${p.party},${p.slot})`
-            }">
+            }"
                     ${myRegistration
                 ? "TRANSFER REGISTRATION"
                 : registrationAvailable
@@ -663,16 +623,15 @@ document.querySelectorAll(".tab").forEach(button => {
     });
 });
 $("search").addEventListener("input", render);
+
 // ==========================================
 // PLAYER: TRANSFER REGISTRATION
 // ==========================================
 
-// ==========================================
-// PLAYER: TRANSFER TO ANOTHER ROSTER SLOT
-// ==========================================
+let transferring = false;
+let selectedTransferTarget = null;
 
-
-function openTransfer() {
+function openTransfer(party, slot) {
     const currentSlot = getMyRegistration();
 
     if (!currentSlot) {
@@ -680,25 +639,30 @@ function openTransfer() {
         return;
     }
 
-    const select = $("transferTargetSlot");
-
-    const availableSlots = roster.filter(p =>
-        !p.ign.trim() &&
-        !(p.party === currentSlot.party &&
-            p.slot === currentSlot.slot)
+    const target = roster.find(p =>
+        p.party === party && p.slot === slot
     );
 
-    select.innerHTML =
-        '<option value="">Select an available slot</option>' +
-        availableSlots.map(p => `
-            <option value="${p.party}-${p.slot}">
-                Party ${p.party} · Slot ${p.slot}
-                — ${esc(p.role)} — ${esc(p.weapon)}
-            </option>
-        `).join("");
+    if (!target || target.ign.trim()) {
+        alert("This roster slot is no longer available.");
+        return;
+    }
+
+    selectedTransferTarget = target;
+
+    const select = $("transferTargetSlot");
+
+    select.innerHTML = `
+        <option value="${party}-${slot}">
+            Party ${party} · Slot ${slot} — ${esc(target.weapon)}
+        </option>
+    `;
+
+    select.value = `${party}-${slot}`;
 
     $("transferCurrentIGN").textContent = currentUser.ign;
-    $("transferFeedback").textContent = "";
+    $("transferFeedback").textContent =
+        `Transfer to Party ${party}, Slot ${slot}?`;
     $("transferFeedback").className = "feedback";
 
     $("confirmTransfer").disabled = false;
@@ -709,29 +673,24 @@ function openTransfer() {
 
 function closeTransfer() {
     $("transferModal").classList.remove("show");
+
+    selectedTransferTarget = null;
+
     $("transferTargetSlot").value = "";
+    $("transferFeedback").textContent = "";
+
+    $("confirmTransfer").disabled = false;
+    $("confirmTransfer").textContent = "CONFIRM TRANSFER";
 }
 
 async function submitTransfer() {
-    if (transferring) return;
+    if (transferring || !selectedTransferTarget) return;
 
-    const destination = $("transferTargetSlot").value;
+    const target = selectedTransferTarget;
     const btn = $("confirmTransfer");
     const feedback = $("transferFeedback");
 
-    if (!destination) {
-        feedback.textContent = "Please select a roster slot.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    const [party, slot] = destination.split("-").map(Number);
-
-    const targetPlayer = roster.find(p =>
-        p.party === party && p.slot === slot
-    );
-
-    if (!targetPlayer || targetPlayer.ign.trim()) {
+    if (target.ign.trim()) {
         feedback.textContent = "This slot is no longer available.";
         feedback.className = "feedback error";
         return;
@@ -752,9 +711,9 @@ async function submitTransfer() {
             "transfer_roster_registration",
             {
                 p_current_ign: currentUser.ign,
-                p_target_party: party,
-                p_target_slot: slot,
-                p_target_weapon: targetPlayer.weapon
+                p_target_party: target.party,
+                p_target_slot: target.slot,
+                p_target_weapon: target.weapon
             }
         );
 
@@ -764,10 +723,10 @@ async function submitTransfer() {
             throw new Error(data?.message || "Transfer failed.");
         }
 
-        await loadRoster();
-
         feedback.textContent = "Registration transferred successfully!";
         feedback.className = "feedback success";
+
+        await loadRoster();
 
         btn.textContent = "SUCCESS";
 
@@ -787,6 +746,20 @@ async function submitTransfer() {
     }
 }
 
+// Transfer event listeners — register these only once
+$("cancelTransfer").addEventListener("click", closeTransfer);
+
+$("confirmTransfer").addEventListener(
+    "click",
+    submitTransfer
+);
+
+$("transferModal").addEventListener("click", event => {
+    if (event.target === $("transferModal")) {
+        closeTransfer();
+    }
+});
+
 $("cancelTransfer").addEventListener("click", closeTransfer);
 
 $("confirmTransfer").addEventListener("click", submitTransfer);
@@ -804,7 +777,6 @@ function closeTransfer() {
     $("transferTargetSlot").value = "";
     $("transferPassword").value = "";
 }
-let transferring = false;
 
 async function submitTransfer() {
     if (transferring) return;

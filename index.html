@@ -39,10 +39,7 @@
 
       <div id="availabilityControl">
         <span id="availabilityStatus"></span>
-        <button
-          type="button"
-          id="availabilityButton"
-          class="is-closed">
+        <button type="button" id="availabilityButton" class="is-closed">
         </button>
       </div>
     </section>
@@ -75,11 +72,7 @@
       </div>
 
       <div class="filters">
-        <input
-          class="control search"
-          id="search"
-          type="search"
-          placeholder="Search IGN, weapon, role...">
+        <input class="control search" id="search" type="search" placeholder="Search IGN, weapon, role...">
 
         <select class="control" id="roleFilter">
           <option value="">All roles</option>
@@ -92,10 +85,7 @@
         </select>
       </div>
 
-      <button
-        class="btn remove-btn"
-        type="button"
-        id="removeAllRegistrationsButton"
+      <button class="btn remove-btn" type="button" id="removeAllRegistrationsButton"
         onclick="adminRemoveAllRegistrations()">
         REMOVE ALL REGISTRATIONS
       </button>
@@ -110,10 +100,7 @@
       </div>
     </div>
 
-    <section
-      class="roster"
-      id="roster"
-      aria-live="polite">
+    <section class="roster" id="roster" aria-live="polite">
     </section>
 
     <!-- FOOTER -->
@@ -124,12 +111,7 @@
   </main>
 
   <!-- REGISTER MODAL -->
-  <div
-    class="modal-backdrop"
-    id="registerModal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modalTitle">
+  <div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 
     <div class="modal">
 
@@ -160,49 +142,36 @@
   </div>
 
   <!-- TRANSFER MODAL -->
-  <div
-    class="modal-backdrop"
-    id="transferModal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="transferModalTitle">
-
+  <div class="modal-backdrop" id="transferModal">
     <div class="modal">
+      <h3>TRANSFER REGISTRATION</h3>
 
-      <h3 id="transferModalTitle">TRANSFER ROSTER</h3>
-
-      <p>
-        Move your registration to another available roster slot.
-      </p>
+      <p>Move your registration to another roster slot.</p>
 
       <div class="logged-in-player">
         CURRENT PLAYER:
         <strong id="transferCurrentIGN"></strong>
       </div>
+
+      <label for="transferTargetSlot">DESTINATION</label>
+      <select id="transferTargetSlot"></select>
+
       <div id="transferFeedback" class="feedback"></div>
 
       <div class="modal-actions">
-
         <button class="btn" type="button" id="cancelTransfer">
-          Cancel
+          CANCEL
         </button>
 
         <button class="btn primary" type="button" id="confirmTransfer">
           CONFIRM TRANSFER
         </button>
-
       </div>
-
     </div>
   </div>
 
   <!-- ADMIN REMOVE MODAL -->
-  <div
-    id="removeModal"
-    class="remove-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="removeModalTitle">
+  <div id="removeModal" class="remove-modal" role="dialog" aria-modal="true" aria-labelledby="removeModalTitle">
 
     <div class="remove-modal-box">
 
@@ -226,10 +195,7 @@
         ADMIN PASSWORD
       </label>
 
-      <input
-        type="password"
-        id="removeAdminPassword"
-        placeholder="Enter your admin password"
+      <input type="password" id="removeAdminPassword" placeholder="Enter your admin password"
         autocomplete="current-password">
 
       <p id="removeFeedback"></p>
@@ -250,4 +216,5 @@
   </div>
 
 </body>
+
 </html>
