@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Albion Online | Guild Roster</title>
+<style>
+:root{
+  --bg:#0b0e13;--panel:#141a23;--panel2:#1b2430;--line:#2b3747;
+  --text:#edf2f7;--muted:#9aa8b8;--gold:#d5a84f;--gold2:#f0ca78;
+  --green:#58c58a;--red:#e47777;--blue:#83b8ef;--shadow:0 16px 40px #0008;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263449 0,#101722 38%,var(--bg) 75%);color:var(--text);font:15px/1.45 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.topbar{border-bottom:1px solid #ffffff12;background:#0b0e13dd;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.topinner{max-width:1440px;margin:auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.12em}
+.crest{width:38px;height:38px;border:1px solid var(--gold);color:var(--gold2);display:grid;place-items:center;transform:rotate(45deg);border-radius:8px;font-size:19px}
+.crest span{transform:rotate(-45deg)}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;font-weight:600;margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.status-pill,.tag{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px;color:var(--muted);white-space:nowrap}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 10px #58c58a88}
+.wrap{max-width:1440px;margin:auto;padding:30px 24px 70px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:10px 0 26px}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.22em;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:8px 0 10px;letter-spacing:-.04em}
+.hero p{margin:0;color:var(--muted);max-width:650px}
+.hero-note{max-width:280px;text-align:right;color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.stat{background:linear-gradient(145deg,#1b2532,#121821);border:1px solid var(--line);border-radius:13px;padding:15px 17px;box-shadow:var(--shadow)}
+.stat strong{display:block;font-size:25px;letter-spacing:-.04em}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 14px;flex-wrap:wrap}
+.tabs{display:flex;gap:7px;background:#0d121a;border:1px solid var(--line);padding:5px;border-radius:11px}
+.tab{border:0;background:transparent;color:var(--muted);padding:10px 16px;border-radius:7px;font-weight:800;font-size:12px;letter-spacing:.06em}
+.tab.active{background:linear-gradient(135deg,#d5a84f,#9e742c);color:#17130c;box-shadow:0 4px 14px #d5a84f33}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.control{background:#111821;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px 12px;min-width:150px;outline:none}
+.control:focus{border-color:var(--gold)}
+.search{min-width:220px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.section-head h2{margin:0;font-size:17px;letter-spacing:.04em}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.count{color:var(--gold2);font-size:12px;font-weight:800}
+.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.slot{background:linear-gradient(145deg,#17202b,#111720);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.18s}
+.slot:hover{border-color:#64758a;transform:translateY(-1px)}
+.slot.filled{border-left:3px solid var(--green)}
+.slot.open{border-left:3px solid #65758a}
+.slot-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 15px 10px}
+.slot-title{display:flex;gap:11px;min-width:0}
+.number{width:30px;height:30px;flex:none;border-radius:8px;background:#293647;color:var(--gold2);display:grid;place-items:center;font-weight:900;font-size:12px}
+.role{font-size:10px;color:var(--gold2);letter-spacing:.14em;font-weight:900;text-transform:uppercase}
+.weapon{font-size:15px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
+.player{margin-top:4px;color:var(--green);font-size:12px;font-weight:700}
+.empty-player{color:var(--muted);font-size:12px;font-style:italic;margin-top:4px}
+.slot-state{font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;padding:5px 8px;border-radius:999px;white-space:nowrap}
+.slot-state.filled{color:#83e0aa;background:#58c58a18;border:1px solid #58c58a44}
+.slot-state.open{color:#b6c2d0;background:#ffffff09;border:1px solid #ffffff18}
+.details{border-top:1px solid #ffffff0c;padding:10px 15px 13px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.detail{min-width:0}
+.detail b{display:block;color:#7f91a5;font-size:9px;text-transform:uppercase;letter-spacing:.12em;margin-bottom:2px}
+.detail span{display:block;font-size:11px;color:#d5dde7;overflow-wrap:anywhere}
+.note{padding:0 15px 12px;color:#aab7c6;font-size:11px}
+.slot-actions{padding:0 15px 14px;display:flex;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:#202c3a;color:var(--text);border-radius:8px;padding:9px 13px;font-weight:800;font-size:11px;letter-spacing:.04em}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.primary{background:linear-gradient(135deg,#e0b85f,#a8792d);color:#17130c;border:0}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.empty{grid-column:1/-1;text-align:center;padding:45px 20px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+.footer{margin-top:25px;padding-top:17px;border-top:1px solid #ffffff12;color:#738194;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modal-backdrop{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,430px);background:#17202b;border:1px solid #48576a;border-radius:15px;padding:22px;box-shadow:0 25px 80px #000c}
+.modal h3{margin:0 0 5px;font-size:21px}
+.modal p{margin:0 0 17px;color:var(--muted);font-size:13px}
+.modal label{display:block;font-size:11px;color:#aebccc;font-weight:800;text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
+.modal input{width:100%;background:#0d131b;border:1px solid var(--line);color:white;padding:13px;border-radius:8px;outline:none}
+.modal input:focus{border-color:var(--gold)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.feedback{font-size:12px;margin-top:12px;min-height:18px;color:var(--muted)}
+.feedback.error{color:var(--red)}.feedback.success{color:var(--green)}
+@media(max-width:900px){.roster{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.hero-note{text-align:left}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.topinner{padding:12px 15px}.wrap{padding:22px 14px 50px}.brand{font-size:12px}.top-actions .status-pill{display:none}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.toolbar{align-items:stretch}.tabs{width:100%}.tab{flex:1;padding:10px 8px}.filters{width:100%}.filters .control{flex:1;min-width:0}.search{min-width:100%!important}.details{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topinner">
+    <div class="brand"><div class="crest"><span>✦</span></div><div>Coup De Grace<small>Clap Kite</small></div></div>
+    <div class="top-actions"><span class="status-pill"><i class="status-dot"></i>ROSTER BOARD</span><span class="tag" id="connectionTag">DEMO DATA</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div><div class="eyebrow">ZvZ / PARTY ORGANIZER</div><h1>Battle Roster</h1><p>Review party assignments, equipment and player IGN registrations. Select a party to browse its 20 assigned roles.</p></div>
+    <div class="hero-note">Roster layout based on your supplied spreadsheet.<br>Backend connection is intentionally left configurable.</div>
+  </section>
+  <section class="stats">
+    <div class="stat"><strong id="totalSlots">40</strong><span>Total slots</span></div>
+    <div class="stat"><strong id="filledSlots">0</strong><span>IGN registered</span></div>
+    <div class="stat"><strong id="openSlots">40</strong><span>Open slots</span></div>
+    <div class="stat"><strong id="onlineSlots">0</strong><span>Online</span></div>
+  </section>
+  <div class="toolbar">
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-party="1">PARTY 1</button>
+      <button class="tab" data-party="2">PARTY 2</button>
+      <button class="tab" data-party="all">ALL PLAYERS</button>
+    </div>
+    <div class="filters">
+      <input class="control search" id="search" type="search" placeholder="Search IGN, weapon, role...">
+      <select class="control" id="roleFilter"><option value="">All roles</option></select>
+      <select class="control" id="statusFilter"><option value="">All slots</option><option value="filled">IGN registered</option><option value="open">Available</option></select>
+    </div>
+  </div>
+  <div class="section-head"><div><h2 id="sectionTitle">PARTY 1</h2><p id="sectionSubtitle">Assigned roles and equipment</p></div><div class="count" id="visibleCount">20 SLOTS</div></div>
+  <section class="roster" id="roster" aria-live="polite"></section>
+  <footer class="footer"><span>Guild Command · Roster interface</span><span>Frontend demo · Connect your own backend in the CONFIG section</span></footer>
+</main>
+
+<div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Register your IGN</h3>
+    <p id="modalDescription">Submit your in-game name for this roster position.</p>
+    <label for="ignInput">In-game name (IGN)</label>
+    <input id="ignInput" maxlength="50" placeholder="Enter your Albion Online IGN" autocomplete="off">
+    <div class="feedback" id="modalFeedback"></div>
+    <div class="modal-actions"><button class="btn" id="cancelRegister">Cancel</button><button class="btn primary" id="confirmRegister">Submit IGN</button></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   BACKEND INTEGRATION
+   ---------------------------------------------------------
+   Set API_BASE to your backend URL.
+   Expected optional endpoints:
+     GET  API_BASE + "/roster"
+          -> { players: [{party, slot, ign, online}, ...] }
+     POST API_BASE + "/register"
+          body: { party: 1, slot: 1, ign: "PlayerName" }
+          -> { success: true, message: "..." }
+
+   Or replace submitIGN() and loadRoster() with your own calls.
+   With API_BASE empty, this page uses local demo data.
+   ========================================================= */
+const CONFIG = {
+  API_BASE: "",              // Example: "https://your-api.example.com"
+  USE_LOCAL_DEMO: true       // Set false when your backend is connected
+};
+
+/* Roster source: user's uploaded party list.
+   Slot notes, roles, weapons and loadouts are preserved where supplied. */
+const roster = [
+{party:1,slot:1,notes:"Listen to Caller",role:"SHOTCALLER",weapon:"Earthrune",ign:"KooOkz da great kahit pangit",offhand:"",head:"Cleric Cowl",chest:"Judi / Knight / Valor Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:1,slot:2,notes:"Stop Enemy After Zerg Engage",role:"OFF-TANK",weapon:"1H Hammer",ign:"",offhand:"",head:"Hellion Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:1,slot:3,notes:"Always Look For Bomb",role:"OFF-TANK",weapon:"Great Arcane",ign:"notpep",offhand:"",head:"Assassin Hood",chest:"Knight Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:1,slot:4,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Perma Frost",ign:"GHOST47",offhand:"",head:"Assassin Hood",chest:"Scholar Robe",boots:"GG boots",cape:"Morgana",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:1,slot:5,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Realmbreaker",ign:"",offhand:"",head:"Knight helmet",chest:"Royal Jacket",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:1,slot:6,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Spirit Hunter",ign:"50bgm",offhand:"",head:"Assassin Hood",chest:"Royal Jacket",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:1,slot:7,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Spike Gauntlet",ign:"",offhand:"",head:"Cleric Cowl",chest:"Mistwalker Jacket",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:1,slot:8,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Damnation",ign:"",offhand:"",head:"Assassin Hood",chest:"Scholar Robe",boots:"GG boots",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
+{party:1,slot:9,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Witchwork",ign:"",offhand:"Cryptcandle",head:"Assassin Hood",chest:"Robe of Purity",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:1,slot:10,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Dawnsong",ign:"conan",offhand:"",head:"Assassin Hood",chest:"Robe of Purity",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:1,slot:11,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Rotcaller",ign:"",offhand:"Cryptcandle",head:"Assassin Hood",chest:"Robe of Purity",boots:"GG boots",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:1,slot:12,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Lifecursed",ign:"Giareyn",offhand:"Mistcaller",head:"Assassin Hood",chest:"Demon Armor",boots:"Guardian boots",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
+{party:1,slot:13,notes:"",role:"SUPPORT",weapon:"Enigmatic",ign:"",offhand:"",head:"Assassin Hood",chest:"Judicator Armor",boots:"Stalker/Merc shoes",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
+{party:1,slot:14,notes:"GuardRunes Offensive",role:"SUPPORT",weapon:"Bedrock",ign:"dumbo",offhand:"Mistcaller",head:"Assassin Hood",chest:"Demon Armor",boots:"Guardian boots",cape:"Lymhurst",food:"Ava Omelette 7.2",potion:"Giga",online:false},
+{party:1,slot:15,notes:"GuardRunes Offensive",role:"SUPPORT",weapon:"Bedrock",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Demon Armor",boots:"Guardian boots",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:1,slot:16,notes:"Use in Defensive",role:"SUPPORT",weapon:"Occult Staff",ign:"",offhand:"",head:"Assassin Hood",chest:"Royal Jacket",boots:"Stalker / Cleric / Merc",cape:"Smuggler",food:"Pork Ome 7.2",potion:"Giga",online:false},
+{party:1,slot:17,notes:"Holy beam, Passive 1",role:"HEALER",weapon:"HallowFall",ign:"",offhand:"Shield",head:"Cleanse Hood",chest:"Robe of Purity",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Omelette 7.2",potion:"Giga",online:false},
+{party:1,slot:18,notes:"Holy Beam, Passive 4",role:"HEALER",weapon:"HallowFall",ign:"MementoMori108",offhand:"Shield",head:"Cleanse Hood",chest:"Robe of Purity",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Omelette 7.2",potion:"Giga",online:false},
+{party:1,slot:19,notes:"Holy Beam, Passive 4",role:"HEALER",weapon:"Exalted Staff",ign:"EctoplasM (Judi)",offhand:"",head:"Assassin Hood",chest:"Royal Jacket",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Ome.2",potion:"Giga",online:false},
+{party:1,slot:20,notes:"Cleanse W",role:"HEALER",weapon:"Wild Staff",ign:"",offhand:"",head:"Assassin Hood",chest:"Purity Robe",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Omelette 7.2",potion:"Giga",online:false},
+
+{party:2,slot:1,notes:"Bring More Players in Caller Engage Clump",role:"OFF-TANK",weapon:"HOJ",ign:"",offhand:"",head:"Assassin Hood",chest:"Judi / Knight / Valor Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:2,notes:"Fake for Caller and Backup calls if caller die",role:"FAKE/BACKUP CALLER",weapon:"Earthrune",ign:"",offhand:"",head:"Assassin Hood",chest:"Judi / Knight / Valor Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:3,notes:"Snare Charge W, Hellion Hood in Clump",role:"DTANK",weapon:"H Mace (NE)",ign:"Poryok",offhand:"",head:"Hellion Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:4,notes:"Drop E on enemy backline/dps to reduce damage",role:"DTANK",weapon:"1H Mace (NW)",ign:"",offhand:"",head:"Hellion Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:5,notes:"Inertia Ring W for Kite and delay enemy",role:"DTANK",weapon:"1H Hammer",ign:"billgax",offhand:"",head:"Hellion Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:6,notes:"Fake Engage",role:"DTANK",weapon:"1H Arcane (Front)",ign:"",offhand:"",head:"Assassin Hood",chest:"Guardian Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:7,notes:"Drop on 2second Caller Count",role:"DPS",weapon:"Perma Frost (Fake gf)",ign:"yAPPS",offhand:"",head:"Assassin Hood",chest:"Scholar Robe",boots:"GG / Stalker / Valor",cape:"Morgana",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:2,slot:8,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Brimstone",ign:"",offhand:"",head:"Assassin Hood",chest:"Scholar Robe/Dragon armor",boots:"GG / Stalker / Valor",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:2,slot:9,notes:"Drop E on enemy backline/dps to reduce damage",role:"DPS",weapon:"Longbow",ign:"",offhand:"",head:"Mistwalker hood",chest:"Robe of Purity",boots:"GG / Stalker / Valor",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:2,slot:10,notes:"Drop E on Engage Clump",role:"DPS",weapon:"Energy Shaper",ign:"",offhand:"",head:"Assassin Hood",chest:"Dragon armor",boots:"GG / Stalker / Valor",cape:"Smuggler",food:"Beef Stew 8.2",potion:"Giga",online:false},
+{party:2,slot:11,notes:"",role:"SUPPORT",weapon:"Oathkeeper",ign:"",offhand:"",head:"Assassin Hood",chest:"Demon Armor",boots:"Guardian Boots",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
+{party:2,slot:12,notes:"Cleanse W, Offensive E",role:"SUPPORT",weapon:"Hoarfrost Staff",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Demon Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
+{party:2,slot:13,notes:"Cleanse W, Defensive E",role:"SUPPORT",weapon:"Malevolent Locus",ign:"",offhand:"",head:"Assassin Hood",chest:"Judicator Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Ava Omelette 7.2",potion:"Giga",online:false},
+{party:2,slot:14,notes:"Drop E after Engage",role:"SUPPORT",weapon:"Rootbound",ign:"",offhand:"",head:"Assassin Hood",chest:"Judicator Armor",boots:"Blink / Royal",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:15,notes:"Scout Enemy",role:"BATTLEMOUNT",weapon:"Bastion",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Plate armor",boots:"Blink / Royal / Valor",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:16,notes:"Provide mana",role:"BATTLEMOUNT",weapon:"Chariot",ign:"",offhand:"Mistcaller",head:"Assassin Hood",chest:"Plate armor",boots:"Blink / Royal / Valor",cape:"Smuggler",food:"Beef Sandwich 8.2",potion:"Giga",online:false},
+{party:2,slot:17,notes:"Look for defensive",role:"SUPPORT",weapon:"Fallen Staff",ign:"",offhand:"",head:"Druid",chest:"Purity / Feyscale",boots:"Stalker / Cleric / Scholar",cape:"Smuggler",food:"Crab Ome.2",potion:"Giga",online:false},
+{party:2,slot:18,notes:"Holy Beam, Passive 4",role:"HEALER",weapon:"Fallen Staff",ign:"",offhand:"",head:"Druid",chest:"Purity / Feyscale",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Ava Ome 7.2",potion:"Giga",online:false},
+{party:2,slot:19,notes:"Holy Orb, Passive 1 Defensive",role:"HEALER",weapon:"Exalted Staff",ign:"ririie",offhand:"",head:"Assassin",chest:"Royal Jacket",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Crab Ome.3",potion:"Giga",online:false},
+{party:2,slot:20,notes:"Cleanse W",role:"HEALER",weapon:"Rampant Staff",ign:"",offhand:"",head:"Assassin",chest:"Feyscale",boots:"Stalker / Cleric / Scholar",cape:"Lymhurst",food:"Pork Ome 7.2",potion:"Giga",online:false}
+];
+
+let activeParty = "1";
+let selectedPlayer = null;
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function updateStats(){
+  const filled = roster.filter(p => p.ign.trim()).length;
+  $("totalSlots").textContent = roster.length;
+  $("filledSlots").textContent = filled;
+  $("openSlots").textContent = roster.length - filled;
+  $("onlineSlots").textContent = roster.filter(p => p.online).length;
+}
+
+function populateRoles(){
+  const roles = [...new Set(roster.map(p => p.role))].sort();
+  $("roleFilter").innerHTML = '<option value="">All roles</option>' + roles.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join("");
+}
+
+function render(){
+  const query = $("search").value.trim().toLowerCase();
+  const role = $("roleFilter").value;
+  const status = $("statusFilter").value;
+  const list = roster.filter(p => {
+    const partyMatch = activeParty === "all" || String(p.party) === activeParty;
+    const text = [p.ign,p.role,p.weapon,p.notes,p.head,p.chest,p.boots,p.cape,p.food,p.potion].join(" ").toLowerCase();
+    const queryMatch = !query || text.includes(query);
+    const roleMatch = !role || p.role === role;
+    const statusMatch = !status || (status === "filled" ? !!p.ign.trim() : !p.ign.trim());
+    return partyMatch && queryMatch && roleMatch && statusMatch;
+  });
+  $("sectionTitle").textContent = activeParty === "all" ? "ALL PARTIES" : `PARTY ${activeParty}`;
+  $("sectionSubtitle").textContent = activeParty === "all" ? "All assigned roles and equipment" : "Assigned roles and equipment";
+  $("visibleCount").textContent = `${list.length} SLOT${list.length===1?"":"S"}`;
+  $("roster").innerHTML = list.length ? list.map(cardHTML).join("") : '<div class="empty">No roster slots match your filters.</div>';
+  updateStats();
+}
+
+function cardHTML(p){
+  const filled = !!p.ign.trim();
+  const details = [
+    ["OFF-HAND",p.offhand],["HEAD",p.head],["CHEST",p.chest],
+    ["BOOTS",p.boots],["CAPE",p.cape],["FOOD",p.food],["POTION",p.potion]
+  ];
+  return `<article class="slot ${filled?"filled":"open"}">
+    <div class="slot-top">
+      <div class="slot-title">
+        <div class="number">${String(p.slot).padStart(2,"0")}</div>
+        <div><div class="role">PARTY ${p.party} · ${esc(p.role)}</div>
+          <div class="weapon">${esc(p.weapon || "Weapon not specified")}</div>
+          ${filled?`<div class="player">♟ ${esc(p.ign)}</div>`:`<div class="empty-player">IGN not registered</div>`}
+        </div>
+      </div>
+      <span class="slot-state ${filled?"filled":"open"}">${filled?"Registered":"Available"}</span>
+    </div>
+    <div class="details">${details.map(([k,v])=>`<div class="detail"><b>${k}</b><span>${esc(v || "—")}</span></div>`).join("")}</div>
+    ${p.notes?`<div class="note">✦ ${esc(p.notes)}</div>`:""}
+    ${!filled?`<div class="slot-actions"><button class="btn primary" onclick="openRegister(${p.party},${p.slot})">Register</button></div>`:""}
+  </article>`;
+}
+
+function openRegister(party,slot){
+  selectedPlayer = roster.find(p=>p.party===party && p.slot===slot);
+  if(!selectedPlayer || selectedPlayer.ign.trim()) return;
+  $("modalTitle").textContent = `Party ${party} · Slot ${slot}`;
+  $("modalDescription").textContent = `${selectedPlayer.role} — ${selectedPlayer.weapon}. Enter your in-game name.`;
+  $("ignInput").value = "";
+  $("modalFeedback").textContent = "";
+  $("modalFeedback").className = "feedback";
+  $("confirmRegister").disabled = false;
+  $("registerModal").classList.add("show");
+  setTimeout(()=>$("ignInput").focus(),50);
+}
+
+function closeRegister(){
+  $("registerModal").classList.remove("show");
+  selectedPlayer = null;
+}
+
+async function submitIGN(){
+  if(!selectedPlayer) return;
+  const ign = $("ignInput").value.trim();
+  if(!ign){setFeedback("Please enter your IGN.","error");return;}
+  const btn = $("confirmRegister");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+  try{
+    let result;
+    if(CONFIG.API_BASE && !CONFIG.USE_LOCAL_DEMO){
+      const response = await fetch(`${CONFIG.API_BASE}/register`,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({party:selectedPlayer.party,slot:selectedPlayer.slot,ign})
+      });
+      result = await response.json();
+      if(!response.ok || !result.success) throw new Error(result.message || "Unable to register IGN.");
+    }else{
+      // Demo only: replace this with your backend call.
+      await new Promise(resolve=>setTimeout(resolve,350));
+      if(selectedPlayer.ign.trim()) throw new Error("This slot has already been filled.");
+      selectedPlayer.ign = ign;
+      localStorage.setItem("albionRosterDemo",JSON.stringify(roster));
+      result = {success:true};
+    }
+    if(result && result.player){
+      Object.assign(selectedPlayer,result.player);
+    }else if(!selectedPlayer.ign.trim()){
+      selectedPlayer.ign = ign;
+    }
+    closeRegister();
+    render();
+  }catch(error){
+    setFeedback(error.message || "Submission failed.","error");
+    btn.disabled = false;
+    btn.textContent = "Submit IGN";
+  }
+}
+
+function setFeedback(message,type){
+  $("modalFeedback").textContent = message;
+  $("modalFeedback").className = `feedback ${type||""}`;
+}
+
+async function loadRoster(){
+  if(CONFIG.API_BASE && !CONFIG.USE_LOCAL_DEMO){
+    try{
+      const response = await fetch(`${CONFIG.API_BASE}/roster`);
+      if(!response.ok) throw new Error("Could not load roster.");
+      const data = await response.json();
+      if(Array.isArray(data.players)){
+        data.players.forEach(serverPlayer=>{
+          const local = roster.find(p=>p.party===Number(serverPlayer.party)&&p.slot===Number(serverPlayer.slot));
+          if(local) Object.assign(local,serverPlayer);
+        });
+      }
+      $("connectionTag").textContent = "LIVE BACKEND";
+      $("connectionTag").style.color = "var(--green)";
+    }catch(error){
+      $("connectionTag").textContent = "BACKEND OFFLINE";
+      $("connectionTag").style.color = "var(--red)";
+      console.error(error);
+    }
+  }else{
+    const saved = localStorage.getItem("albionRosterDemo");
+    if(saved){
+      try{
+        const data = JSON.parse(saved);
+        data.forEach(savedPlayer=>{
+          const local = roster.find(p=>p.party===savedPlayer.party&&p.slot===savedPlayer.slot);
+          if(local){local.ign=savedPlayer.ign;local.online=!!savedPlayer.online;}
+        });
+      }catch(e){console.warn("Demo cache could not be read.",e);}
+    }
+  }
+  render();
+}
+
+document.querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===button));
+    activeParty = button.dataset.party;
+    render();
+  });
+});
+$("search").addEventListener("input",render);
+$("roleFilter").addEventListener("change",render);
+$("statusFilter").addEventListener("change",render);
+$("cancelRegister").addEventListener("click",closeRegister);
+$("confirmRegister").addEventListener("click",submitIGN);
+$("ignInput").addEventListener("keydown",e=>{if(e.key==="Enter")submitIGN();});
+$("registerModal").addEventListener("click",e=>{if(e.target===$("registerModal"))closeRegister();});
+
+populateRoles();
+loadRoster();
+</script>
+</body>
+</html>
