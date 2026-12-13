@@ -37,12 +37,12 @@ if (loginForm) {
             // FORCE PASSWORD CHANGE IF DEFAULT PASSWORD IS USED
             if (password === "123") {
                 sessionStorage.setItem("mustChangePassword", "true");
-                window.location.replace("change-password.html");
+                window.location.replace("/change-password");
                 return;
             }
 
             sessionStorage.removeItem("mustChangePassword");
-            window.location.replace("index.html");
+            window.location.replace("/index");
 
         } catch (error) {
             message.textContent = error.message || "Login failed.";
@@ -73,12 +73,12 @@ async function requireAuth() {
     const profile = getCurrentProfile();
 
     if (!profile) {
-        window.location.replace("login.html");
+        window.location.replace("/login");
         return null;
     }
 
     if (sessionStorage.getItem("mustChangePassword") === "true") {
-        window.location.replace("change-password.html");
+        window.location.replace("/change-password");
         return null;
     }
 
@@ -105,5 +105,5 @@ function isMember() {
 function logout() {
     sessionStorage.removeItem("currentProfile");
     sessionStorage.removeItem("mustChangePassword");
-    window.location.replace("login.html");
+    window.location.replace("/login");
 }

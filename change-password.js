@@ -7,7 +7,7 @@ if (
     !profile.ign ||
     sessionStorage.getItem("mustChangePassword") !== "true"
 ) {
-    window.location.replace("login.html");
+    window.location.replace("/login");
 }
 
 const form = document.getElementById("changePasswordForm");
@@ -62,7 +62,7 @@ form.addEventListener("submit", async (event) => {
         message.textContent = "Password changed successfully! Redirecting...";
 
         setTimeout(() => {
-            window.location.replace("index.html");
+            window.location.replace("/login");
         }, 1200);
 
     } catch (error) {
