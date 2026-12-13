@@ -942,7 +942,14 @@ h1 {
     opacity: .5;
     cursor: not-allowed;
 }
+#transferModal {
+    display: none;
+}
 
+/* Show modal only when activated */
+#transferModal.show {
+    display: flex;
+}
 /* MOBILE */
 
 @media (max-width: 600px) {
