@@ -328,7 +328,7 @@ function openRegister(party, slot) {
     $("modalDescription").textContent =
         `${selectedPlayer.role} — ${selectedPlayer.weapon}`;
 
-    $("loggedInIGN").textContent = selectedPlayer.weapon;
+    $("loggedInIGN").textContent = currentUser.ign;
 
     $("modalFeedback").textContent = "";
     $("modalFeedback").className = "feedback";
@@ -606,7 +606,102 @@ document.querySelectorAll(".tab").forEach(button => {
         render();
     });
 });
+// ==========================================
+// PLAYER: TRANSFER REGISTRATION
+// ==========================================
 
+function openTransfer() {
+    $("transferCurrentIGN").textContent = currentUser.ign;
+
+    $("transferTargetIGN").value = "";
+    $("transferPassword").value = "";
+    $("transferFeedback").textContent = "";
+
+    $("confirmTransfer").disabled = false;
+    $("confirmTransfer").textContent = "Confirm Transfer";
+
+    $("transferModal").classList.add("show");
+}
+
+function closeTransfer() {
+    $("transferModal").classList.remove("show");
+
+    $("transferTargetIGN").value = "";
+    $("transferPassword").value = "";
+}
+
+async function submitTransfer() {
+    const newIGN = $("transferTargetIGN").value.trim();
+    const password = $("transferPassword").value;
+
+    const btn = $("confirmTransfer");
+    const feedback = $("transferFeedback");
+
+    if (!newIGN || !password) {
+        feedback.textContent = "Please complete all fields.";
+        feedback.className = "feedback error";
+        return;
+    }
+
+    if (newIGN.toLowerCase() === currentUser.ign.toLowerCase()) {
+        feedback.textContent = "You cannot transfer to yourself.";
+        feedback.className = "feedback error";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "TRANSFERRING...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "transfer_roster_registration",
+            {
+                p_current_ign: currentUser.ign,
+                p_current_password: password,
+                p_new_ign: newIGN
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Transfer failed."
+            );
+        }
+
+        feedback.textContent = "Registration transferred successfully!";
+        feedback.className = "feedback success";
+
+        btn.textContent = "SUCCESS";
+
+        await loadRoster();
+
+        setTimeout(closeTransfer, 1500);
+
+    } catch (error) {
+        console.error("Transfer error:", error);
+
+        feedback.textContent = error.message;
+        feedback.className = "feedback error";
+
+        btn.disabled = false;
+        btn.textContent = "Confirm Transfer";
+    }
+}
+
+$("cancelTransfer").addEventListener("click", closeTransfer);
+
+$("confirmTransfer").addEventListener(
+    "click",
+    submitTransfer
+);
+
+$("transferModal").addEventListener("click", event => {
+    if (event.target === $("transferModal")) {
+        closeTransfer();
+    }
+});
 $("search").addEventListener("input", render);
 $("roleFilter").addEventListener("change", render);
 $("statusFilter").addEventListener("change", render);

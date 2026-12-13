@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,8 +17,8 @@
     <div class="topinner">
       <div class="brand">
         <div class="crest">
-    <img src="logo.png" alt="Guild Crest">
-</div>
+          <img src="logo.png" alt="Guild Crest">
+        </div>
         <div>Coup De Grace</div>
       </div>
   </header>
@@ -28,7 +29,7 @@
       </div>
       <div id="availabilityControl">
         <span id="availabilityStatus">
-               REGISTRATION IS CLOSED
+          REGISTRATION IS CLOSED
         </span>
         <button type="button" id="availabilityButton" class="is-closed">
           OPEN REGISTRATION
@@ -60,7 +61,8 @@
           <option value="open">Available</option>
         </select>
       </div>
-      <button class="btn remove-btn" type="button" id="removeAllRegistrationsButton" onclick="adminRemoveAllRegistrations()">
+      <button class="btn remove-btn" type="button" id="removeAllRegistrationsButton"
+        onclick="adminRemoveAllRegistrations()">
         REMOVE ALL REGISTRATIONS
       </button>
     </div>
@@ -98,7 +100,33 @@
       </div>
     </div>
   </div>
+  <div class="modal-backdrop" id="transferModal">
+    <div class="modal">
+      <h3>TRANSFER REGISTRATION</h3>
 
+      <p>Transfer your existing roster slot to another player.</p>
+
+      <div class="logged-in-player">
+        CURRENT PLAYER:
+        <strong id="transferCurrentIGN"></strong>
+      </div>
+
+      <label for="transferTargetIGN">RECIPIENT IGN</label>
+      <input type="text" id="transferTargetIGN" placeholder="Enter recipient IGN">
+
+      <label for="transferPassword">YOUR PASSWORD</label>
+      <input type="password" id="transferPassword" placeholder="Confirm your password">
+
+      <div id="transferFeedback" class="feedback"></div>
+
+      <div class="modal-actions">
+        <button class="btn" id="cancelTransfer">Cancel</button>
+        <button class="btn primary" id="confirmTransfer">
+          Confirm Transfer
+        </button>
+      </div>
+    </div>
+  </div>
   <!-- ADMIN REMOVE MODAL -->
   <div id="removeModal" class="remove-modal">
     <div class="remove-modal-box">
