@@ -662,6 +662,7 @@ document.querySelectorAll(".tab").forEach(button => {
         render();
     });
 });
+$("search").addEventListener("input", render);
 // ==========================================
 // PLAYER: TRANSFER REGISTRATION
 // ==========================================
