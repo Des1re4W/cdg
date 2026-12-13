@@ -4,15 +4,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="stylesheet" href="style.css">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js" defer></script>
   <script src="script.js" defer></script>
-  <title>CDG</title>
+
+  <title>CDG | Coup De Grace</title>
 </head>
 
 <body>
+
+  <!-- HEADER -->
   <header class="topbar">
     <div class="topinner">
       <div class="brand">
@@ -21,20 +26,28 @@
         </div>
         <div>Coup De Grace</div>
       </div>
+    </div>
   </header>
+
   <main class="wrap">
+
+    <!-- HERO -->
     <section class="hero">
       <div>
         <h1>CLAP KITE</h1>
       </div>
+
       <div id="availabilityControl">
-        <span id="availabilityStatus">
-        </span>
-        <button type="button" id="availabilityButton" class="is-closed">
+        <span id="availabilityStatus"></span>
+        <button
+          type="button"
+          id="availabilityButton"
+          class="is-closed">
         </button>
       </div>
     </section>
 
+    <!-- STATISTICS -->
     <section class="stats">
       <div class="stat">
         <strong id="totalSlots">40</strong>
@@ -52,41 +65,74 @@
       </div>
     </section>
 
+    <!-- TOOLBAR -->
     <div class="toolbar">
+
       <div class="tabs" role="tablist">
         <button class="tab active" data-party="1">PARTY 1</button>
         <button class="tab" data-party="2">PARTY 2</button>
         <button class="tab" data-party="all">ALL PLAYERS</button>
       </div>
+
       <div class="filters">
-        <input class="control search" id="search" type="search" placeholder="Search IGN, weapon, role...">
+        <input
+          class="control search"
+          id="search"
+          type="search"
+          placeholder="Search IGN, weapon, role...">
+
         <select class="control" id="roleFilter">
           <option value="">All roles</option>
         </select>
+
         <select class="control" id="statusFilter">
           <option value="">All slots</option>
           <option value="filled">IGN registered</option>
           <option value="open">Available</option>
         </select>
       </div>
-      <button class="btn remove-btn" type="button" id="removeAllRegistrationsButton"
+
+      <button
+        class="btn remove-btn"
+        type="button"
+        id="removeAllRegistrationsButton"
         onclick="adminRemoveAllRegistrations()">
         REMOVE ALL REGISTRATIONS
       </button>
+
     </div>
+
+    <!-- ROSTER -->
     <div class="section-head">
       <div>
         <h2 id="sectionTitle">PARTY 1</h2>
         <p id="sectionSubtitle">Assigned roles and equipment</p>
       </div>
     </div>
-    <section class="roster" id="roster" aria-live="polite"></section>
-    <footer class="footer"><span>GAGI || WE FIGHT NO FEAR</span></footer>
+
+    <section
+      class="roster"
+      id="roster"
+      aria-live="polite">
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>GAGI || WE FIGHT NO FEAR</span>
+    </footer>
+
   </main>
 
+  <!-- REGISTER MODAL -->
+  <div
+    class="modal-backdrop"
+    id="registerModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle">
 
-  <div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
+
       <h3 id="modalTitle">Register for this slot</h3>
 
       <p id="modalDescription">
@@ -94,54 +140,85 @@
       </p>
 
       <div class="logged-in-player">
-        Register as: <strong id="loggedInIGN"></strong>
+        Register as:
+        <strong id="loggedInIGN"></strong>
       </div>
 
       <div class="feedback" id="modalFeedback"></div>
 
       <div class="modal-actions">
-        <button class="btn" id="cancelRegister">Cancel</button>
-        <button class="btn primary" id="confirmRegister">
+        <button class="btn" type="button" id="cancelRegister">
+          Cancel
+        </button>
+
+        <button class="btn primary" type="button" id="confirmRegister">
           Confirm Registration
         </button>
       </div>
+
     </div>
   </div>
-  <div class="modal-backdrop" id="transferModal">
-    <div class="modal">
-      <h3>TRANSFER ROSTER</h3>
 
-      <p>Move your registration to another available roster slot.</p>
+  <!-- TRANSFER MODAL -->
+  <div
+    class="modal-backdrop"
+    id="transferModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="transferModalTitle">
+
+    <div class="modal">
+
+      <h3 id="transferModalTitle">TRANSFER ROSTER</h3>
+
+      <p>
+        Move your registration to another available roster slot.
+      </p>
 
       <div class="logged-in-player">
         CURRENT PLAYER:
         <strong id="transferCurrentIGN"></strong>
       </div>
 
-      <label for="transferTargetSlot">DESTINATION ROSTER</label>
+      <label for="transferTargetSlot">
+        DESTINATION ROSTER
+      </label>
+
       <select id="transferTargetSlot">
         <option value="">Select an available slot</option>
       </select>
 
-      <label for="transferPassword">YOUR PASSWORD</label>
-      <input type="password" id="transferPassword" placeholder="Confirm your password">
-
       <div id="transferFeedback" class="feedback"></div>
 
       <div class="modal-actions">
-        <button class="btn" id="cancelTransfer">Cancel</button>
-        <button class="btn primary" id="confirmTransfer">
-          Confirm Transfer
+
+        <button class="btn" type="button" id="cancelTransfer">
+          Cancel
         </button>
+
+        <button class="btn primary" type="button" id="confirmTransfer">
+          CONFIRM TRANSFER
+        </button>
+
       </div>
+
     </div>
   </div>
+
   <!-- ADMIN REMOVE MODAL -->
-  <div id="removeModal" class="remove-modal">
+  <div
+    id="removeModal"
+    class="remove-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="removeModalTitle">
+
     <div class="remove-modal-box">
+
       <div class="remove-icon">⚔</div>
 
-      <h2>REMOVE REGISTRATION</h2>
+      <h2 id="removeModalTitle">REMOVE REGISTRATION</h2>
+
       <p class="remove-warning">
         You are about to remove this player's roster registration.
       </p>
@@ -158,12 +235,16 @@
         ADMIN PASSWORD
       </label>
 
-      <input type="password" id="removeAdminPassword" placeholder="Enter your admin password"
+      <input
+        type="password"
+        id="removeAdminPassword"
+        placeholder="Enter your admin password"
         autocomplete="current-password">
 
       <p id="removeFeedback"></p>
 
       <div class="remove-actions">
+
         <button type="button" id="cancelRemove">
           CANCEL
         </button>
@@ -171,9 +252,11 @@
         <button type="button" id="confirmRemove">
           CONFIRM REMOVAL
         </button>
+
       </div>
+
     </div>
   </div>
-</body>
 
+</body>
 </html>

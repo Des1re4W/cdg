@@ -648,26 +648,21 @@ document.querySelectorAll(".tab").forEach(button => {
 // PLAYER: TRANSFER TO ANOTHER ROSTER SLOT
 // ==========================================
 
+
 function openTransfer() {
-    const currentSlot = roster.find(p =>
-        p.ign.trim().toLowerCase() ===
-        currentUser.ign.trim().toLowerCase()
-    );
+    const currentSlot = getMyRegistration();
 
     if (!currentSlot) {
-        alert("Your registration could not be found.");
+        alert("You don't have an existing registration.");
         return;
     }
 
-    $("transferCurrentIGN").textContent = currentUser.ign;
-
     const select = $("transferTargetSlot");
 
-    // Only show empty slots, excluding the player's current slot
     const availableSlots = roster.filter(p =>
         !p.ign.trim() &&
         !(p.party === currentSlot.party &&
-            p.slot === currentSlot.slot)
+          p.slot === currentSlot.slot)
     );
 
     select.innerHTML =
@@ -679,22 +674,20 @@ function openTransfer() {
             </option>
         `).join("");
 
+    $("transferCurrentIGN").textContent = currentUser.ign;
     $("transferFeedback").textContent = "";
     $("transferFeedback").className = "feedback";
 
     $("confirmTransfer").disabled = false;
-    $("confirmTransfer").textContent = "Confirm Transfer";
+    $("confirmTransfer").textContent = "CONFIRM TRANSFER";
 
     $("transferModal").classList.add("show");
 }
 
 function closeTransfer() {
     $("transferModal").classList.remove("show");
-
     $("transferTargetSlot").value = "";
-    $("transferPassword").value = "";
 }
-let transferring = false;
 
 async function submitTransfer() {
     if (transferring) return;
@@ -708,6 +701,90 @@ async function submitTransfer() {
         feedback.className = "feedback error";
         return;
     }
+
+    const [party, slot] = destination.split("-").map(Number);
+
+    const targetPlayer = roster.find(p =>
+        p.party === party && p.slot === slot
+    );
+
+    if (!targetPlayer || targetPlayer.ign.trim()) {
+        feedback.textContent = "This slot is no longer available.";
+        feedback.className = "feedback error";
+        return;
+    }
+
+    if (!getMyRegistration()) {
+        feedback.textContent = "Your registration was not found.";
+        feedback.className = "feedback error";
+        return;
+    }
+
+    transferring = true;
+    btn.disabled = true;
+    btn.textContent = "TRANSFERRING...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "transfer_roster_registration",
+            {
+                p_current_ign: currentUser.ign,
+                p_target_party: party,
+                p_target_slot: slot,
+                p_target_weapon: targetPlayer.weapon
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(data?.message || "Transfer failed.");
+        }
+
+        await loadRoster();
+
+        feedback.textContent = "Registration transferred successfully!";
+        feedback.className = "feedback success";
+
+        btn.textContent = "SUCCESS";
+
+        setTimeout(closeTransfer, 1000);
+
+    } catch (error) {
+        console.error("Transfer error:", error);
+
+        feedback.textContent = error.message || "Transfer failed.";
+        feedback.className = "feedback error";
+
+        btn.disabled = false;
+        btn.textContent = "CONFIRM TRANSFER";
+
+    } finally {
+        transferring = false;
+    }
+}
+
+$("cancelTransfer").addEventListener("click", closeTransfer);
+
+$("confirmTransfer").addEventListener("click", submitTransfer);
+
+$("transferModal").addEventListener("click", event => {
+    if (event.target === $("transferModal")) {
+        closeTransfer();
+    }
+});
+
+
+function closeTransfer() {
+    $("transferModal").classList.remove("show");
+
+    $("transferTargetSlot").value = "";
+    $("transferPassword").value = "";
+}
+let transferring = false;
+
+async function submitTransfer() {
+    if (transferring) return;
 
     const [party, slot] = destination.split("-").map(Number);
 
