@@ -983,3 +983,169 @@ h1 {
     max-width: 320px;
     padding: 20px;
 }
+
+
+/* TRANSFER CONFIRMATION MODAL */
+.transfer-modal {
+    width: min(440px, calc(100% - 30px));
+    background: var(--panel, #141a23);
+    border: 1px solid var(--line, #2b3747);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, .65);
+    animation: transferAppear .2s ease;
+}
+
+@keyframes transferAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.transfer-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.transfer-eyebrow {
+    color: var(--gold, #d5a84f);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.transfer-modal-header h2 {
+    color: var(--text, #edf2f7);
+    font-size: 22px;
+    margin: 7px 0;
+}
+
+.transfer-modal-header p {
+    color: var(--muted, #9aa8b8);
+    font-size: 12px;
+    margin: 0;
+}
+
+.transfer-close {
+    background: transparent;
+    border: none;
+    color: var(--muted, #9aa8b8);
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.transfer-close:hover {
+    color: white;
+}
+
+.transfer-comparison {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.transfer-position {
+    padding: 16px;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.current-position {
+    background: rgba(154, 168, 184, .07);
+    border: 1px solid var(--line, #2b3747);
+}
+
+.new-position {
+    background: rgba(213, 168, 79, .08);
+    border: 1px solid rgba(213, 168, 79, .4);
+}
+
+.position-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--muted, #9aa8b8);
+}
+
+.new-position .position-label {
+    color: var(--gold, #d5a84f);
+}
+
+.transfer-position strong {
+    font-size: 17px;
+    color: var(--text, #edf2f7);
+}
+
+.transfer-position > span:not(.position-label) {
+    font-size: 11px;
+    color: var(--muted, #9aa8b8);
+}
+
+.transfer-weapon {
+    color: var(--gold2, #f0ca78);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.transfer-arrow {
+    text-align: center;
+    color: var(--gold, #d5a84f);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.transfer-notice {
+    margin-top: 17px;
+    padding: 12px;
+    background: rgba(255, 255, 255, .035);
+    border-radius: 7px;
+    border-left: 3px solid var(--gold, #d5a84f);
+    color: var(--muted, #9aa8b8);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.transfer-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.transfer-actions button {
+    flex: 1;
+    min-height: 42px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.transfer-cancel {
+    background: var(--panel2, #1b2430);
+    color: var(--text, #edf2f7);
+    border: 1px solid var(--line, #2b3747);
+}
+
+.transfer-actions button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+    .transfer-modal {
+        padding: 18px;
+    }
+
+    .transfer-actions {
+        flex-direction: column-reverse;
+    }
+}
