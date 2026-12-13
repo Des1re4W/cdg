@@ -275,7 +275,7 @@ h1 {
 
 .roster {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 420px));
+    grid-template-columns: repeat(auto-fit, minmax(300px, 450px));
     justify-content: center;
     gap: 12px;
 }
