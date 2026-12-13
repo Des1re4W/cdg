@@ -626,14 +626,10 @@ document.querySelectorAll(".tab").forEach(button => {
 $("search").addEventListener("input", render);
 
 
-// ==========================================
-// PLAYER: DIRECT TRANSFER REGISTRATION
-// ==========================================
-
 let transferring = false;
+let pendingTransfer = null;
 
-
-async function transferTo(party, slot) {
+function transferTo(party, slot) {
     if (transferring) return;
 
     const currentRegistration = getMyRegistration();
@@ -650,43 +646,86 @@ async function transferTo(party, slot) {
 
     if (!target || target.ign.trim()) {
         alert("This roster slot is no longer available.");
+        loadRoster();
+        return;
+    }
+
+    pendingTransfer = {
+        party: target.party,
+        slot: target.slot,
+        weapon: target.weapon
+    };
+
+    $("transferCurrentParty").textContent =
+        `PARTY ${currentRegistration.party} · SLOT ${currentRegistration.slot}`;
+
+    $("transferCurrentRole").textContent =
+        currentRegistration.role;
+
+    $("transferCurrentWeapon").textContent =
+        currentRegistration.weapon;
+
+    $("transferNewParty").textContent =
+        `PARTY ${target.party} · SLOT ${target.slot}`;
+
+    $("transferNewRole").textContent =
+        target.role;
+
+    $("transferNewWeapon").textContent =
+        target.weapon;
+
+    $("transferModal").classList.add("show");
+}
+
+function closeTransferModal() {
+    if (transferring) return;
+
+    $("transferModal").classList.remove("show");
+    pendingTransfer = null;
+}
+
+async function confirmTransfer() {
+    if (transferring || !pendingTransfer) return;
+
+    const target = roster.find(p =>
+        p.party === pendingTransfer.party &&
+        p.slot === pendingTransfer.slot
+    );
+
+    if (!target || target.ign.trim()) {
+        alert("This roster slot is no longer available.");
+        closeTransferModal();
         await loadRoster();
         return;
     }
 
-    // CONFIRM TRANSFER
-    const confirmed = confirm(
-        `Are you sure you want to transfer your registration?\n\n` +
-        `CURRENT ROLE:\n` +
-        `Party ${currentRegistration.party} - ${currentRegistration.weapon}\n\n` +
-        `NEW ROLE:\n` +
-        `Party ${target.party} - ${target.weapon}\n\n` +
-        `Your current registration will be moved to this slot.`
-    );
-
-    if (!confirmed) return;
-
     transferring = true;
-    render();
+
+    const btn = $("confirmTransfer");
+    btn.disabled = true;
+    btn.textContent = "TRANSFERRING...";
 
     try {
         const { data, error } = await supabaseClient.rpc(
             "transfer_roster_registration",
             {
                 p_current_ign: currentUser.ign,
-                p_target_party: target.party,
-                p_target_slot: target.slot,
-                p_target_weapon: target.weapon
+                p_target_party: pendingTransfer.party,
+                p_target_slot: pendingTransfer.slot,
+                p_target_weapon: pendingTransfer.weapon
             }
         );
 
         if (error) throw error;
 
-        if (!data || !data.success) {
+        if (!data?.success) {
             throw new Error(
                 data?.message || "Transfer failed."
             );
         }
+
+        $("transferModal").classList.remove("show");
+        pendingTransfer = null;
 
         await loadRoster();
 
@@ -695,15 +734,36 @@ async function transferTo(party, slot) {
     } catch (error) {
         console.error("Transfer error:", error);
         alert(error.message || "Unable to transfer registration.");
-
         await loadRoster();
 
     } finally {
         transferring = false;
+        btn.disabled = false;
+        btn.textContent = "CONFIRM TRANSFER";
         render();
     }
 }
 
+$("confirmTransfer").addEventListener(
+    "click",
+    confirmTransfer
+);
+
+$("cancelTransfer").addEventListener(
+    "click",
+    closeTransferModal
+);
+
+$("closeTransfer").addEventListener(
+    "click",
+    closeTransferModal
+);
+
+$("transferModal").addEventListener("click", event => {
+    if (event.target === $("transferModal")) {
+        closeTransferModal();
+    }
+});
 
 
 $("search").addEventListener("input", render);
