@@ -617,12 +617,44 @@ document.querySelectorAll(".tab").forEach(button => {
 // PLAYER: TRANSFER REGISTRATION
 // ==========================================
 
+// ==========================================
+// PLAYER: TRANSFER TO ANOTHER ROSTER SLOT
+// ==========================================
+
 function openTransfer() {
+    const currentSlot = roster.find(p =>
+        p.ign.trim().toLowerCase() ===
+        currentUser.ign.trim().toLowerCase()
+    );
+
+    if (!currentSlot) {
+        alert("Your registration could not be found.");
+        return;
+    }
+
     $("transferCurrentIGN").textContent = currentUser.ign;
 
-    $("transferTargetIGN").value = "";
+    const select = $("transferTargetSlot");
+
+    // Only show empty slots, excluding the player's current slot
+    const availableSlots = roster.filter(p =>
+        !p.ign.trim() &&
+        !(p.party === currentSlot.party &&
+          p.slot === currentSlot.slot)
+    );
+
+    select.innerHTML =
+        '<option value="">Select an available slot</option>' +
+        availableSlots.map(p => `
+            <option value="${p.party}-${p.slot}">
+                Party ${p.party} · Slot ${p.slot}
+                — ${esc(p.role)} — ${esc(p.weapon)}
+            </option>
+        `).join("");
+
     $("transferPassword").value = "";
     $("transferFeedback").textContent = "";
+    $("transferFeedback").className = "feedback";
 
     $("confirmTransfer").disabled = false;
     $("confirmTransfer").textContent = "Confirm Transfer";
@@ -633,25 +665,31 @@ function openTransfer() {
 function closeTransfer() {
     $("transferModal").classList.remove("show");
 
-    $("transferTargetIGN").value = "";
+    $("transferTargetSlot").value = "";
     $("transferPassword").value = "";
 }
 
 async function submitTransfer() {
-    const newIGN = $("transferTargetIGN").value.trim();
+    const destination = $("transferTargetSlot").value;
     const password = $("transferPassword").value;
 
     const btn = $("confirmTransfer");
     const feedback = $("transferFeedback");
 
-    if (!newIGN || !password) {
-        feedback.textContent = "Please complete all fields.";
+    if (!destination || !password) {
+        feedback.textContent = "Please select a roster and enter your password.";
         feedback.className = "feedback error";
         return;
     }
 
-    if (newIGN.toLowerCase() === currentUser.ign.toLowerCase()) {
-        feedback.textContent = "You cannot transfer to yourself.";
+    const [party, slot] = destination.split("-").map(Number);
+
+    const targetPlayer = roster.find(p =>
+        p.party === party && p.slot === slot
+    );
+
+    if (!targetPlayer || targetPlayer.ign.trim()) {
+        feedback.textContent = "This roster slot is no longer available.";
         feedback.className = "feedback error";
         return;
     }
@@ -665,16 +703,16 @@ async function submitTransfer() {
             {
                 p_current_ign: currentUser.ign,
                 p_current_password: password,
-                p_new_ign: newIGN
+                p_target_party: party,
+                p_target_slot: slot,
+                p_target_weapon: targetPlayer.weapon
             }
         );
 
         if (error) throw error;
 
         if (!data?.success) {
-            throw new Error(
-                data?.message || "Transfer failed."
-            );
+            throw new Error(data?.message || "Transfer failed.");
         }
 
         feedback.textContent = "Registration transferred successfully!";
@@ -696,6 +734,19 @@ async function submitTransfer() {
         btn.textContent = "Confirm Transfer";
     }
 }
+
+$("cancelTransfer").addEventListener("click", closeTransfer);
+
+$("confirmTransfer").addEventListener(
+    "click",
+    submitTransfer
+);
+
+$("transferModal").addEventListener("click", event => {
+    if (event.target === $("transferModal")) {
+        closeTransfer();
+    }
+});
 
 $("cancelTransfer").addEventListener("click", closeTransfer);
 
