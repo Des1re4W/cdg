@@ -100,10 +100,6 @@ function updateAvailabilityUI() {
 
         button.classList.toggle("is-open", registrationAvailable);
         button.classList.toggle("is-closed", !registrationAvailable);
-
-        status.textContent = registrationAvailable
-            ? "REGISTRATION IS OPEN"
-            : "REGISTRATION IS CLOSED";
     } else {
         control.style.display = "none";
     }
@@ -228,7 +224,7 @@ function render() {
         activeParty === "all"
             ? "All assigned roles and equipment"
             : "Assigned roles and equipment";
-            
+
     $("roster").innerHTML = list.length
         ? list.map(cardHTML).join("")
         : '<div class="empty">No roster slots match your filters.</div>';
