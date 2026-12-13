@@ -970,7 +970,7 @@ h1 {
 
 /* REGISTER MODAL */
 #registerModal .modal {
-    width: 90%;
+    width: 20%;
     max-width: 320px;
     padding: 16px;
     margin: auto;
@@ -978,7 +978,7 @@ h1 {
 
 /* REMOVE REGISTRATION MODAL */
 #removeModal .remove-modal-box {
-    width: 90%;
+    width: 20%;
     max-width: 320px;
     padding: 20px;
 }
