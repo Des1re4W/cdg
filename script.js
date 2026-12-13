@@ -632,6 +632,7 @@ $("search").addEventListener("input", render);
 
 let transferring = false;
 
+
 async function transferTo(party, slot) {
     if (transferring) return;
 
@@ -652,6 +653,18 @@ async function transferTo(party, slot) {
         await loadRoster();
         return;
     }
+
+    // CONFIRM TRANSFER
+    const confirmed = confirm(
+        `Are you sure you want to transfer your registration?\n\n` +
+        `CURRENT ROLE:\n` +
+        `Party ${currentRegistration.party} - ${currentRegistration.weapon}\n\n` +
+        `NEW ROLE:\n` +
+        `Party ${target.party} - ${target.weapon}\n\n` +
+        `Your current registration will be moved to this slot.`
+    );
+
+    if (!confirmed) return;
 
     transferring = true;
     render();
@@ -690,6 +703,7 @@ async function transferTo(party, slot) {
         render();
     }
 }
+
 
 
 $("search").addEventListener("input", render);
