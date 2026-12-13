@@ -238,8 +238,26 @@ function render() {
 }
 const myIgn = currentUser.ign.trim().toLowerCase();
 const myRegistration = roster.find(r => r.ign.trim().toLowerCase() === myIgn);
+async function transferTo(party, slot) {
+    const target = roster.find(p =>
+        p.party === party && p.slot === slot
+    );
+
+    if (!target || target.ign.trim()) {
+        alert("This roster slot is no longer available.");
+        return;
+    }
+
+    openTransfer();
+
+    $("transferTargetSlot").value = `${party}-${slot}`;
+}
 function cardHTML(p) {
     const filled = !!p.ign.trim();
+
+    const isMyRegistration =
+        p.ign.trim().toLowerCase() ===
+        currentUser.ign.trim().toLowerCase();
 
     const details = [
         ["OFF-HAND", p.offhand],
@@ -289,37 +307,29 @@ function cardHTML(p) {
 
         ${p.notes ? `<div class="note">✦ ${esc(p.notes)}</div>` : ""}
 
-${!filled
-    ? `<div class="slot-actions">
-        ${myRegistration
-            ? `<button class="btn primary"
-                    onclick="transferTo(${p.party},${p.slot})">
-                    Transfer Here
-               </button>`
-            : `<button class="btn primary"
-                    ${!registrationAvailable ? "disabled" : ""}
-                    onclick="openRegister(${p.party},${p.slot})">
-                    ${registrationAvailable ? "Register" : "Registration Closed"}
-               </button>`
-        }
-    </div>`
-    : `<div class="slot-actions">
-        ${currentUser?.role === true
-            ? `<button class="btn remove-btn"
-                    onclick="adminRemoveRegistration(${p.party},${p.slot})">
-                    Remove Registration
-               </button>`
-            : ""
-        }
-</div>
-        ${p.ign.trim().toLowerCase() === currentUser.ign.trim().toLowerCase()
+        ${!filled
+            ? `<div class="slot-actions">
+                ${myRegistration
                 ? `<button class="btn primary"
-                onclick="openTransfer()">
-                TRANSFER REGISTRATION
-            </button>`
+                        onclick="transferTo(${p.party},${p.slot})">
+                        Transfer Here
+                       </button>`
+                : `<button class="btn primary"
+                        ${!registrationAvailable ? "disabled" : ""}
+                        onclick="openRegister(${p.party},${p.slot})">
+                        ${registrationAvailable ? "Register" : "Registration Closed"}
+                       </button>`
+            }
+            </div>`
+            : `<div class="slot-actions">
+                ${currentUser?.role === true
+                ? `<button class="btn remove-btn"
+                        onclick="adminRemoveRegistration(${p.party},${p.slot})">
+                        Remove Registration
+                       </button>`
                 : ""
             }
-    </div>`
+            </div>`
         }
     </article>`;
 }
