@@ -303,29 +303,30 @@ function cardHTML(p) {
 
         ${!filled
             ? `<div class="slot-actions">
-                <button class="btn primary"
-                    ${!myRegistration && !registrationAvailable ? "disabled" : ""}
-                   onclick="${myRegistration
-                ? `openTransfer(${p.party},${p.slot})`
-                : `openRegister(${p.party},${p.slot})`
-            }"
-                    ${myRegistration
-                ? "TRANSFER REGISTRATION"
+        <button
+            class="btn primary"
+            ${!myRegistration && !registrationAvailable ? "disabled" : ""}
+            onclick="${myRegistration
+                ? `transferTo(${p.party}, ${p.slot})`
+                : `openRegister(${p.party}, ${p.slot})`
+            }">
+            ${myRegistration
+                ? "TRANSFER HERE"
                 : registrationAvailable
                     ? "REGISTER"
                     : "REGISTRATION CLOSED"
             }
-                </button>
-            </div>`
+        </button>
+    </div>`
             : `<div class="slot-actions">
-                ${currentUser?.role === true
+        ${currentUser?.role === true
                 ? `<button class="btn remove-btn"
-                        onclick="adminRemoveRegistration(${p.party},${p.slot})">
-                        Remove Registration
-                       </button>`
+                    onclick="adminRemoveRegistration(${p.party}, ${p.slot})">
+                    Remove Registration
+                </button>`
                 : ""
             }
-            </div>`
+    </div>`
         }
     </article>`;
 }
@@ -624,87 +625,36 @@ document.querySelectorAll(".tab").forEach(button => {
 });
 $("search").addEventListener("input", render);
 
+
 // ==========================================
-// PLAYER: TRANSFER REGISTRATION
+// PLAYER: DIRECT TRANSFER REGISTRATION
 // ==========================================
 
 let transferring = false;
-let selectedTransferTarget = null;
 
-function openTransfer(party, slot) {
-    const currentSlot = getMyRegistration();
+async function transferTo(party, slot) {
+    if (transferring) return;
 
-    if (!currentSlot) {
+    const currentRegistration = getMyRegistration();
+
+    if (!currentRegistration) {
         alert("You don't have an existing registration.");
         return;
     }
 
     const target = roster.find(p =>
-        p.party === party && p.slot === slot
+        p.party === Number(party) &&
+        p.slot === Number(slot)
     );
 
     if (!target || target.ign.trim()) {
         alert("This roster slot is no longer available.");
-        return;
-    }
-
-    selectedTransferTarget = target;
-
-    const select = $("transferTargetSlot");
-
-    select.innerHTML = `
-        <option value="${party}-${slot}">
-            Party ${party} · Slot ${slot} — ${esc(target.weapon)}
-        </option>
-    `;
-
-    select.value = `${party}-${slot}`;
-
-    $("transferCurrentIGN").textContent = currentUser.ign;
-    $("transferFeedback").textContent =
-        `Transfer to Party ${party}, Slot ${slot}?`;
-    $("transferFeedback").className = "feedback";
-
-    $("confirmTransfer").disabled = false;
-    $("confirmTransfer").textContent = "CONFIRM TRANSFER";
-
-    $("transferModal").classList.add("show");
-}
-
-function closeTransfer() {
-    $("transferModal").classList.remove("show");
-
-    selectedTransferTarget = null;
-
-    $("transferTargetSlot").value = "";
-    $("transferFeedback").textContent = "";
-
-    $("confirmTransfer").disabled = false;
-    $("confirmTransfer").textContent = "CONFIRM TRANSFER";
-}
-
-async function submitTransfer() {
-    if (transferring || !selectedTransferTarget) return;
-
-    const target = selectedTransferTarget;
-    const btn = $("confirmTransfer");
-    const feedback = $("transferFeedback");
-
-    if (target.ign.trim()) {
-        feedback.textContent = "This slot is no longer available.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    if (!getMyRegistration()) {
-        feedback.textContent = "Your registration was not found.";
-        feedback.className = "feedback error";
+        await loadRoster();
         return;
     }
 
     transferring = true;
-    btn.disabled = true;
-    btn.textContent = "TRANSFERRING...";
+    render();
 
     try {
         const { data, error } = await supabaseClient.rpc(
@@ -719,209 +669,29 @@ async function submitTransfer() {
 
         if (error) throw error;
 
-        if (!data?.success) {
-            throw new Error(data?.message || "Transfer failed.");
+        if (!data || !data.success) {
+            throw new Error(
+                data?.message || "Transfer failed."
+            );
         }
-
-        feedback.textContent = "Registration transferred successfully!";
-        feedback.className = "feedback success";
 
         await loadRoster();
 
-        btn.textContent = "SUCCESS";
-
-        setTimeout(closeTransfer, 1000);
+        alert("Registration transferred successfully!");
 
     } catch (error) {
         console.error("Transfer error:", error);
+        alert(error.message || "Unable to transfer registration.");
 
-        feedback.textContent = error.message || "Transfer failed.";
-        feedback.className = "feedback error";
-
-        btn.disabled = false;
-        btn.textContent = "CONFIRM TRANSFER";
+        await loadRoster();
 
     } finally {
         transferring = false;
-    }
-}
-
-// Transfer event listeners — register these only once
-$("cancelTransfer").addEventListener("click", closeTransfer);
-
-$("confirmTransfer").addEventListener(
-    "click",
-    submitTransfer
-);
-
-$("transferModal").addEventListener("click", event => {
-    if (event.target === $("transferModal")) {
-        closeTransfer();
-    }
-});
-
-$("cancelTransfer").addEventListener("click", closeTransfer);
-
-$("confirmTransfer").addEventListener("click", submitTransfer);
-
-$("transferModal").addEventListener("click", event => {
-    if (event.target === $("transferModal")) {
-        closeTransfer();
-    }
-});
-
-
-function closeTransfer() {
-    $("transferModal").classList.remove("show");
-
-    $("transferTargetSlot").value = "";
-    $("transferPassword").value = "";
-}
-
-async function submitTransfer() {
-    if (transferring) return;
-
-    const [party, slot] = destination.split("-").map(Number);
-
-    const targetPlayer = roster.find(p =>
-        p.party === party && p.slot === slot
-    );
-
-    if (!targetPlayer || targetPlayer.ign.trim()) {
-        feedback.textContent = "This roster slot is no longer available.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    if (!getMyRegistration()) {
-        feedback.textContent = "You don't have an existing registration to transfer.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    transferring = true;
-    btn.disabled = true;
-    btn.textContent = "TRANSFERRING...";
-
-    try {
-        const { data, error } = await supabaseClient.rpc(
-            "transfer_roster_registration",
-            {
-                p_current_ign: currentUser.ign,
-                p_target_party: party,
-                p_target_slot: slot,
-                p_target_weapon: targetPlayer.weapon
-            }
-        );
-
-        if (error) throw error;
-
-        if (!data?.success) {
-            throw new Error(data?.message || "Transfer failed.");
-        }
-
-        feedback.textContent = "Registration transferred successfully!";
-        feedback.className = "feedback success";
-
-        btn.textContent = "SUCCESS";
-
-        await loadRoster();
-
-        setTimeout(closeTransfer, 1500);
-
-    } catch (error) {
-        console.error("Transfer error:", error);
-
-        feedback.textContent = error.message || "Transfer failed.";
-        feedback.className = "feedback error";
-
-        btn.disabled = false;
-        btn.textContent = "Confirm Transfer";
-
-    } finally {
-        transferring = false;
-    }
-}
-
-async function submitTransfer() {
-    const destination = $("transferTargetSlot").value;
-    const password = $("transferPassword").value;
-
-    const btn = $("confirmTransfer");
-    const feedback = $("transferFeedback");
-
-    if (!destination || !password) {
-        feedback.textContent = "Please select a roster and enter your password.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    const [party, slot] = destination.split("-").map(Number);
-
-    const targetPlayer = roster.find(p =>
-        p.party === party && p.slot === slot
-    );
-
-    if (!targetPlayer || targetPlayer.ign.trim()) {
-        feedback.textContent = "This roster slot is no longer available.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = "TRANSFERRING...";
-
-    try {
-        const { data, error } = await supabaseClient.rpc(
-            "transfer_roster_registration",
-            {
-                p_current_ign: currentUser.ign,
-                p_current_password: password,
-                p_target_party: party,
-                p_target_slot: slot,
-                p_target_weapon: targetPlayer.weapon
-            }
-        );
-
-        if (error) throw error;
-
-        if (!data?.success) {
-            throw new Error(data?.message || "Transfer failed.");
-        }
-
-        feedback.textContent = "Registration transferred successfully!";
-        feedback.className = "feedback success";
-
-        btn.textContent = "SUCCESS";
-
-        await loadRoster();
-
-        setTimeout(closeTransfer, 1500);
-
-    } catch (error) {
-        console.error("Transfer error:", error);
-
-        feedback.textContent = error.message;
-        feedback.className = "feedback error";
-
-        btn.disabled = false;
-        btn.textContent = "Confirm Transfer";
+        render();
     }
 }
 
 
-$("cancelTransfer").addEventListener("click", closeTransfer);
-
-$("confirmTransfer").addEventListener(
-    "click",
-    submitTransfer
-);
-
-$("transferModal").addEventListener("click", event => {
-    if (event.target === $("transferModal")) {
-        closeTransfer();
-    }
-});
 $("search").addEventListener("input", render);
 $("roleFilter").addEventListener("change", render);
 $("statusFilter").addEventListener("change", render);
