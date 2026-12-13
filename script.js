@@ -228,6 +228,7 @@ function render() {
         activeParty === "all"
             ? "All assigned roles and equipment"
             : "Assigned roles and equipment";
+            
     $("roster").innerHTML = list.length
         ? list.map(cardHTML).join("")
         : '<div class="empty">No roster slots match your filters.</div>';
