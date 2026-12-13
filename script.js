@@ -53,7 +53,113 @@ let activeParty = "1";
 let selectedPlayer = null;
 
 const $ = id => document.getElementById(id);
+// HIDE REMOVE ALL BUTTON FOR NON-ADMINS
+const removeAllButton = $("removeAllRegistrationsButton");
 
+if (removeAllButton) {
+    removeAllButton.style.display =
+        currentUser?.role === true ? "" : "none";
+}
+// ==========================================
+// REGISTRATION AVAILABILITY TOGGLE
+// ==========================================
+
+let registrationAvailable = false;
+
+async function loadAvailability() {
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "get_registration_availability"
+        );
+
+        if (error) throw error;
+
+        registrationAvailable = data === true;
+
+    } catch (error) {
+        console.error("Availability loading error:", error);
+        registrationAvailable = false;
+    }
+
+    updateAvailabilityUI();
+}
+
+function updateAvailabilityUI() {
+    const control = $("availabilityControl");
+    const button = $("availabilityButton");
+    const status = $("availabilityStatus");
+
+    if (!control || !button || !status) return;
+
+    if (currentUser?.role === true) {
+        control.style.display = "block";
+
+        button.textContent = registrationAvailable
+            ? "CLOSE REGISTRATION"
+            : "OPEN REGISTRATION";
+
+        button.classList.toggle("is-open", registrationAvailable);
+        button.classList.toggle("is-closed", !registrationAvailable);
+
+        status.textContent = registrationAvailable
+            ? "REGISTRATION IS OPEN"
+            : "REGISTRATION IS CLOSED";
+    } else {
+        control.style.display = "none";
+    }
+
+    render();
+}
+
+async function toggleAvailability() {
+    if (currentUser?.role !== true) return;
+
+    const button = $("availabilityButton");
+    if (!button) return;
+
+    const newAvailability = !registrationAvailable;
+
+    button.disabled = true;
+    button.textContent = "UPDATING...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "admin_set_availability",
+            {
+                p_admin_ign: currentUser.ign,
+                p_availability: newAvailability
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(data?.message || "Unable to update registration.");
+        }
+
+        registrationAvailable = data.availability === true;
+
+        updateAvailabilityUI();
+
+    } catch (error) {
+        console.error("Availability update error:", error);
+
+        const status = $("availabilityStatus");
+        if (status) {
+            status.textContent = error.message;
+        }
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+if ($("availabilityButton")) {
+    $("availabilityButton").addEventListener(
+        "click",
+        toggleAvailability
+    );
+}
 const esc = value =>
     String(value ?? "").replace(/[&<>"']/g, c => ({
         "&": "&amp;",
@@ -184,11 +290,12 @@ function cardHTML(p) {
 
         ${p.notes ? `<div class="note">✦ ${esc(p.notes)}</div>` : ""}
 
-        ${!filled
+${!filled
             ? `<div class="slot-actions">
         <button class="btn primary"
+            ${!registrationAvailable ? "disabled" : ""}
             onclick="openRegister(${p.party},${p.slot})">
-            Register
+            ${registrationAvailable ? "Register" : "Registration Closed"}
         </button>
     </div>`
             : currentUser?.role === true
@@ -208,6 +315,7 @@ function cardHTML(p) {
 // ==========================================
 
 function openRegister(party, slot) {
+    if (!registrationAvailable) return;
     selectedPlayer = roster.find(
         p => p.party === party && p.slot === slot
     );
@@ -300,49 +408,141 @@ async function submitIGN() {
 
 
 
-async function adminRemoveRegistration(party, slot) {
+let pendingRemoval = null;
 
-    if (currentUser?.role !== true) {
-        alert("Admin access only!");
-        return;
-    }
+function adminRemoveRegistration(party, slot) {
+    if (currentUser?.role !== true) return;
 
     const player = roster.find(p =>
         p.party === party && p.slot === slot
     );
 
-    if (!player || !player.ign.trim()) {
-        alert("No registered player found.");
+    if (!player || !player.ign.trim()) return;
+
+    pendingRemoval = player;
+
+    $("removePlayerIGN").textContent = player.ign;
+    $("removePlayerWeapon").textContent = player.weapon;
+    $("removeAdminPassword").value = "";
+    $("removeFeedback").textContent = "";
+
+    $("confirmRemove").disabled = false;
+    $("confirmRemove").textContent = "CONFIRM REMOVAL";
+
+    $("removeModal").classList.add("show");
+}
+
+function closeRemoveModal() {
+    $("removeModal").classList.remove("show");
+    $("removeAdminPassword").value = "";
+    pendingRemoval = null;
+}
+
+async function confirmAdminRemoval() {
+    if (!pendingRemoval) return;
+
+    const password = $("removeAdminPassword").value.trim();
+
+    if (!password) {
+        $("removeFeedback").textContent =
+            "Please enter your password.";
         return;
     }
 
-    if (!confirm(`Remove ${player.ign}'s registration?`)) {
-        return;
-    }
+    const btn = $("confirmRemove");
+
+    btn.disabled = true;
+    btn.textContent = "REMOVING...";
 
     try {
-        const playerIGN = player.ign.trim();
+        let data, error;
 
-        // Clear register field
-        const { error } = await supabaseClient
-            .from("user")
-            .update({ register: null })
-            .eq("ign", playerIGN);
+        if (pendingRemoval === "ALL") {
+            ({ data, error } = await supabaseClient.rpc(
+                "admin_remove_all_registrations",
+                {
+                    p_admin_ign: currentUser.ign,
+                    p_admin_password: password
+                }
+            ));
+        } else {
+            ({ data, error } = await supabaseClient.rpc(
+                "admin_remove_registration",
+                {
+                    p_admin_ign: currentUser.ign,
+                    p_admin_password: password,
+                    p_target_ign: pendingRemoval.ign
+                }
+            ));
+        }
 
         if (error) throw error;
 
-        // Reload database roster
+        if (!data || !data.success) {
+            throw new Error(data?.message || "Removal failed.");
+        }
+
+        const message = pendingRemoval === "ALL"
+            ? `${data.removed} registrations removed successfully.`
+            : `${pendingRemoval.ign}'s registration removed successfully.`;
+
         await loadRoster();
 
-        alert(`${playerIGN}'s registration has been removed!`);
+        $("removeFeedback").textContent = message;
+        $("removeFeedback").style.color = "lightgreen";
+
+        btn.textContent = "SUCCESS";
+        btn.disabled = true;
+
+        setTimeout(() => {
+            closeRemoveModal();
+            btn.disabled = false;
+            btn.textContent = "CONFIRM REMOVAL";
+        }, 1800);
 
     } catch (error) {
-        console.error("Remove registration error:", error);
-        alert("Unable to remove registration: " + error.message);
+        console.error("Removal error:", error);
+
+        $("removeFeedback").textContent = error.message;
+        $("removeFeedback").style.color = "red";
+
+        btn.disabled = false;
+        btn.textContent = "TRY AGAIN";
     }
 }
 
+$("cancelRemove").addEventListener("click", closeRemoveModal);
 
+$("confirmRemove").addEventListener(
+    "click",
+    confirmAdminRemoval
+);
+
+$("removeModal").addEventListener("click", event => {
+    if (event.target === $("removeModal")) {
+        closeRemoveModal();
+    }
+});
+
+function adminRemoveAllRegistrations() {
+    if (currentUser?.role !== true) {
+        alert("Admin access only!");
+        return;
+    }
+
+    pendingRemoval = "ALL";
+
+    $("removePlayerIGN").textContent = "ALL REGISTERED PLAYERS";
+    $("removePlayerWeapon").textContent = "ALL ROSTER SLOTS";
+    $("removeAdminPassword").value = "";
+    $("removeFeedback").textContent =
+        "This action will clear every player's registration.";
+
+    $("confirmRemove").disabled = false;
+    $("confirmRemove").textContent = "REMOVE ALL";
+
+    $("removeModal").classList.add("show");
+}
 
 // ==========================================
 // LOAD REGISTRATIONS FROM SUPABASE
@@ -356,16 +556,17 @@ async function loadRoster() {
 
         if (error) throw error;
 
-        // Clear existing in-memory registrations
+        // Clear current roster
         roster.forEach(player => {
             player.ign = "";
         });
 
-        // Apply database registrations
+        // Match registered weapon to roster weapon
         (data || []).forEach(registration => {
             const player = roster.find(p =>
-                p.party === Number(registration.register_party) &&
-                p.slot === Number(registration.register_slot)
+                p.weapon.trim().toLowerCase() ===
+                String(registration.register).trim().toLowerCase() &&
+                !p.ign
             );
 
             if (player) {
@@ -382,6 +583,7 @@ async function loadRoster() {
 
     } catch (error) {
         console.error("Roster loading error:", error);
+
         const connectionTag = $("connectionTag");
 
         if (connectionTag) {
@@ -425,3 +627,4 @@ $("registerModal").addEventListener("click", e => {
 
 populateRoles();
 loadRoster();
+loadAvailability();

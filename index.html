@@ -1,70 +1,141 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js" defer></script>
-<script src="script.js" defer></script>
-<title>Albion Online | Guild Roster</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js" defer></script>
+  <script src="script.js" defer></script>
+  <title>Albion Online | Guild Roster</title>
 </head>
+
 <body>
-<header class="topbar">
-  <div class="topinner">
-    <div class="brand"><div class="crest"><span>✦</span></div><div>Coup De Grace<small>Clap Kite</small></div></div>
-</header>
-<main class="wrap">
-  <section class="hero">
-    <div><h1>CLAP KITE</h1></div>
-  </section>
-  <section class="stats">
-    <div class="stat"><strong id="totalSlots">40</strong><span>Total slots</span></div>
-    <div class="stat"><strong id="filledSlots">0</strong><span>IGN registered</span></div>
-    <div class="stat"><strong id="openSlots">40</strong><span>Open slots</span></div>
-    <div class="stat"><strong id="onlineSlots">0</strong><span>Online</span></div>
-  </section>
-  <div class="toolbar">
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-party="1">PARTY 1</button>
-      <button class="tab" data-party="2">PARTY 2</button>
-      <button class="tab" data-party="all">ALL PLAYERS</button>
-    </div>
-    <div class="filters">
-      <input class="control search" id="search" type="search" placeholder="Search IGN, weapon, role...">
-      <select class="control" id="roleFilter"><option value="">All roles</option></select>
-      <select class="control" id="statusFilter"><option value="">All slots</option><option value="filled">IGN registered</option><option value="open">Available</option></select>
-    </div>
-  </div>
-  <div class="section-head"><div><h2 id="sectionTitle">PARTY 1</h2><p id="sectionSubtitle">Assigned roles and equipment</p></div><div class="count" id="visibleCount">20 SLOTS</div></div>
-  <section class="roster" id="roster" aria-live="polite"></section>
-  <footer class="footer"><span>Guild Command · Roster interface</span><span>Frontend demo · Connect your own backend in the CONFIG section</span></footer>
-</main>
+  <header class="topbar">
+    <div class="topinner">
+      <div class="brand">
+        <div class="crest"><span>✦</span></div>
+        <div>Coup De Grace<small>Clap Kite</small></div>
+      </div>
+  </header>
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>CLAP KITE</h1>
+      </div>
+      <div id="availabilityControl">
+        <span id="availabilityStatus">
+          REGISTRATION IS CLOSED
+        </span>
+        <button type="button" id="availabilityButton" class="is-closed">
+          OPEN REGISTRATION
+        </button>
+      </div>
+    </section>
 
+    <section class="stats">
+      <div class="stat"><strong id="totalSlots">40</strong><span>Total slots</span></div>
+      <div class="stat"><strong id="filledSlots">0</strong><span>IGN registered</span></div>
+      <div class="stat"><strong id="openSlots">40</strong><span>Open slots</span></div>
+      <div class="stat"><strong id="onlineSlots">0</strong><span>Online</span></div>
+    </section>
 
-<div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal">
-    <h3 id="modalTitle">Register for this slot</h3>
-
-    <p id="modalDescription">
-      Confirm your roster registration.
-    </p>
-
-    <div class="logged-in-player">
-      Register as: <strong id="loggedInIGN"></strong>
-    </div>
-
-    <div class="feedback" id="modalFeedback"></div>
-
-    <div class="modal-actions">
-      <button class="btn" id="cancelRegister">Cancel</button>
-      <button class="btn primary" id="confirmRegister">
-        Confirm Registration
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-party="1">PARTY 1</button>
+        <button class="tab" data-party="2">PARTY 2</button>
+        <button class="tab" data-party="all">ALL PLAYERS</button>
+      </div>
+      <div class="filters">
+        <input class="control search" id="search" type="search" placeholder="Search IGN, weapon, role...">
+        <select class="control" id="roleFilter">
+          <option value="">All roles</option>
+        </select>
+        <select class="control" id="statusFilter">
+          <option value="">All slots</option>
+          <option value="filled">IGN registered</option>
+          <option value="open">Available</option>
+        </select>
+      </div>
+      <button class="btn remove-btn" type="button" id="removeAllRegistrationsButton" onclick="adminRemoveAllRegistrations()">
+        REMOVE ALL REGISTRATIONS
       </button>
     </div>
+    <div class="section-head">
+      <div>
+        <h2 id="sectionTitle">PARTY 1</h2>
+        <p id="sectionSubtitle">Assigned roles and equipment</p>
+      </div>
+      <div class="count" id="visibleCount">20 SLOTS</div>
+    </div>
+    <section class="roster" id="roster" aria-live="polite"></section>
+    <footer class="footer"><span>Guild Command · Roster interface</span><span>Frontend demo · Connect your own backend
+        in the CONFIG section</span></footer>
+  </main>
+
+
+  <div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Register for this slot</h3>
+
+      <p id="modalDescription">
+        Confirm your roster registration.
+      </p>
+
+      <div class="logged-in-player">
+        Register as: <strong id="loggedInIGN"></strong>
+      </div>
+
+      <div class="feedback" id="modalFeedback"></div>
+
+      <div class="modal-actions">
+        <button class="btn" id="cancelRegister">Cancel</button>
+        <button class="btn primary" id="confirmRegister">
+          Confirm Registration
+        </button>
+      </div>
+    </div>
   </div>
-</div>
 
+  <!-- ADMIN REMOVE MODAL -->
+  <div id="removeModal" class="remove-modal">
+    <div class="remove-modal-box">
+      <div class="remove-icon">⚔</div>
 
+      <h2>REMOVE REGISTRATION</h2>
+      <p class="remove-warning">
+        You are about to remove this player's roster registration.
+      </p>
+
+      <div class="remove-player-info">
+        <span>PLAYER</span>
+        <strong id="removePlayerIGN">Player IGN</strong>
+
+        <span>WEAPON</span>
+        <strong id="removePlayerWeapon">Weapon</strong>
+      </div>
+
+      <label for="removeAdminPassword">
+        ADMIN PASSWORD
+      </label>
+
+      <input type="password" id="removeAdminPassword" placeholder="Enter your admin password"
+        autocomplete="current-password">
+
+      <p id="removeFeedback"></p>
+
+      <div class="remove-actions">
+        <button type="button" id="cancelRemove">
+          CANCEL
+        </button>
+
+        <button type="button" id="confirmRemove">
+          CONFIRM REMOVAL
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
+
 </html>

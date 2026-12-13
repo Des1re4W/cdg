@@ -26,9 +26,7 @@ if (loginForm) {
             if (error) throw error;
 
             if (!data || !data.success) {
-                throw new Error(
-                    data?.message || "Login failed."
-                );
+                throw new Error(data?.message || "Login failed.");
             }
 
             sessionStorage.setItem(
@@ -36,11 +34,18 @@ if (loginForm) {
                 JSON.stringify(data.profile)
             );
 
-            window.location.href = "index.html";
+            // FORCE PASSWORD CHANGE IF DEFAULT PASSWORD IS USED
+            if (password === "123") {
+                sessionStorage.setItem("mustChangePassword", "true");
+                window.location.replace("change-password.html");
+                return;
+            }
+
+            sessionStorage.removeItem("mustChangePassword");
+            window.location.replace("index.html");
 
         } catch (error) {
-            message.textContent =
-                error.message || "Login failed.";
+            message.textContent = error.message || "Login failed.";
 
             button.disabled = false;
             button.textContent = "SIGN IN";
@@ -49,7 +54,7 @@ if (loginForm) {
 }
 
 
-// Get current user
+// GET CURRENT USER
 function getCurrentProfile() {
     try {
         return JSON.parse(
@@ -61,7 +66,7 @@ function getCurrentProfile() {
 }
 
 
-// Require login
+// REQUIRE LOGIN
 async function requireAuth() {
     document.body.style.visibility = "hidden";
 
@@ -72,6 +77,11 @@ async function requireAuth() {
         return null;
     }
 
+    if (sessionStorage.getItem("mustChangePassword") === "true") {
+        window.location.replace("change-password.html");
+        return null;
+    }
+
     window.currentProfile = profile;
     document.body.style.visibility = "visible";
 
@@ -79,20 +89,21 @@ async function requireAuth() {
 }
 
 
-// Check admin
+// CHECK ADMIN
 function isAdmin() {
     return window.currentProfile?.role === true;
 }
 
 
-// Check member
+// CHECK MEMBER
 function isMember() {
     return window.currentProfile?.role === false;
 }
 
 
-// Logout
+// LOGOUT
 function logout() {
     sessionStorage.removeItem("currentProfile");
+    sessionStorage.removeItem("mustChangePassword");
     window.location.replace("login.html");
 }
