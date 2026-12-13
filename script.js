@@ -189,11 +189,36 @@ function populateRoles() {
         ).join("");
 }
 
-
 function render() {
-    const query = $("search").value.trim().toLowerCase();
-    const role = $("roleFilter").value;
-    const status = $("statusFilter").value;
+    const search = $("search");
+    const roleFilter = $("roleFilter");
+    const statusFilter = $("statusFilter");
+
+    const sectionTitle = $("sectionTitle");
+    const sectionSubtitle = $("sectionSubtitle");
+    const visibleCount = $("visibleCount");
+    const rosterContainer = $("roster");
+
+    if (!search || !roleFilter || !statusFilter ||
+        !sectionTitle || !sectionSubtitle ||
+        !visibleCount || !rosterContainer) {
+
+        console.error("Missing roster HTML element:", {
+            search: !!search,
+            roleFilter: !!roleFilter,
+            statusFilter: !!statusFilter,
+            sectionTitle: !!sectionTitle,
+            sectionSubtitle: !!sectionSubtitle,
+            visibleCount: !!visibleCount,
+            roster: !!rosterContainer
+        });
+
+        return;
+    }
+
+    const query = search.value.trim().toLowerCase();
+    const role = roleFilter.value;
+    const status = statusFilter.value;
 
     const list = roster.filter(p => {
         const partyMatch =
@@ -219,20 +244,20 @@ function render() {
             roleMatch && statusMatch;
     });
 
-    $("sectionTitle").textContent =
+    sectionTitle.textContent =
         activeParty === "all"
             ? "ALL PARTIES"
             : `PARTY ${activeParty}`;
 
-    $("sectionSubtitle").textContent =
+    sectionSubtitle.textContent =
         activeParty === "all"
             ? "All assigned roles and equipment"
             : "Assigned roles and equipment";
 
-    $("visibleCount").textContent =
+    visibleCount.textContent =
         `${list.length} SLOT${list.length === 1 ? "" : "S"}`;
 
-    $("roster").innerHTML = list.length
+    rosterContainer.innerHTML = list.length
         ? list.map(cardHTML).join("")
         : '<div class="empty">No roster slots match your filters.</div>';
 
