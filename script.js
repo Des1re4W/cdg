@@ -563,14 +563,17 @@ async function loadRoster() {
 
         if (error) throw error;
 
+        // Clear current roster
         roster.forEach(player => {
             player.ign = "";
         });
 
+        // Match registered weapon to roster weapon
         (data || []).forEach(registration => {
             const player = roster.find(p =>
-                p.party === Number(registration.party) &&
-                p.slot === Number(registration.slot)
+                p.weapon.trim().toLowerCase() ===
+                String(registration.register).trim().toLowerCase() &&
+                !p.ign
             );
 
             if (player) {
