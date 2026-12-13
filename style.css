@@ -967,3 +967,18 @@ h1 {
         transform: translateX(26px);
     }
 }
+
+/* REGISTER MODAL */
+#registerModal .modal {
+    width: 90%;
+    max-width: 320px;
+    padding: 16px;
+    margin: auto;
+}
+
+/* REMOVE REGISTRATION MODAL */
+#removeModal .remove-modal-box {
+    width: 90%;
+    max-width: 320px;
+    padding: 20px;
+}
