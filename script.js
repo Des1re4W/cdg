@@ -640,7 +640,6 @@ document.querySelectorAll(".tab").forEach(button => {
         render();
     });
 });
-
 // ==========================================
 // PLAYER: TRANSFER REGISTRATION
 // ==========================================
@@ -684,131 +683,6 @@ function openTransfer() {
 
     $("transferModal").classList.add("show");
 }
-
-function transferTo(party, slot) {
-    const target = roster.find(p =>
-        p.party === party && p.slot === slot
-    );
-
-    if (!target || target.ign.trim()) {
-        alert("This roster slot is no longer available.");
-        return;
-    }
-
-    if (!getMyRegistration()) {
-        alert("You don't have an existing registration.");
-        return;
-    }
-
-    openTransfer();
-
-    $("transferTargetSlot").value = `${party}-${slot}`;
-}
-
-function closeTransfer() {
-    $("transferModal").classList.remove("show");
-    $("transferTargetSlot").value = "";
-}
-
-async function submitTransfer() {
-    if (transferring) return;
-
-    const destination = $("transferTargetSlot").value;
-    const btn = $("confirmTransfer");
-    const feedback = $("transferFeedback");
-
-    if (!destination) {
-        feedback.textContent = "Please select a destination roster.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    const [party, slot] = destination.split("-").map(Number);
-
-    const targetPlayer = roster.find(p =>
-        p.party === party && p.slot === slot
-    );
-
-    if (!targetPlayer || targetPlayer.ign.trim()) {
-        feedback.textContent = "This slot is no longer available.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    if (!getMyRegistration()) {
-        feedback.textContent = "Your current registration was not found.";
-        feedback.className = "feedback error";
-        return;
-    }
-
-    transferring = true;
-    btn.disabled = true;
-    btn.textContent = "TRANSFERRING...";
-
-    try {
-        const { data, error } = await supabaseClient.rpc(
-            "transfer_roster_registration",
-            {
-                p_current_ign: currentUser.ign,
-                p_target_party: party,
-                p_target_slot: slot,
-                p_target_weapon: targetPlayer.weapon
-            }
-        );
-
-        if (error) throw error;
-
-        if (!data?.success) {
-            throw new Error(
-                data?.message || "Transfer failed."
-            );
-        }
-
-        await loadRoster();
-
-        feedback.textContent =
-            "Registration transferred successfully!";
-
-        feedback.className = "feedback success";
-
-        btn.textContent = "SUCCESS";
-
-        setTimeout(closeTransfer, 1200);
-
-    } catch (error) {
-        console.error("Transfer error:", error);
-
-        feedback.textContent =
-            error.message || "Unable to transfer registration.";
-
-        feedback.className = "feedback error";
-
-        btn.disabled = false;
-        btn.textContent = "CONFIRM TRANSFER";
-
-    } finally {
-        transferring = false;
-    }
-}
-
-// TRANSFER EVENT LISTENERS
-
-$("cancelTransfer").addEventListener(
-    "click",
-    closeTransfer
-);
-
-$("confirmTransfer").addEventListener(
-    "click",
-    submitTransfer
-);
-
-$("transferModal").addEventListener("click", event => {
-    if (event.target === $("transferModal")) {
-        closeTransfer();
-    }
-});
-
 
 function closeTransfer() {
     $("transferModal").classList.remove("show");
