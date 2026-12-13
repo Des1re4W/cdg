@@ -942,14 +942,50 @@ h1 {
     opacity: .5;
     cursor: not-allowed;
 }
+
+
+
+/* TRANSFER MODAL - CENTERED */
 #transferModal {
     display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10000;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.80);
+    backdrop-filter: blur(6px);
 }
 
-/* Show modal only when activated */
 #transferModal.show {
     display: flex;
 }
+
+#transferModal .transfer-modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: auto;
+}
+
+
+@keyframes transferAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 /* MOBILE */
 
 @media (max-width: 600px) {
