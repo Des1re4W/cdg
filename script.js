@@ -290,28 +290,28 @@ function cardHTML(p) {
         ${p.notes ? `<div class="note">✦ ${esc(p.notes)}</div>` : ""}
 
 ${!filled
-            ? `<div class="slot-actions">
+    ? `<div class="slot-actions">
         ${myRegistration
-                ? `<button class="btn primary"
-                    onclick="openTransfer(${p.party},${p.slot})">
+            ? `<button class="btn primary"
+                    onclick="transferTo(${p.party},${p.slot})">
                     Transfer Here
                </button>`
-                : `<button class="btn primary"
+            : `<button class="btn primary"
                     ${!registrationAvailable ? "disabled" : ""}
                     onclick="openRegister(${p.party},${p.slot})">
                     ${registrationAvailable ? "Register" : "Registration Closed"}
                </button>`
-            }
+        }
     </div>`
-            : `<div class="slot-actions">
+    : `<div class="slot-actions">
         ${currentUser?.role === true
-                ? `<button class="btn remove-btn"
-                onclick="adminRemoveRegistration(${p.party},${p.slot})">
-                Remove Registration
-            </button>`
-                : ""
-            }
-
+            ? `<button class="btn remove-btn"
+                    onclick="adminRemoveRegistration(${p.party},${p.slot})">
+                    Remove Registration
+               </button>`
+            : ""
+        }
+</div>
         ${p.ign.trim().toLowerCase() === currentUser.ign.trim().toLowerCase()
                 ? `<button class="btn primary"
                 onclick="openTransfer()">
