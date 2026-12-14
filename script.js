@@ -247,7 +247,9 @@ function getMyRegistration() {
 function cardHTML(p) {
     const filled = !!p.ign.trim();
     const myRegistration = getMyRegistration();
-
+    const compactView = ["filled", "available"].includes(
+        $("statusFilter").value
+    );
     const isMyRegistration =
         filled &&
         p.ign.trim().toLowerCase() ===
@@ -264,32 +266,39 @@ function cardHTML(p) {
     ];
 
     return `
-    <article class="slot ${filled ? "filled" : "open"}">
-        <div class="slot-top">
-            <div class="slot-title">
-                <div class="number">${String(p.slot).padStart(2, "0")}</div>
+<article class="slot ${filled ? "filled" : "open"}">
 
-                <div>
+    <div class="slot-top">
+        <div class="slot-title">
+
+            <div class="number">
+                ${String(p.slot).padStart(2, "0")}
+            </div>
+
+            <div>
+                ${!compactView ? `
                     <div class="role">
                         PARTY ${p.party} · ${esc(p.role)}
                     </div>
+                ` : ""}
 
-                    <div class="weapon">
-                        ${esc(p.weapon || "Weapon not specified")}
-                    </div>
-
-                    ${filled
-            ? `<div class="player">♟ ${esc(p.ign)}</div>`
-            : `<div class="empty-player">not registered</div>`
-        }
+                <div class="weapon">
+                    ${esc(p.weapon || "Weapon not specified")}
                 </div>
-            </div>
 
-            <span class="slot-state ${filled ? "filled" : "open"}">
-                ${filled ? "Registered" : "Available"}
-            </span>
+                ${filled
+            ? `<div class="player">♟ ${esc(p.ign)}</div>`
+            : `<div class="empty-player">Available</div>`
+        }
+            </div>
         </div>
 
+        <span class="slot-state ${filled ? "filled" : "open"}">
+            ${filled ? "Registered" : "Available"}
+        </span>
+    </div>
+
+    ${!compactView ? `
         <div class="details">
             ${details.map(([k, v]) => `
                 <div class="detail">
@@ -300,35 +309,36 @@ function cardHTML(p) {
         </div>
 
         ${p.notes ? `<div class="note">✦ ${esc(p.notes)}</div>` : ""}
+    ` : ""}
 
-        ${!filled
+    ${!filled
             ? `<div class="slot-actions">
-        <button
-            class="btn primary"
-            ${!myRegistration && !registrationAvailable ? "disabled" : ""}
-            onclick="${myRegistration
+            <button class="btn primary"
+                ${!myRegistration && !registrationAvailable ? "disabled" : ""}
+                onclick="${myRegistration
                 ? `transferTo(${p.party}, ${p.slot})`
                 : `openRegister(${p.party}, ${p.slot})`
             }">
-            ${myRegistration
+                ${myRegistration
                 ? "TRANSFER HERE"
                 : registrationAvailable
                     ? "REGISTER"
                     : "REGISTRATION CLOSED"
             }
-        </button>
-    </div>`
+            </button>
+        </div>`
             : `<div class="slot-actions">
-        ${currentUser?.role === true
+            ${currentUser?.role === true
                 ? `<button class="btn remove-btn"
                     onclick="adminRemoveRegistration(${p.party}, ${p.slot})">
                     Remove Registration
                 </button>`
                 : ""
             }
-    </div>`
+        </div>`
         }
-    </article>`;
+
+</article>`;
 }
 
 // ==========================================
