@@ -699,6 +699,29 @@ $("registerModal").addEventListener("click", e => {
 // INITIALIZE
 // ==========================================
 
+// ==========================================
+// INITIALIZE
+// ==========================================
+
 populateRoles();
 loadRoster();
 loadAvailability();
+
+// AUTO-REFRESH ROSTER EVERY 5 SECONDS
+setInterval(() => {
+    if (!document.hidden) {
+        loadRoster();
+    }
+}, 5000);
+
+// REFRESH WHEN USER RETURNS TO THE TAB
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+        loadRoster();
+    }
+});
+
+// REFRESH WHEN BROWSER WINDOW GETS FOCUS
+window.addEventListener("focus", () => {
+    loadRoster();
+});
