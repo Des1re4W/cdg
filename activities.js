@@ -417,9 +417,11 @@ function renderRosterSlot(slot) {
 
             <div class="roster-registration">
                 <strong>PLAYER:</strong>
-                        <strong style="color: #60a5fa !important;">
-            ${escapeHTML(getProfile()?.ign || "Unknown")}
-        </strong>
+                <span>
+                    ${registration
+            ? escapeHTML(registration.player_ign)
+            : "No registered player"}
+                </span>
                 <span class="registration-status ${status.toLowerCase()}">
                     ${escapeHTML(status)}
                 </span>
