@@ -1507,9 +1507,7 @@ async function saveEditedActivity() {
             );
 
             if (!partyElement) continue;
-            const capacity = Number(
-                partyElement.querySelector(".edit-party-capacity").value
-            );
+            const capacity = party.slots.length;
 
 
             const slotElements = [
