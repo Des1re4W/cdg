@@ -20,7 +20,7 @@ const STATIC_ROSTER = [
         ign: "",
         offhand: "",
         head: "Graveguard Helmet",
-        chest: "Royal Jacket",
+        chest: "Royal Robe",
         shoes: "Any"
     },
     {
