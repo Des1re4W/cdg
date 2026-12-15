@@ -355,29 +355,23 @@ function renderActivities() {
 ========================================= */
 
 async function createActivity() {
-
-    if (!isHost()) {
-        showToast("Only hosts can create activities.");
-        return;
-    }
-
     const credentials = getAdminCredentials();
 
     if (!credentials) {
-        showToast("Admin session missing. Please log in again.");
+        showToast("Admin session missing. Please log in again.", "error");
         return;
     }
 
-    const type = $("newActivityType").value;
-    const name = $("newActivityName").value.trim();
-    const description = $("newActivityDescription").value.trim();
-    const schedule = $("newActivitySchedule").value;
+    const type = document.getElementById("newActivityType").value;
+    const name = document.getElementById("newActivityName").value.trim();
+    const description = document.getElementById("newActivityDescription").value.trim();
+    const scheduleValue = document.getElementById("newActivitySchedule").value;
 
-    const feedback = $("createActivityFeedback");
-    const button = $("saveActivityBtn");
+    const feedback = document.getElementById("createActivityFeedback");
+    const button = document.getElementById("saveActivityBtn");
 
     if (!name) {
-        feedback.textContent = "Please enter an activity name.";
+        feedback.textContent = "Activity name is required.";
         return;
     }
 
@@ -385,84 +379,71 @@ async function createActivity() {
     button.textContent = "CREATING...";
 
     try {
-        const { data, error } = await supabaseClient.rpc(
-            "activity_create",
-            {
+        // STEP 1: CREATE ACTIVITY
+        const { data: activityResult, error: activityError } =
+            await supabaseClient.rpc("activity_create", {
                 ...credentials,
                 p_activity_type: type,
                 p_activity_name: name,
                 p_description: description || null,
-                p_scheduled_at: schedule
-                    ? new Date(schedule).toISOString()
+                p_scheduled_at: scheduleValue
+                    ? new Date(scheduleValue).toISOString()
                     : null
-            }
-        );
+            });
 
-        if (error) throw error;
+        if (activityError) throw activityError;
 
-        if (data && data.success === false) {
-            throw new Error(data.message || "Activity creation failed.");
-        }
-
-        // Get newly created activity ID
-        const activityId = data?.activity_id ?? data?.id;
-
-        if (!activityId) {
+        if (!activityResult?.success) {
             throw new Error(
-                "Activity created, but its ID was not returned. Cannot create default roster."
+                activityResult?.message || "Failed to create activity."
             );
         }
 
-        // Automatically create default roster for Static and Gold Chest
-        const rosterConfig = DEFAULT_ACTIVITY_ROSTERS[type];
+        const activityId = activityResult.activity_id;
 
-        if (rosterConfig) {
+        // STEP 2: CREATE DEFAULT PARTY FOR STATIC / GOLD CHEST
+        const defaultRoster = DEFAULT_ACTIVITY_ROSTERS?.[type];
 
-            const { data: partyData, error: partyError } =
+        if (defaultRoster) {
+            const { data: partyResult, error: partyError } =
                 await supabaseClient.rpc("activity_create_party", {
                     ...credentials,
-                    p_activity_id: Number(activityId),
-                    p_party_name: rosterConfig.partyName,
-                    p_max_members: rosterConfig.maxMembers
+                    p_activity_id: activityId,
+                    p_party_name: defaultRoster.partyName,
+                    p_max_members: defaultRoster.maxMembers
                 });
 
             if (partyError) throw partyError;
 
-            if (partyData?.success === false) {
+            if (!partyResult?.success) {
                 throw new Error(
-                    partyData.message || "Activity created, but party creation failed."
+                    partyResult?.message || "Activity created, but party creation failed."
                 );
             }
         }
 
-        if (error) throw error;
-
-        if (data && data.success === false) {
-            throw new Error(data.message || "Activity creation failed.");
-        }
+        showToast("Activity created successfully!");
 
         closeModal("createActivityModal");
 
-        $("newActivityName").value = "";
-        $("newActivityDescription").value = "";
-        $("newActivitySchedule").value = "";
-
-        showToast("Activity created successfully!");
+        document.getElementById("newActivityName").value = "";
+        document.getElementById("newActivityDescription").value = "";
+        document.getElementById("newActivitySchedule").value = "";
 
         await loadActivities();
         await loadActivityLogs();
 
     } catch (error) {
-
         console.error("Create activity error:", error);
-        feedback.textContent = error.message;
+        feedback.textContent = error.message || "Something went wrong.";
+        showToast(error.message || "Failed to create activity.", "error");
 
     } finally {
-
         button.disabled = false;
         button.textContent = "CREATE ACTIVITY";
     }
 }
+
 
 
 /* =========================================
