@@ -1224,6 +1224,14 @@ h1 {
     border-radius: 50px;
     line-height: 1;
 }
+.activities-btn.has-activities {
+    background: linear-gradient(135deg, #b58a42, #80602d);
+    border-color: #d5ad68;
+}
+
+.activities-btn.has-activities:hover {
+    background: linear-gradient(135deg, #d0a451, #9a7135);
+}
 @media (max-width: 768px) {
     .activities-btn {
         width: 100%;
