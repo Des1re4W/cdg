@@ -5,7 +5,7 @@ let activityMembers = [];
 let currentFilter = "ALL";
 let activityRealtimeChannel = null;
 let activityRefreshTimer = null;
-
+let activityPollingInterval = null;
 const $ = id => document.getElementById(id);
 const timeInput = document.getElementById("newActivityTime");
 const datePicker = $("newActivityDatePicker");
@@ -133,7 +133,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await loadActivities();
     await loadActivityLogs();
+
     subscribeToActivityUpdates();
+    startActivityAutoRefresh();
 });
 
 
@@ -358,7 +360,19 @@ function refreshActivityData() {
         await loadActivities();
     }, 500);
 }
+function startActivityAutoRefresh() {
 
+    // Prevent multiple refresh intervals
+    if (activityPollingInterval) {
+        clearInterval(activityPollingInterval);
+    }
+
+    activityPollingInterval = setInterval(async () => {
+        await loadActivities();
+    }, 5000);
+
+    console.log("CDG automatic refresh started.");
+}
 /* =========================================
    STATISTICS
 ========================================= */
