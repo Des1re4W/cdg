@@ -4,7 +4,19 @@ let rosterSlots = [];
 let activityMembers = [];
 let currentFilter = "ALL";
 const $ = id => document.getElementById(id);
+const timeInput = document.getElementById("newActivityTime");
 
+if (timeInput) {
+    timeInput.addEventListener("input", () => {
+        let value = timeInput.value.replace(/\D/g, "").slice(0, 4);
+
+        if (value.length >= 3) {
+            value = value.slice(0, 2) + ":" + value.slice(2);
+        }
+
+        timeInput.value = value;
+    });
+}
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -302,7 +314,7 @@ function renderRosterSlot(slot) {
         item => String(item.id) === String(slot.activity_id)
     );
 
-const status = registration ? "REGISTERED" : "AVAILABLE";
+    const status = registration ? "REGISTERED" : "AVAILABLE";
 
     const isMyRegistration = registration &&
         String(registration.player_ign).toLowerCase() ===
@@ -395,8 +407,8 @@ const status = registration ? "REGISTERED" : "AVAILABLE";
 
                 <span>
                     ${registration
-                        ? escapeHTML(registration.player_ign)
-                        : "No registered player"}
+            ? escapeHTML(registration.player_ign)
+            : "No registered player"}
                 </span>
                 <span class="registration-status ${status.toLowerCase()}">
                     ${escapeHTML(status)}
