@@ -1459,21 +1459,22 @@ document.addEventListener("click", event => {
 });
 
 async function saveEditedActivity() {
-    console.log("SAVE EDIT DEBUG:", {
-        editActivityFeedback: $("editActivityFeedback"),
-        saveEditedActivityBtn: $("saveEditedActivityBtn"),
-        editActivityType: $("editActivityType"),
-        editActivityDescription: $("editActivityDescription"),
-        editActivitySchedule: $("editActivitySchedule"),
-        editActivityModal: $("editActivityModal")
-    });
     const credentials = getAdminCredentials();
     const feedback = $("editActivityFeedback");
     const button = $("saveEditedActivityBtn");
 
+    const setFeedback = message => {
+        if (feedback) feedback.textContent = message;
+    };
 
     if (!credentials || !editingActivityId) {
         showToast("Host session missing or activity not selected.");
+        return;
+    }
+
+    if (!button) {
+        console.error("Save Edited Activity button not found.");
+        showToast("Save button not found.");
         return;
     }
 
@@ -1490,70 +1491,69 @@ async function saveEditedActivity() {
         return;
     }
 
+    // Get form elements
     const typeInput = $("editActivityType");
     const descriptionInput = $("editActivityDescription");
-    const scheduleInputElement = $("editActivitySchedule");
+    const dateInput = $("editActivityDate");
+    const timeInput = $("editActivityTime");
 
-    console.log("EDIT FORM CHECK:", {
-        typeInput,
-        descriptionInput,
-        scheduleInputElement
-    });
+    if (!typeInput || !descriptionInput || !dateInput || !timeInput) {
+        console.error("Missing edit form elements:", {
+            typeInput,
+            descriptionInput,
+            dateInput,
+            timeInput,
+            feedback,
+            button
+        });
 
-    if (!typeInput || !descriptionInput || !scheduleInputElement) {
-        throw new Error("An edit activity form element is missing.");
+        showToast("Edit form is missing required fields.");
+        return;
     }
 
     const type = typeInput.value.trim().toUpperCase();
     const name = activity.activity_name;
     const description = descriptionInput.value.trim();
-    if (!typeInput || !descriptionInput || !dateInput || !timeInput) {
-    throw new Error("An edit activity form element is missing.");
-}
 
+    const allowedTypes = [
+        "TRANSFER",
+        "GOLD CHEST",
+        "STATIC",
+        "GANKING"
+    ];
 
-if (scheduleDate || scheduleTime) {
-    if (!scheduleDate || !scheduleTime) {
-        feedback.textContent = "Please enter both date and time.";
+    if (!allowedTypes.includes(type)) {
+        setFeedback("Invalid activity type.");
         return;
     }
 
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleTime)) {
-        feedback.textContent = "Use 24-hour time format (00:00–23:59).";
-        return;
-    }
-
-    const date = new Date(`${scheduleDate}T${scheduleTime}:00`);
-
-    if (Number.isNaN(date.getTime())) {
-        feedback.textContent = "Please enter a valid schedule.";
-        return;
-    }
-
-    scheduledAt = date.toISOString();
-}
-
-    if (
-        type !== "TRANSFER" &&
-        type !== "GOLD CHEST" &&
-        type !== "STATIC" &&
-        type !== "GANKING"
-    ) {
-        feedback.textContent = "Invalid activity type.";
-        return;
-    }
+    // Validate schedule
+    const scheduleDate = dateInput.value;
+    const scheduleTime = timeInput.value.trim();
 
     let scheduledAt = null;
 
-    if (scheduleInput) {
-        const scheduleDate = new Date(scheduleInput);
-
-        if (Number.isNaN(scheduleDate.getTime())) {
-            feedback.textContent = "Please enter a valid schedule.";
+    if (scheduleDate || scheduleTime) {
+        if (!scheduleDate || !scheduleTime) {
+            setFeedback("Please enter both date and time.");
             return;
         }
 
-        scheduledAt = scheduleDate.toISOString();
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleTime)) {
+            setFeedback("Use 24-hour time format (00:00–23:59).");
+            return;
+        }
+
+        const date = new Date(
+            `${scheduleDate}T${scheduleTime}:00`
+        );
+
+        if (Number.isNaN(date.getTime())) {
+            setFeedback("Please enter a valid schedule.");
+            return;
+        }
+
+        scheduledAt = date.toISOString();
     }
 
     const partyPayload = [];
@@ -1564,10 +1564,20 @@ if (scheduleDate || scheduleTime) {
                 `[data-edit-party="${party.id}"]`
             );
 
-            if (!partyElement) continue;
-            // Party capacity is automatically based on roster slot count.
+            if (!partyElement) {
+                throw new Error(
+                    `Unable to find party: ${party.party_name}`
+                );
+            }
+
+            // Capacity automatically equals roster slot count.
             const capacity = party.slots.length;
 
+            if (capacity < 1) {
+                throw new Error(
+                    `${party.party_name} must have at least one roster slot.`
+                );
+            }
 
             const slotElements = [
                 ...partyElement.querySelectorAll(".edit-roster-slot")
@@ -1576,7 +1586,6 @@ if (scheduleDate || scheduleTime) {
             const slots = slotElements.map(slotElement => {
                 const slotId = slotElement.dataset.editSlot;
 
-                // Find the original slot in the editable draft.
                 const draftSlot = party.slots.find(item =>
                     item.id
                         ? String(item.id) === String(slotId)
@@ -1589,7 +1598,6 @@ if (scheduleDate || scheduleTime) {
                     );
                 }
 
-                // Preserve the original slot number, notes, and role.
                 const slot = {
                     slot_number: Number(draftSlot.slot_number),
                     notes: draftSlot.notes || "",
@@ -1601,21 +1609,19 @@ if (scheduleDate || scheduleTime) {
                     shoes: draftSlot.shoes || ""
                 };
 
-                // Preserve the existing database ID.
+                // Preserve existing database slot ID.
                 if (draftSlot.id) {
                     slot.id = Number(draftSlot.id);
                 }
 
-                // Update equipment only.
+                // Read edited equipment fields.
                 slotElement.querySelectorAll("[data-field]").forEach(input => {
-                    if (!input) {
-                        throw new Error("Missing equipment input.");
-                    }
-
                     const field = input.dataset.field;
 
                     if (!field || !(field in slot)) {
-                        throw new Error(`Invalid equipment field: ${field}`);
+                        throw new Error(
+                            `Invalid equipment field: ${field}`
+                        );
                     }
 
                     slot[field] = input.value.trim();
@@ -1631,9 +1637,13 @@ if (scheduleDate || scheduleTime) {
             });
         }
 
+        if (!partyPayload.length) {
+            throw new Error("At least one party is required.");
+        }
+
         button.disabled = true;
         button.textContent = "SAVING...";
-        feedback.textContent = "Saving activity changes...";
+        setFeedback("Saving activity changes...");
 
         const { data, error } = await supabaseClient.rpc(
             "activity_update",
@@ -1656,9 +1666,12 @@ if (scheduleDate || scheduleTime) {
             );
         }
 
-        showToast(data.message || "Activity updated successfully.");
+        showToast(
+            data.message || "Activity updated successfully."
+        );
 
         closeModal("editActivityModal");
+
         editingActivityId = null;
         editDraftParties = [];
 
@@ -1668,8 +1681,9 @@ if (scheduleDate || scheduleTime) {
     } catch (error) {
         console.error("Edit activity error:", error);
 
-        feedback.textContent =
-            error.message || "Unable to save activity.";
+        setFeedback(
+            error.message || "Unable to save activity."
+        );
 
         showToast(error.message || "Update failed.");
 
@@ -1678,6 +1692,7 @@ if (scheduleDate || scheduleTime) {
         button.textContent = "SAVE CHANGES";
     }
 }
+
 /* =========================================
    CREATE ACTIVITY
 ========================================= */
