@@ -705,6 +705,8 @@ $("registerModal").addEventListener("click", e => {
     }
 });
 
+updateActivitiesButton();
+
 populateRoles();
 loadRoster();
 loadAvailability();
@@ -726,12 +728,11 @@ window.addEventListener("focus", () => {
 });
 
 function updateActivitiesButton() {
-    const profile = getProfile();
     const button = document.getElementById("activitiesPageBtn");
 
-    if (!profile || !button) return;
+    if (!currentUser || !button) return;
 
-    button.textContent = profile.role === true
+    button.textContent = currentUser.role === true
         ? "⚔ ACTIVITY MANAGEMENT"
         : "⚔ ACTIVITIES";
 }
