@@ -607,8 +607,9 @@ function showRegistrationConfirmation(slotId) {
 
                 <div class="registration-confirm-details">
                     <div>
-                        <span>PLAYER</span>
-                        <strong>${escapeHTML(getProfile()?.ign)}</strong>
+                        <span class="activity-host">
+    HOST: ${escapeHTML(activity.host_ign)}
+</span>
                     </div>
 
                     <div>
