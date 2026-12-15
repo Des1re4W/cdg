@@ -726,7 +726,6 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("focus", () => {
     loadRoster();
 });
-
 async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
     if (!countElement) return;
@@ -743,20 +742,20 @@ async function updateActivitiesCount() {
 
         console.log("ACTIVITY COUNT:", count);
 
-        async function updateActivitiesCount() {
-            const countElement = $("activitiesCount");
-
-            if (countElement) {
-                countElement.textContent = "";
-                countElement.style.display = "none";
-            }
+        if (count > 0) {
+            countElement.textContent = count;
+            countElement.style.setProperty("display", "inline-flex", "important");
+        } else {
+            countElement.textContent = "";
+            countElement.style.setProperty("display", "none", "important");
         }
 
     } catch (error) {
         console.error("ACTIVITY COUNT ERROR:", error);
+        countElement.textContent = "";
+        countElement.style.setProperty("display", "none", "important");
     }
 }
-
 // Start live activity counter
 startActivitiesCountRealtime();
 
