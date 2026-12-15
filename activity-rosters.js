@@ -55,8 +55,8 @@ const STATIC_ROSTER = [
         weapon: "Bow of Badon",
         ign: "",
         offhand: "",
-        head: "Assassin Hood",
-        chest: "Druid Robe",
+        head: "Stalker Hood",
+        chest: "Royal Robe",
         shoes: "Any"
     }
 ];
