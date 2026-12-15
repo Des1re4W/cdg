@@ -106,7 +106,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.replace("/login");
         return;
     }
-
+    updateActivitiesButton();
     if (sessionStorage.getItem("mustChangePassword") === "true") {
         window.location.replace("/change-password");
         return;
@@ -132,7 +132,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await loadActivities();
     subscribeToActivityUpdates();
-    updateActivitiesButton();
 });
 
 
@@ -942,16 +941,7 @@ async function removeRosterRegistration(memberId) {
         showToast(error.message || "Unable to remove registration.");
     }
 }
-function updateActivitiesButton() {
-    const profile = getProfile();
-    const button = document.getElementById("activitiesPageBtn");
 
-    if (!profile || !button) return;
-
-    button.innerHTML = profile.role === true
-        ? "⚔ ACTIVITY MANAGEMENT"
-        : "⚔ ACTIVITIES";
-}
 async function removeHostedActivity(activityId, activityName) {
     const credentials = getAdminCredentials();
 

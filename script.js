@@ -724,3 +724,14 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("focus", () => {
     loadRoster();
 });
+
+function updateActivitiesButton() {
+    const profile = getProfile();
+    const button = document.getElementById("activitiesPageBtn");
+
+    if (!profile || !button) return;
+
+    button.textContent = profile.role === true
+        ? "⚔ ACTIVITY MANAGEMENT"
+        : "⚔ ACTIVITIES";
+}
