@@ -295,7 +295,7 @@ function renderRosterSlot(slot) {
 
     let actionHTML = "";
 
-    if (!registration && profile?.role === false) {
+    if (!registration && (profile?.role === false || profile?.role === true)) { {
         actionHTML = `
             <button
                 type="button"
@@ -530,15 +530,28 @@ function renderActivities() {
 
 async function registerRosterSlot(slotId) {
     const profile = getProfile();
-    const memberToken = sessionStorage.getItem("memberToken");
 
-    if (!profile || profile.role !== false) {
-        showToast("Only members can register.");
+    if (!profile || (profile.role !== true && profile.role !== false)) {
+        showToast("Please log in first.");
         return;
     }
 
-    if (!memberToken) {
+    const memberToken = profile.role === false
+        ? sessionStorage.getItem("memberToken")
+        : null;
+
+    const adminCredentials = profile.role === true
+        ? getAdminCredentials()
+        : null;
+
+    if (profile.role === false && !memberToken) {
         showToast("Member session expired. Please log in again.");
+        window.location.replace("/login");
+        return;
+    }
+
+    if (profile.role === true && !adminCredentials) {
+        showToast("Admin session expired. Please log in again.");
         window.location.replace("/login");
         return;
     }
@@ -552,6 +565,8 @@ async function registerRosterSlot(slotId) {
             "activity_register_roster_slot",
             {
                 p_member_token: memberToken,
+                p_admin_ign: adminCredentials?.p_admin_ign || null,
+                p_admin_token: adminCredentials?.p_admin_token || null,
                 p_slot_id: Number(slotId)
             }
         );
@@ -563,7 +578,7 @@ async function registerRosterSlot(slotId) {
             return;
         }
 
-        showToast(data.message || "Registration submitted!");
+        showToast(data.message || "Registration successful!");
 
         await loadActivities();
 
@@ -572,6 +587,7 @@ async function registerRosterSlot(slotId) {
         showToast(error.message || "Unable to register.");
     }
 }
+
 
 
 async function removeHostedParty(partyId, partyName) {
