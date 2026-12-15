@@ -1,3 +1,4 @@
+
 const loginForm = document.getElementById("loginForm");
 
 if (loginForm) {
@@ -29,10 +30,22 @@ if (loginForm) {
                 throw new Error(data?.message || "Login failed.");
             }
 
+            // SAVE USER PROFILE
             sessionStorage.setItem(
                 "currentProfile",
                 JSON.stringify(data.profile)
             );
+
+            // CLEAR OLD ADMIN TOKEN
+            sessionStorage.removeItem("adminToken");
+
+            // SAVE NEW ADMIN TOKEN
+            if (data.profile.role === true && data.admin_token) {
+                sessionStorage.setItem(
+                    "adminToken",
+                    data.admin_token
+                );
+            }
 
             // FORCE PASSWORD CHANGE IF DEFAULT PASSWORD IS USED
             if (password === "123") {
@@ -101,9 +114,27 @@ function isMember() {
 }
 
 
+// GET ADMIN SESSION CREDENTIALS
+function getAdminCredentials() {
+    const profile = getCurrentProfile();
+    const token = sessionStorage.getItem("adminToken");
+
+    if (!profile || profile.role !== true || !token) {
+        return null;
+    }
+
+    return {
+        p_admin_ign: profile.ign,
+        p_admin_token: token
+    };
+}
+
+
 // LOGOUT
 function logout() {
     sessionStorage.removeItem("currentProfile");
     sessionStorage.removeItem("mustChangePassword");
+    sessionStorage.removeItem("adminToken");
+
     window.location.replace("/login");
 }
