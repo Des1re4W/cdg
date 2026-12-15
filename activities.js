@@ -131,8 +131,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupButtons();
 
     await loadActivities();
-
     subscribeToActivityUpdates();
+    updateActivitiesButton();
 });
 
 
