@@ -21,7 +21,7 @@ const STATIC_ROSTER = [
         offhand: "",
         head: "Graveguard Helmet",
         chest: "Royal Jacket",
-        shoes: "Scholar Sandals"
+        shoes: "Any"
     },
     {
         party: 1,
@@ -33,7 +33,7 @@ const STATIC_ROSTER = [
         offhand: "",
         head: "Druid Cowl",
         chest: "Royal Jacket",
-        shoes: "Royal Sandals"
+        shoes: "Any"
     },
     {
         party: 1,
@@ -45,7 +45,7 @@ const STATIC_ROSTER = [
         offhand: "",
         head: "Scholar Cowl",
         chest: "Druid Robe",
-        shoes: "Royal Sandals"
+        shoes: "Stalker Shoes / Royal Sandals"
     },
     {
         party: 1,
@@ -57,7 +57,7 @@ const STATIC_ROSTER = [
         offhand: "",
         head: "Assassin Hood",
         chest: "Druid Robe",
-        shoes: "Royal Sandals"
+        shoes: "Any"
     }
 ];
 
