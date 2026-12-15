@@ -1211,7 +1211,7 @@ h1 {
     transform: translateY(-2px);
 }
 .activities-count {
-    display: none !important;
+    display: none;
     align-items: center;
     justify-content: center;
     min-width: 23px;
