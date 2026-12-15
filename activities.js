@@ -450,17 +450,6 @@ async function createActivity() {
     }
 }
 
-
-
-
-/* =========================================
-   CREATE PARTY
-========================================= */
-
-/* =========================================
-   CREATE ROSTER FROM JAVASCRIPT TEMPLATE
-========================================= */
-
 async function createPartyRoster(activityId, partyId, activityType) {
     const type = String(activityType || "").trim().toUpperCase();
 
