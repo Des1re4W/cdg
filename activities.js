@@ -1468,10 +1468,24 @@ async function saveEditedActivity() {
         return;
     }
 
-    const type = $("editActivityType").value.trim().toUpperCase();
+    const typeInput = $("editActivityType");
+    const descriptionInput = $("editActivityDescription");
+    const scheduleElement = $("editActivitySchedule");
+
+    console.log("EDIT FORM ELEMENTS:", {
+        editActivityType: typeInput,
+        editActivityDescription: descriptionInput,
+        editActivitySchedule: scheduleElement
+    });
+
+    if (!typeInput || !descriptionInput || !scheduleElement) {
+        throw new Error("Missing edit form element. Check the HTML IDs.");
+    }
+
+    const type = typeInput.value.trim().toUpperCase();
     const name = activity.activity_name;
-    const description = $("editActivityDescription").value.trim();
-    const scheduleInput = $("editActivitySchedule").value;
+    const description = descriptionInput.value.trim();
+    const scheduleInput = scheduleElement.value;
 
 
 
@@ -1507,6 +1521,7 @@ async function saveEditedActivity() {
             );
 
             if (!partyElement) continue;
+            // Party capacity is automatically based on roster slot count.
             const capacity = party.slots.length;
 
 
