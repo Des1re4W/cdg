@@ -748,7 +748,10 @@ async function updateActivitiesCount() {
     try {
         const { count, error } = await supabaseClient
             .from("activities")
-            .select("*", { count: "exact", head: true });
+            .select("*", {
+                count: "exact",
+                head: true
+            });
 
         if (error) throw error;
 
@@ -756,6 +759,41 @@ async function updateActivitiesCount() {
 
     } catch (error) {
         console.error("Failed to load activities count:", error);
-        countElement.textContent = "!";
     }
+}
+
+// ==========================================
+// REALTIME ACTIVITY COUNTER
+// ==========================================
+
+let activitiesCountChannel = null;
+
+function startActivitiesCountRealtime() {
+
+    // Get initial count
+    updateActivitiesCount();
+
+    // Prevent duplicate subscriptions
+    if (activitiesCountChannel) {
+        supabaseClient.removeChannel(activitiesCountChannel);
+    }
+
+    activitiesCountChannel = supabaseClient
+        .channel("activities-count-live")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activities"
+            },
+            (payload) => {
+                console.log("Activity changed:", payload.eventType);
+
+                updateActivitiesCount();
+            }
+        )
+        .subscribe((status) => {
+            console.log("Activities Counter Realtime:", status);
+        });
 }
