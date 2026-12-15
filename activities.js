@@ -1446,9 +1446,18 @@ document.addEventListener("click", event => {
 });
 
 async function saveEditedActivity() {
+    console.log("SAVE EDIT DEBUG:", {
+        editActivityFeedback: $("editActivityFeedback"),
+        saveEditedActivityBtn: $("saveEditedActivityBtn"),
+        editActivityType: $("editActivityType"),
+        editActivityDescription: $("editActivityDescription"),
+        editActivitySchedule: $("editActivitySchedule"),
+        editActivityModal: $("editActivityModal")
+    });
     const credentials = getAdminCredentials();
     const feedback = $("editActivityFeedback");
     const button = $("saveEditedActivityBtn");
+
 
     if (!credentials || !editingActivityId) {
         showToast("Host session missing or activity not selected.");
