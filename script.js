@@ -730,40 +730,40 @@ async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
     const activitiesButton = $("activitiesPageBtn");
 
-    if (!countElement || !activitiesButton) return;
+    if (!countElement || !activitiesButton) {
+        console.error("Activities button or count element not found.");
+        return;
+    }
 
     try {
         const { count, error } = await supabaseClient
             .from("activities")
-            .select("*", {
+            .select("id", {
                 count: "exact",
                 head: true
             });
 
         if (error) throw error;
 
-        const hasActivities = count > 0;
+        const total = count || 0;
 
-        countElement.textContent = hasActivities ? count : "";
-
-        countElement.style.display = hasActivities
-            ? "inline-flex"
-            : "none";
+        countElement.textContent = total > 99 ? "99+" : total;
 
         activitiesButton.classList.toggle(
             "has-activities",
-            hasActivities
+            total > 0
         );
+
+        console.log("ACTIVITIES COUNT:", total);
 
     } catch (error) {
         console.error("ACTIVITY COUNT ERROR:", error);
-        countElement.style.display = "none";
+        countElement.textContent = "";
         activitiesButton.classList.remove("has-activities");
     }
 }
 // Start live activity counter
 startActivitiesCountRealtime();
-
 // ==========================================
 // REALTIME ACTIVITY COUNTER
 // ==========================================
@@ -771,54 +771,36 @@ startActivitiesCountRealtime();
 let activitiesCountChannel = null;
 
 async function startActivitiesCountRealtime() {
-    // Get the initial count
+
     await updateActivitiesCount();
 
-    try {
-        if (activitiesCountChannel) {
-            await supabaseClient.removeChannel(
-                activitiesCountChannel
-            );
-            activitiesCountChannel = null;
-        }
-
-        activitiesCountChannel = supabaseClient
-            .channel("activities-count-live")
-            .on(
-                "postgres_changes",
-                {
-                    event: "*",
-                    schema: "public",
-                    table: "activities"
-                },
-                async (payload) => {
-                    console.log(
-                        "REALTIME EVENT RECEIVED:",
-                        payload.eventType,
-                        payload
-                    );
-
-                    await updateActivitiesCount();
-                }
-            )
-            .subscribe((status, error) => {
-                console.log(
-                    "ACTIVITIES REALTIME STATUS:",
-                    status
-                );
-
-                if (error) {
-                    console.error(
-                        "ACTIVITIES REALTIME ERROR:",
-                        error
-                    );
-                }
-            });
-
-    } catch (error) {
-        console.error(
-            "Realtime initialization failed:",
-            error
+    if (activitiesCountChannel) {
+        await supabaseClient.removeChannel(
+            activitiesCountChannel
         );
+
+        activitiesCountChannel = null;
     }
+
+    activitiesCountChannel = supabaseClient
+        .channel("activities-count-live")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activities"
+            },
+            async (payload) => {
+                console.log("ACTIVITY CHANGE:", payload.eventType);
+
+                await updateActivitiesCount();
+            }
+        )
+        .subscribe((status) => {
+            console.log("ACTIVITIES REALTIME:", status);
+        });
 }
+
+// Start only after the channel variable and function are declared
+startActivitiesCountRealtime();
