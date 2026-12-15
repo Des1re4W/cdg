@@ -488,10 +488,10 @@ function renderActivities() {
                         SCHEDULE:
                         ${activity.scheduled_at
                 ? escapeHTML(
-                    new Date(activity.scheduled_at).toLocaleString("en-GB", {
+                    new Date(activity.scheduled_at).toLocaleString("en-US", {
+                        month: "2-digit",
                         day: "2-digit",
-                        month: "short",
-                        year: "numeric",
+                        year: "2-digit",
                         hour: "2-digit",
                         minute: "2-digit",
                         hourCycle: "h23"
@@ -940,8 +940,9 @@ async function createActivity() {
     // Validate time: HH:MM (24-hour)
     const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleTime);
 
+
     if (scheduleTime && !validTime) {
-        showToast("Enter time in 24-hour format (00:00 to 23:59).");
+        showToast("Enter a valid time (00:00 to 23:59).");
         return;
     }
 
