@@ -397,7 +397,7 @@ function renderActivities() {
                 : `<p class="muted">No parties created yet.</p>`
             }
                 </div>
-            }
+        
 
             </article>
         `;
