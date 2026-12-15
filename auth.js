@@ -36,9 +36,9 @@ if (loginForm) {
                 JSON.stringify(data.profile)
             );
             // Clear previous admin token
+            // Save admin session token
             sessionStorage.removeItem("adminToken");
 
-            // Save token returned by Supabase
             if (data.profile.role === true && data.admin_token) {
                 sessionStorage.setItem("adminToken", data.admin_token);
             }
