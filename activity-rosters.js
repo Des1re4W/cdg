@@ -1,20 +1,3 @@
-const DEFAULT_ACTIVITY_ROSTERS = {
-    "STATIC": {
-        name: "Static Dungeon",
-        partyName: "Static Party 1",
-        maxMembers: STATIC_ROSTER.length,
-        members: STATIC_ROSTER
-    },
-
-    "GOLD CHEST": {
-        name: "Gold Chest",
-        partyName: "Gold Chest Party 1",
-        maxMembers: GOLD_CHEST_ROSTER.length,
-        members: GOLD_CHEST_ROSTER
-    }
-};
-
-
 const STATIC_ROSTER = [
     {
         party: 1,
@@ -165,3 +148,19 @@ const GOLD_CHEST_ROSTER = [
         shoes: "Royal Sandals"
     }
 ];
+
+const DEFAULT_ACTIVITY_ROSTERS = {
+    "STATIC": {
+        name: "Static Dungeon",
+        partyName: "Static Party 1",
+        maxMembers: STATIC_ROSTER.length,
+        members: STATIC_ROSTER
+    },
+
+    "GOLD CHEST": {
+        name: "Gold Chest",
+        partyName: "Gold Chest Party 1",
+        maxMembers: GOLD_CHEST_ROSTER.length,
+        members: GOLD_CHEST_ROSTER
+    }
+};
