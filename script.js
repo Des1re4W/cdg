@@ -751,7 +751,6 @@ async function updateActivitiesCount() {
         activitiesButton.classList.remove("has-activities");
     }
 }
-// Start live activity counter
 startActivitiesCountRealtime();
 // ==========================================
 // REALTIME ACTIVITY COUNTER
