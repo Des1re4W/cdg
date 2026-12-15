@@ -415,19 +415,21 @@ function renderRosterSlot(slot) {
                 </div>
             </div>
 
-            <div class="roster-registration">
-                <strong>PLAYER:</strong>
-                <span>
-                    ${registration
+<div class="roster-registration">
+    <strong>PLAYER:</strong>
+
+    <span class="registered-player-ign">
+        ${registration
             ? escapeHTML(registration.player_ign)
             : "No registered player"}
-                </span>
-                <span class="registration-status ${status.toLowerCase()}">
-                    ${escapeHTML(status)}
-                </span>
+    </span>
 
-                ${actionHTML}
-            </div>
+    <span class="registration-status ${status.toLowerCase()}">
+        ${escapeHTML(status)}
+    </span>
+
+    ${actionHTML}
+</div>
 
         </div>
     `;

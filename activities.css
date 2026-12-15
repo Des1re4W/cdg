@@ -672,3 +672,8 @@
     color: var(--muted, #9aa8b8);
     font-size: 12px;
 }
+
+.registered-player-ign {
+    color: #60a5fa !important;
+    font-weight: bold !important;
+}
