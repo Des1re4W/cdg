@@ -590,9 +590,11 @@ function showRegistrationConfirmation(slotId) {
         const slot = rosterSlots.find(
             item => String(item.id) === String(slotId)
         );
+
         const activity = activities.find(
             item => String(item.id) === String(slot.activity_id)
         );
+
         if (!slot) {
             resolve(false);
             return;
@@ -617,29 +619,42 @@ function showRegistrationConfirmation(slotId) {
                 </p>
 
                 <div class="registration-confirm-details">
-    <div>
-        <span>HOST</span>
-        <strong style="color: #d4af37 !important;">
-            ${escapeHTML(activity?.host_ign || "Unknown")}
-        </strong>
-    </div>
 
-</div>
+                    <div>
+                        <span>HOST</span>
+                        <strong style="color: #d4af37 !important;">
+                            ${escapeHTML(activity?.host_ign || "Unknown")}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>PLAYER</span>
+                        <strong style="color: #60a5fa !important;">
+                            ${escapeHTML(getProfile()?.ign || "Unknown")}
+                        </strong>
+                    </div>
 
                     <div>
                         <span>ROLE</span>
-                        <strong>${escapeHTML(slot.role || "UNASSIGNED")}</strong>
+                        <strong>
+                            ${escapeHTML(slot.role || "UNASSIGNED")}
+                        </strong>
                     </div>
 
                     <div>
                         <span>WEAPON</span>
-                        <strong>${escapeHTML(slot.weapon || "—")}</strong>
+                        <strong>
+                            ${escapeHTML(slot.weapon || "—")}
+                        </strong>
                     </div>
 
                     <div>
                         <span>SLOT</span>
-                        <strong>${escapeHTML(slot.slot_number)}</strong>
+                        <strong>
+                            ${escapeHTML(slot.slot_number)}
+                        </strong>
                     </div>
+
                 </div>
 
                 <div class="registration-confirm-actions">
