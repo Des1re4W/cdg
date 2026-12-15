@@ -1274,7 +1274,9 @@ async function createPartyRoster(activityId, partyId, activityType) {
         chest: slot.chest || "",
         shoes: slot.shoes || ""
     }));
-
+    console.log("ACTIVITY TYPE:", type);
+    console.log("ROSTER TEMPLATE:", rosterTemplate);
+    console.log("DATA SENT TO SUPABASE:", rosterSlots);
     const { data, error } = await supabaseClient.rpc(
         "activity_create_roster_slots",
         {
