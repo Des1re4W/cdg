@@ -22,7 +22,7 @@ if (editDatePicker && editDateDisplay) {
         }
 
         const [year, month, day] = editDatePicker.value.split("-");
-        editDateDisplay.value = `${month}/${day}/${year.slice(-2)}`;
+editDateDisplay.value = `${month}/${day}/${String(year).slice(-2)}`;
     });
 }
 
@@ -1268,7 +1268,7 @@ async function openActivityEditor(activityId) {
             `${year}-${month}-${day}`;
 
         $("editActivityDateDisplay").value =
-            `${month}/${day}/${year.slice(-2)}`;
+            `${month}/${day}/${String(year).slice(-2)}`;
 
         $("editActivityTime").value = `${hours}:${minutes}`;
     } else {
