@@ -3,6 +3,9 @@ let parties = [];
 let rosterSlots = [];
 let activityMembers = [];
 let currentFilter = "ALL";
+let activityRealtimeChannel = null;
+let activityRefreshTimer = null;
+
 const $ = id => document.getElementById(id);
 const timeInput = document.getElementById("newActivityTime");
 const datePicker = $("newActivityDatePicker");
@@ -130,6 +133,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     await loadActivities();
     await loadActivityLogs();
+    subscribeToActivityUpdates();
 });
 
 
@@ -290,6 +294,70 @@ async function loadActivities() {
     }
 }
 
+
+function subscribeToActivityUpdates() {
+
+    // Prevent duplicate subscriptions
+    if (activityRealtimeChannel) {
+        supabaseClient.removeChannel(activityRealtimeChannel);
+    }
+
+    activityRealtimeChannel = supabaseClient
+        .channel("cdg-activity-live-updates")
+
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activities"
+            },
+            () => refreshActivityData()
+        )
+
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activity_parties"
+            },
+            () => refreshActivityData()
+        )
+
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activity_roster_slots"
+            },
+            () => refreshActivityData()
+        )
+
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activity_members"
+            },
+            () => refreshActivityData()
+        )
+
+        .subscribe((status) => {
+            console.log("CDG Realtime:", status);
+        });
+}
+
+function refreshActivityData() {
+
+    clearTimeout(activityRefreshTimer);
+
+    activityRefreshTimer = setTimeout(async () => {
+        await loadActivities();
+    }, 500);
+}
 
 /* =========================================
    STATISTICS
