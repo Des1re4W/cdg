@@ -1273,7 +1273,8 @@ async function openActivityEditor(activityId) {
         $("editActivityTime").value = `${hours}:${minutes}`;
     } else {
         $("editActivityDatePicker").value = "";
-        $("editActivityDateDisplay").value = "";
+        $("editActivityDateDisplay").value =
+            `${month}/${day}/${String(year).slice(-2)}`;
         $("editActivityTime").value = "";
     }
     $("editActivityFeedback").textContent = "";
