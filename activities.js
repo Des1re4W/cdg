@@ -417,11 +417,9 @@ function renderRosterSlot(slot) {
 
             <div class="roster-registration">
                 <strong>PLAYER:</strong>
-                <span>
-                    ${registration
-            ? escapeHTML(registration.player_ign)
-            : "No registered player"}
-                </span>
+                        <strong style="color: #60a5fa !important;">
+            ${escapeHTML(getProfile()?.ign || "Unknown")}
+        </strong>
                 <span class="registration-status ${status.toLowerCase()}">
                     ${escapeHTML(status)}
                 </span>
@@ -607,11 +605,13 @@ function showRegistrationConfirmation(slotId) {
                 </p>
 
                 <div class="registration-confirm-details">
-<div>
-    <span>HOST:</span>
-    <strong class="activity-host">
-        ${escapeHTML(activity?.host_ign || "Unknown")}
-    </strong>
+    <div>
+        <span>HOST</span>
+        <strong style="color: #d4af37 !important;">
+            ${escapeHTML(activity?.host_ign || "Unknown")}
+        </strong>
+    </div>
+
 </div>
 
                     <div>
