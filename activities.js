@@ -407,6 +407,52 @@ function renderActivities() {
 }
 
 
+async function registerRosterSlot(slotId) {
+    const profile = getCurrentProfile?.();
+    const memberToken = sessionStorage.getItem("memberToken");
+
+    if (!profile || profile.role !== false) {
+        alert("Only logged-in members can register.");
+        return;
+    }
+
+    if (!memberToken) {
+        alert("Your member session has expired. Please log in again.");
+        window.location.replace("/login");
+        return;
+    }
+
+    if (!confirm("Register for this roster slot?")) {
+        return;
+    }
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "activity_register_roster_slot",
+            {
+                p_member_token: memberToken,
+                p_slot_id: Number(slotId)
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            alert(data?.message || "Registration failed.");
+            return;
+        }
+
+        alert(data.message);
+
+        // Refresh activity and roster information
+        await loadActivities();
+
+    } catch (error) {
+        console.error("Roster registration error:", error);
+        alert(error.message || "Unable to register.");
+    }
+}
+
 
 /* =========================================
    CREATE ACTIVITY
