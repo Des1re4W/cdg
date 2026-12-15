@@ -22,7 +22,7 @@ if (editDatePicker && editDateDisplay) {
         }
 
         const [year, month, day] = editDatePicker.value.split("-");
-editDateDisplay.value = `${month}/${day}/${String(year).slice(-2)}`;
+        editDateDisplay.value = `${month}/${day}/${String(year).slice(-2)}`;
     });
 }
 
