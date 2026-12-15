@@ -580,7 +580,9 @@ function showRegistrationConfirmation(slotId) {
         const slot = rosterSlots.find(
             item => String(item.id) === String(slotId)
         );
-
+        const activity = activities.find(
+            item => String(item.id) === String(slot.activity_id)
+        );
         if (!slot) {
             resolve(false);
             return;
