@@ -706,7 +706,7 @@ $("registerModal").addEventListener("click", e => {
 });
 
 updateActivitiesButton();
-updateActivitiesCount()
+startActivitiesCountRealtime();
 populateRoles();
 loadRoster();
 loadAvailability();
