@@ -728,21 +728,6 @@ window.addEventListener("focus", () => {
     loadRoster();
 });
 
-
-// ==========================================
-// ACTIVITIES BUTTON AND LIVE COUNT
-// ==========================================
-function updateActivitiesButton() {
-    const button = $("activitiesPageBtn");
-    const label = $("activitiesButtonLabel");
-
-    if (!currentUser || !button || !label) return;
-
-    label.textContent = currentUser.role === true
-        ? "⚔ ACTIVITY MANAGEMENT"
-        : "⚔ ACTIVITIES";
-}
-
 async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
     if (!countElement) return;
