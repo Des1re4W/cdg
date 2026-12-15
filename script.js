@@ -743,12 +743,14 @@ async function updateActivitiesCount() {
 
         console.log("ACTIVITY COUNT:", count);
 
-        countElement.textContent = count > 0 ? count : "";
-        countElement.style.setProperty(
-            "display",
-            count > 0 ? "inline-flex" : "none",
-            "important"
-        );
+        async function updateActivitiesCount() {
+            const countElement = $("activitiesCount");
+
+            if (countElement) {
+                countElement.textContent = "";
+                countElement.style.display = "none";
+            }
+        }
 
     } catch (error) {
         console.error("ACTIVITY COUNT ERROR:", error);
