@@ -315,7 +315,6 @@ function renderRosterSlot(slot) {
     );
 
     const myRegistration = activityMembers.find(member =>
-        String(member.activity_id) === String(slot.activity_id) &&
         String(member.player_ign).toLowerCase() ===
         String(profile?.ign || "").toLowerCase() &&
         ["PENDING", "APPROVED"].includes(
@@ -340,37 +339,45 @@ function renderRosterSlot(slot) {
     let actionHTML = "";
 
     if (registration) {
+
         if (profile?.role === true && isMyHostedActivity) {
             actionHTML = `
-                <button
-                    type="button"
-                    class="reject-roster-btn"
-                    data-remove-registration="${escapeHTML(registration.id)}">
-                    REMOVE
-                </button>
-            `;
-        } else if (profile?.role === false && isMyRegistration) {
-            actionHTML = `
-                <button
-                    type="button"
-                    class="reject-roster-btn"
-                    data-remove-registration="${escapeHTML(registration.id)}">
-                    CANCEL REGISTRATION
-                </button>
-            `;
-        }
-    } else if (
-        !myRegistration &&
-        (profile?.role === false || profile?.role === true)
-    ) {
-        actionHTML = `
             <button
                 type="button"
-                class="register-roster-btn"
-                data-register-slot="${escapeHTML(slot.id)}">
-                REGISTER
+                class="reject-roster-btn"
+                data-remove-registration="${escapeHTML(registration.id)}">
+                REMOVE
             </button>
         `;
+        } else if (profile?.role === false && isMyRegistration) {
+            actionHTML = `
+            <button
+                type="button"
+                class="reject-roster-btn"
+                data-remove-registration="${escapeHTML(registration.id)}">
+                CANCEL REGISTRATION
+            </button>
+        `;
+        }
+
+    } else if (myRegistration) {
+
+        actionHTML = `
+        <span class="registration-locked">
+            ALREADY REGISTERED IN ANOTHER ACTIVITY
+        </span>
+    `;
+
+    } else if (profile?.role === false || profile?.role === true) {
+
+        actionHTML = `
+        <button
+            type="button"
+            class="register-roster-btn"
+            data-register-slot="${escapeHTML(slot.id)}">
+            REGISTER
+        </button>
+    `;
     }
 
     return `
