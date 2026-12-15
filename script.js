@@ -828,3 +828,4 @@ async function startActivitiesCountRealtime() {
         );
     }
 }
+updateActivitiesCount();
