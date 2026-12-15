@@ -68,12 +68,12 @@ const GOLD_CHEST_ROSTER = [
         slot: 1,
         notes: "MAIN TANK AND CALLER",
         role: "TANK",
-        weapon: "Heavy Mace",
+        weapon: "Incubus Mace",
         ign: "",
         offhand: "",
-        head: "Soldier Helmet",
-        chest: "Guardian Armor",
-        shoes: "Royal Boots"
+        head: "Assassin Hood",
+        chest: "Armor",
+        shoes: "Boots"
     },
     {
         party: 1,
@@ -85,31 +85,31 @@ const GOLD_CHEST_ROSTER = [
         offhand: "",
         head: "Graveguard Helmet",
         chest: "Royal Jacket",
-        shoes: "Scholar Sandals"
+        shoes: "Any"
     },
     {
         party: 1,
         slot: 3,
-        notes: "ARCANE SUPPORT",
-        role: "SUPPORT",
-        weapon: "Great Arcane Staff",
+        notes: "RANGED DAMAGE",
+        role: "Range DPS",
+        weapon: "Blazing Staff",
         ign: "",
         offhand: "",
-        head: "Fiend Cowl",
-        chest: "Royal Jacket",
-        shoes: "Scholar Sandals"
+        head: "Assassin Jacket",
+        chest: "Royal Robe / Druid Robe",
+        shoes: "Any"
     },
     {
         party: 1,
         slot: 4,
-        notes: "MELEE DAMAGE",
-        role: "MELEE DPS",
-        weapon: "Halberd",
+        notes: "RANGED DAMAGE",
+        role: "Range DPS",
+        weapon: "Shadow Caller",
         ign: "",
         offhand: "",
-        head: "Scholar Cowl",
-        chest: "Hellion Jacket",
-        shoes: "Royal Sandals"
+        head: "Druid Cowl",
+        chest: "Royal Jacket",
+        shoes: "Any"
     },
     {
         party: 1,
@@ -126,26 +126,26 @@ const GOLD_CHEST_ROSTER = [
     {
         party: 1,
         slot: 6,
-        notes: "SCOUT AND RANGED DAMAGE",
-        role: "SCOUT",
-        weapon: "Bow of Badon",
+        notes: "RANGED DAMAGE",
+        role: "Range DPS",
+        weapon: "Mist Piercer",
         ign: "",
         offhand: "",
         head: "Assassin Hood",
-        chest: "Assassin Jacket",
-        shoes: "Royal Sandals"
+        chest: "Scholar Robe",
+        shoes: "Any"
     },
     {
         party: 1,
         slot: 7,
-        notes: "AREA DAMAGE",
-        role: "AOE DPS",
-        weapon: "Great Fire Staff",
+        notes: "RANGED DAMAGE",
+        role: "RANGE DPS",
+        weapon: "Mist Piercer",
         ign: "",
         offhand: "",
-        head: "Scholar Cowl",
-        chest: "Druid Robe",
-        shoes: "Royal Sandals"
+        head: "Assassin Hood",
+        chest: "Scholar Robe",
+        shoes: "Any"
     }
 ];
 
