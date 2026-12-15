@@ -130,9 +130,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupModals();
     setupButtons();
 
-await loadActivities();
+    await loadActivities();
 
-subscribeToActivityUpdates();
+    subscribeToActivityUpdates();
 });
 
 
@@ -318,7 +318,10 @@ function subscribeToActivityUpdates() {
                 schema: "public",
                 table: table
             },
-            payload => handleActivityRealtimeChange(table, payload)
+            payload => {
+                console.log("RAW REALTIME EVENT:", table, payload);
+                handleActivityRealtimeChange(table, payload);
+            }
         );
     });
 
