@@ -1282,3 +1282,75 @@ h1 {
     }
 }
 
+/* ACTIVITIES BUTTON */
+.stats .activities-btn {
+    position: relative;
+    overflow: visible !important;
+    background: #202c3a;
+    color: #fff;
+    border: 1px solid #2b3747;
+    font-weight: 800;
+    font-size: 20px;
+    white-space: nowrap;
+    transition: .2s ease;
+}
+
+.stats .activities-btn:hover {
+    background: #293647;
+    border-color: #64758a;
+    transform: translateY(-2px);
+}
+
+.stats .activities-btn.has-activities {
+    background: linear-gradient(135deg, #b58a42, #80602d);
+    border-color: #d5ad68;
+}
+
+/* FLOATING BADGE */
+.stats .activities-btn .activities-count {
+    display: none;
+    position: absolute;
+    top: -13px;
+    right: -13px;
+
+    min-width: 29px;
+    height: 29px;
+    padding: 0 8px;
+
+    align-items: center;
+    justify-content: center;
+
+    background: #ff304f;
+    color: white;
+    border: 3px solid #141a23;
+    border-radius: 50%;
+
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+
+    box-shadow: 0 3px 12px #ff304f88;
+    z-index: 100;
+}
+
+.stats .activities-btn.has-activities .activities-count {
+    display: inline-flex;
+    animation: activityBadgePop .35s cubic-bezier(.18,.89,.32,1.5);
+}
+
+@keyframes activityBadgePop {
+    from {
+        opacity: 0;
+        transform: scale(0);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 768px) {
+    .stats .activities-btn {
+        width: 100%;
+    }
+}
