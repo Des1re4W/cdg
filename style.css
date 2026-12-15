@@ -1210,20 +1210,7 @@ h1 {
     border-color: #64758a;
     transform: translateY(-2px);
 }
-.activities-count {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    min-width: 23px;
-    height: 23px;
-    padding: 0 6px;
-    background: #d4af37;
-    color: #111;
-    font-size: 12px;
-    font-weight: 800;
-    border-radius: 50px;
-    line-height: 1;
-}
+
 .activities-btn.has-activities {
     background: linear-gradient(135deg, #b58a42, #80602d);
     border-color: #d5ad68;
