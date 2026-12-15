@@ -4,6 +4,12 @@
     margin: 35px auto;
 }
 
+.activity-host {
+    color: #d4af37;
+    font-size: 14px;
+    font-weight: 600;
+}
+
 .activity-hero {
     display: flex;
     justify-content: space-between;
@@ -643,3 +649,4 @@
         flex-direction: column-reverse;
     }
 }
+
