@@ -363,9 +363,7 @@ function renderRosterSlot(slot) {
     } else if (myRegistration) {
 
         actionHTML = `
-        <span class="registration-locked">
-            ALREADY REGISTERED IN ANOTHER ACTIVITY
-        </span>
+
     `;
 
     } else if (profile?.role === false || profile?.role === true) {
