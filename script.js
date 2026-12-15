@@ -775,9 +775,8 @@ async function updateActivitiesCount() {
     }
 }
 
-// Initial count
-updateActivitiesCount();
-
+// Start live activity counter
+startActivitiesCountRealtime();
 
 // ==========================================
 // REALTIME ACTIVITY COUNTER
@@ -837,4 +836,3 @@ async function startActivitiesCountRealtime() {
         );
     }
 }
-updateActivitiesCount();
