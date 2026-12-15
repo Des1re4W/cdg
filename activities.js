@@ -196,8 +196,18 @@ async function loadActivities() {
 
         if (partyError) throw partyError;
 
+        // Load all party roster slots
+        const { data: rosterData, error: rosterError } =
+            await supabaseClient
+                .from("activity_roster_slots")
+                .select("*")
+                .order("slot_number", { ascending: true });
+
+        if (rosterError) throw rosterError;
+
         activities = activityData || [];
         parties = partyData || [];
+        rosterSlots = rosterData || [];
 
         updateStatistics();
         renderActivities();
@@ -285,8 +295,8 @@ function renderActivities() {
                     <span>
                         SCHEDULE:
                         ${activity.scheduled_at
-                ? escapeHTML(new Date(activity.scheduled_at).toLocaleString())
-                : "Not scheduled"}
+                            ? escapeHTML(new Date(activity.scheduled_at).toLocaleString())
+                            : "Not scheduled"}
                     </span>
                 </div>
 
@@ -295,26 +305,102 @@ function renderActivities() {
                     <h3>PARTIES (${activityParties.length})</h3>
 
                     ${activityParties.length
-                ? activityParties.map(party => `
-                            <div class="party-card">
-                                <strong>${escapeHTML(party.party_name)}</strong>
+                        ? activityParties.map(party => {
 
-                                <span>
-                                    Capacity: ${escapeHTML(party.max_members)}
-                                </span>
+                            const partyRoster = rosterSlots
+                                .filter(slot =>
+                                    String(slot.party_id) === String(party.id)
+                                )
+                                .sort((a, b) =>
+                                    Number(a.slot_number) - Number(b.slot_number)
+                                );
 
-                                <span>
-                                    ${escapeHTML(party.status)}
-                                </span>
-                            </div>
-                        `).join("")
-                : `<p class="muted">No parties created yet.</p>`
-            }
+                            return `
+                                <div class="party-card">
+
+                                    <div class="party-card-header">
+                                        <strong>
+                                            ${escapeHTML(party.party_name)}
+                                        </strong>
+
+                                        <span>
+                                            Capacity: ${escapeHTML(party.max_members)}
+                                            ${escapeHTML(party.status)}
+                                        </span>
+                                    </div>
+
+                                    ${partyRoster.length
+                                        ? `
+                                            <div class="roster-container">
+
+                                                <h4>PARTY ROSTER (${partyRoster.length})</h4>
+
+                                                <div class="roster-grid">
+
+                                                    ${partyRoster.map(slot => `
+                                                        <div class="roster-slot">
+
+                                                            <div class="roster-slot-header">
+                                                                <strong>
+                                                                    SLOT ${escapeHTML(slot.slot_number)}
+                                                                </strong>
+
+                                                                <span class="roster-role">
+                                                                    ${escapeHTML(slot.role || "UNASSIGNED")}
+                                                                </span>
+                                                            </div>
+
+                                                            <p class="roster-notes">
+                                                                ${escapeHTML(slot.notes || "")}
+                                                            </p>
+
+                                                            <div class="roster-equipment">
+                                                                <div>
+                                                                    <span>WEAPON</span>
+                                                                    <strong>${escapeHTML(slot.weapon || "—")}</strong>
+                                                                </div>
+
+                                                                <div>
+                                                                    <span>OFFHAND</span>
+                                                                    <strong>${escapeHTML(slot.offhand || "—")}</strong>
+                                                                </div>
+
+                                                                <div>
+                                                                    <span>HEAD</span>
+                                                                    <strong>${escapeHTML(slot.head || "—")}</strong>
+                                                                </div>
+
+                                                                <div>
+                                                                    <span>CHEST</span>
+                                                                    <strong>${escapeHTML(slot.chest || "—")}</strong>
+                                                                </div>
+
+                                                                <div>
+                                                                    <span>SHOES</span>
+                                                                    <strong>${escapeHTML(slot.shoes || "—")}</strong>
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+                                                    `).join("")}
+
+                                                </div>
+                                            </div>
+                                        `
+                                        : `<p class="muted">No roster slots found for this party.</p>`
+                                    }
+
+                                </div>
+                            `;
+
+                        }).join("")
+                        : `<p class="muted">No parties created yet.</p>`
+                    }
 
                 </div>
 
                 ${isHost()
-                ? `
+                    ? `
                         <button
                             class="gold-btn create-party-trigger"
                             data-activity-id="${escapeHTML(activity.id)}"
@@ -322,8 +408,8 @@ function renderActivities() {
                             + CREATE PARTY
                         </button>
                     `
-                : ""
-            }
+                    : ""
+                }
 
             </article>
         `;
@@ -343,6 +429,7 @@ function renderActivities() {
         });
     });
 }
+
 
 
 /* =========================================

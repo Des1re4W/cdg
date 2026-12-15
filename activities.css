@@ -335,3 +335,85 @@
         font-size: 10px;
     }
 }
+
+
+.party-card {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel2);
+}
+
+.party-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.roster-container {
+    margin-top: 18px;
+}
+
+.roster-container h4 {
+    margin-bottom: 12px;
+    color: var(--gold);
+    letter-spacing: 1px;
+}
+
+.roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+}
+
+.roster-slot {
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+}
+
+.roster-slot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.roster-role {
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.roster-notes {
+    margin: 8px 0 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.roster-equipment {
+    display: grid;
+    gap: 8px;
+}
+
+.roster-equipment div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.roster-equipment span {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.roster-equipment strong {
+    text-align: right;
+}
