@@ -329,90 +329,10 @@ function subscribeToActivityUpdates() {
 
 
 async function handleActivityRealtimeChange(table, payload) {
-
     const eventType = payload.eventType;
-    const record = eventType === "DELETE"
-        ? payload.old
-        : payload.new;
 
-    const recordId = record?.id;
-
-    if (!recordId) {
-        console.warn("Realtime event missing record ID:", payload);
-        return;
-    }
-
-    // DELETE: remove only the affected record and its related local data
-    if (eventType === "DELETE") {
-
-        if (table === "activities") {
-            activities = activities.filter(
-                item => String(item.id) !== String(recordId)
-            );
-
-            parties = parties.filter(
-                item => String(item.activity_id) !== String(recordId)
-            );
-
-            rosterSlots = rosterSlots.filter(
-                item => String(item.activity_id) !== String(recordId)
-            );
-
-            activityMembers = activityMembers.filter(
-                item => String(item.activity_id) !== String(recordId)
-            );
-        }
-
-        else if (table === "activity_parties") {
-            const deletedParty = parties.find(
-                item => String(item.id) === String(recordId)
-            );
-
-            parties = parties.filter(
-                item => String(item.id) !== String(recordId)
-            );
-
-            if (deletedParty) {
-                rosterSlots = rosterSlots.filter(
-                    item => String(item.party_id) !== String(recordId)
-                );
-            }
-        }
-
-        else if (table === "activity_roster_slots") {
-            rosterSlots = rosterSlots.filter(
-                item => String(item.id) !== String(recordId)
-            );
-        }
-
-        else if (table === "activity_members") {
-            activityMembers = activityMembers.filter(
-                item => String(item.id) !== String(recordId)
-            );
-        }
-
-        updateStatistics();
-        renderActivities();
-        return;
-    }
-
-    // INSERT / UPDATE: fetch only the changed database record
-    const { data, error } = await supabaseClient
-        .from(table)
-        .select("*")
-        .eq("id", recordId)
-        .maybeSingle();
-
-    if (error) {
-        console.error("Realtime record update error:", error);
-        return;
-    }
-
-    if (!data) return;
-
-    // Update only the corresponding local array
     const collections = {
-        activities,
+        activities: activities,
         activity_parties: parties,
         activity_roster_slots: rosterSlots,
         activity_members: activityMembers
@@ -422,21 +342,61 @@ async function handleActivityRealtimeChange(table, payload) {
 
     if (!collection) return;
 
+    const record = eventType === "DELETE"
+        ? payload.old
+        : payload.new;
+
+    const recordId = record?.id;
+
+    if (recordId == null) {
+        console.warn("Realtime event has no ID:", table, payload);
+        return;
+    }
+
     const index = collection.findIndex(
         item => String(item.id) === String(recordId)
     );
 
-    if (index === -1) {
-        collection.push(data);
+    if (eventType === "DELETE") {
+        if (index !== -1) {
+            collection.splice(index, 1);
+        }
+
+        // Remove related local records when an activity is deleted.
+        if (table === "activities") {
+            parties = parties.filter(
+                item => String(item.activity_id) !== String(recordId)
+            );
+
+            rosterSlots = rosterSlots.filter(
+                item => String(item.activity_id) !== String(recordId)
+            );
+
+            activityMembers = activityMembers.filter(
+                item => String(item.activity_id) !== String(recordId)
+            );
+        }
+
+        // Remove related roster slots when a party is deleted.
+        if (table === "activity_parties") {
+            rosterSlots = rosterSlots.filter(
+                item => String(item.party_id) !== String(recordId)
+            );
+        }
     } else {
-        collection[index] = data;
+        if (index === -1) {
+            collection.push(record);
+        } else {
+            collection[index] = record;
+        }
     }
 
     updateStatistics();
     renderActivities();
 
-    console.log("CDG updated:", table, eventType, recordId);
+    console.log("Realtime received:", table, eventType, recordId);
 }
+
 
 /* =========================================
    STATISTICS
