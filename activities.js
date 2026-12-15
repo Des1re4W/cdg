@@ -958,12 +958,12 @@ async function removeHostedActivity(activityId, activityName) {
         return;
     }
 
-    const confirmed = confirm(
-        `Remove "${activityName}"?\n\n` +
-        "This will permanently delete the activity, all its parties, " +
-        "roster slots, and registrations.\n\n" +
-        "This action cannot be undone."
-    );
+    const confirmed = await showCDGConfirm({
+        title: "REMOVE ACTIVITY?",
+        subtitle: activityName,
+        message: "This will permanently delete this activity, including all its parties, roster slots, and registrations.",
+        confirmText: "REMOVE ACTIVITY"
+    });
 
     if (!confirmed) return;
 
@@ -995,6 +995,84 @@ async function removeHostedActivity(activityId, activityName) {
     }
 }
 
+
+function showCDGConfirm({
+    title = "ARE YOU SURE?",
+    subtitle = "",
+    message = "This action cannot be undone.",
+    confirmText = "CONFIRM REMOVE"
+} = {}) {
+    return new Promise(resolve => {
+        const modal = document.createElement("div");
+        modal.className = "cdg-confirm-overlay";
+
+        const panel = document.createElement("div");
+        panel.className = "cdg-confirm-modal";
+
+        panel.innerHTML = `
+            <div class="cdg-confirm-icon">
+                <span>!</span>
+            </div>
+
+            <div class="cdg-confirm-title"></div>
+            <div class="cdg-confirm-subtitle"></div>
+
+            <p class="cdg-confirm-message"></p>
+
+            <div class="cdg-confirm-actions">
+                <button class="cdg-confirm-cancel">
+                    CANCEL
+                </button>
+
+                <button class="cdg-confirm-delete">
+                    ${confirmText}
+                </button>
+            </div>
+        `;
+
+        panel.querySelector(".cdg-confirm-title").textContent = title;
+        panel.querySelector(".cdg-confirm-subtitle").textContent = subtitle;
+        panel.querySelector(".cdg-confirm-message").textContent = message;
+
+        modal.appendChild(panel);
+        document.body.appendChild(modal);
+
+        const cancelButton = panel.querySelector(".cdg-confirm-cancel");
+        const deleteButton = panel.querySelector(".cdg-confirm-delete");
+
+        let finished = false;
+
+        function close(result) {
+            if (finished) return;
+            finished = true;
+
+            document.removeEventListener("keydown", handleKeydown);
+            modal.classList.add("closing");
+
+            setTimeout(() => {
+                modal.remove();
+                resolve(result);
+            }, 180);
+        }
+
+        function handleKeydown(event) {
+            if (event.key === "Escape") close(false);
+        }
+
+        cancelButton.addEventListener("click", () => close(false));
+        deleteButton.addEventListener("click", () => close(true));
+
+        modal.addEventListener("click", event => {
+            if (event.target === modal) close(false);
+        });
+
+        document.addEventListener("keydown", handleKeydown);
+
+        requestAnimationFrame(() => {
+            modal.classList.add("show");
+        });
+    });
+}
 
 async function reviewRosterRegistration(memberId, decision) {
     const credentials = getAdminCredentials();

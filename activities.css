@@ -682,3 +682,131 @@
     font-size: 10px;
     font-weight: bold;
 }
+
+/* CDG MODERN CONFIRMATION MODAL */
+
+.cdg-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(7px);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+}
+
+.cdg-confirm-overlay.show {
+    opacity: 1;
+}
+
+.cdg-confirm-overlay.closing {
+    opacity: 0;
+}
+
+.cdg-confirm-modal {
+    width: 100%;
+    max-width: 390px;
+    padding: 30px 25px 25px;
+    background: #15191f;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    transform: translateY(15px) scale(0.96);
+    transition: transform 0.2s ease;
+}
+
+.cdg-confirm-overlay.show .cdg-confirm-modal {
+    transform: translateY(0) scale(1);
+}
+
+.cdg-confirm-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.cdg-confirm-icon span {
+    color: #ef4444;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.cdg-confirm-title {
+    color: #d4af37;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.cdg-confirm-subtitle {
+    margin-top: 9px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.cdg-confirm-message {
+    margin: 16px 0 25px;
+    color: #a8b0bd;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.cdg-confirm-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.cdg-confirm-actions button {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.cdg-confirm-cancel {
+    background: #252b34;
+    color: #cbd5e1;
+    border: 1px solid #3b4451;
+}
+
+.cdg-confirm-cancel:hover {
+    background: #343c48;
+}
+
+.cdg-confirm-delete {
+    background: #a83232;
+    color: #ffffff;
+    border: 1px solid #c94444;
+}
+
+.cdg-confirm-delete:hover {
+    background: #c03939;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 420px) {
+    .cdg-confirm-modal {
+        padding: 25px 18px 20px;
+    }
+
+    .cdg-confirm-actions {
+        flex-direction: column-reverse;
+    }
+}
