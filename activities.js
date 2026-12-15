@@ -156,12 +156,23 @@ function setupModals() {
     });
 }
 
-
 function setupButtons() {
     $("saveActivityBtn")?.addEventListener("click", createActivity);
 
     $("activityList")?.addEventListener("click", async event => {
 
+        // REMOVE ACTIVITY
+        const deleteButton = event.target.closest("[data-delete-activity]");
+
+        if (deleteButton) {
+            await removeHostedActivity(
+                deleteButton.dataset.deleteActivity,
+                deleteButton.dataset.activityName
+            );
+            return;
+        }
+
+        // REMOVE PLAYER / CANCEL REGISTRATION
         const removeRegistrationButton = event.target.closest(
             "[data-remove-registration]"
         );
@@ -173,19 +184,17 @@ function setupButtons() {
             return;
         }
 
+        // REGISTER FOR SLOT
         const registerButton = event.target.closest("[data-register-slot]");
 
         if (registerButton) {
-            const slotId = registerButton.dataset.registerSlot;
-
             registerButton.disabled = true;
             registerButton.textContent = "REGISTERING...";
 
-            await registerRosterSlot(slotId);
-            return;
+            await registerRosterSlot(
+                registerButton.dataset.registerSlot
+            );
         }
-
-
     });
 }
 
