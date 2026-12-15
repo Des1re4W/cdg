@@ -302,9 +302,7 @@ function renderRosterSlot(slot) {
         item => String(item.id) === String(slot.activity_id)
     );
 
-    const status = registration
-        ? String(registration.registration_status).toUpperCase()
-        : "AVAILABLE";
+const status = registration ? "REGISTERED" : "AVAILABLE";
 
     const isMyRegistration = registration &&
         String(registration.player_ign).toLowerCase() ===
