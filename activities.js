@@ -942,7 +942,16 @@ async function removeRosterRegistration(memberId) {
         showToast(error.message || "Unable to remove registration.");
     }
 }
+function updateActivitiesButton() {
+    const profile = getProfile();
+    const button = document.getElementById("activitiesPageBtn");
 
+    if (!profile || !button) return;
+
+    button.innerHTML = profile.role === true
+        ? "⚔ ACTIVITY MANAGEMENT"
+        : "⚔ ACTIVITIES";
+}
 async function removeHostedActivity(activityId, activityName) {
     const credentials = getAdminCredentials();
 
