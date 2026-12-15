@@ -4,6 +4,24 @@ let rosterSlots = [];
 let activityMembers = [];
 let currentFilter = "ALL";
 const $ = id => document.getElementById(id);
+const dateInput = document.getElementById("newActivityDate");
+
+if (dateInput) {
+    dateInput.addEventListener("input", () => {
+        let value = dateInput.value.replace(/\D/g, "").slice(0, 6);
+
+        if (value.length >= 5) {
+            value = value.slice(0, 2) + "/" +
+                value.slice(2, 4) + "/" +
+                value.slice(4);
+        } else if (value.length >= 3) {
+            value = value.slice(0, 2) + "/" +
+                value.slice(2);
+        }
+
+        dateInput.value = value;
+    });
+}
 const timeInput = document.getElementById("newActivityTime");
 
 if (timeInput) {
