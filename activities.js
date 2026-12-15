@@ -1,12 +1,7 @@
-
-/* =========================================
-   CDG ACTIVITY MANAGEMENT
-========================================= */
-
 let activities = [];
 let parties = [];
+let rosterSlots = [];
 let currentFilter = "ALL";
-
 const $ = id => document.getElementById(id);
 
 function escapeHTML(value) {
