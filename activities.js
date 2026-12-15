@@ -289,89 +289,55 @@ function renderRosterSlot(slot) {
         ? String(registration.registration_status).toUpperCase()
         : "AVAILABLE";
 
-    let actionHTML = "";
+let actionHTML = "";
 
-    if (
-        !registration &&
-        !myRegistration &&
-        (profile?.role === false || profile?.role === true)
-    ) {
+const activity = activities.find(
+    item => String(item.id) === String(slot.activity_id)
+);
+
+const isMyRegistration = registration &&
+    String(registration.player_ign).toLowerCase() ===
+    String(profile?.ign || "").toLowerCase();
+
+const isMyHostedActivity = activity &&
+    String(activity.host_ign).toLowerCase() ===
+    String(profile?.ign || "").toLowerCase();
+
+if (registration) {
+
+    if (profile?.role === true && isMyHostedActivity) {
         actionHTML = `
             <button
                 type="button"
-                class="register-roster-btn"
-                data-register-slot="${escapeHTML(slot.id)}">
-                REGISTER
+                class="reject-roster-btn"
+                data-remove-registration="${escapeHTML(registration.id)}">
+                REMOVE
+            </button>
+        `;
+    } else if (profile?.role === false && isMyRegistration) {
+        actionHTML = `
+            <button
+                type="button"
+                class="reject-roster-btn"
+                data-remove-registration="${escapeHTML(registration.id)}">
+                CANCEL REGISTRATION
             </button>
         `;
     }
 
-    const statusLabel = registration
-        ? status
-        : "AVAILABLE";
-
-    return `
-        <div class="roster-slot">
-
-            <div class="roster-slot-header">
-                <strong>SLOT ${escapeHTML(slot.slot_number)}</strong>
-
-                <span class="roster-role">
-                    ${escapeHTML(slot.role || "UNASSIGNED")}
-                </span>
-            </div>
-
-            <p class="roster-notes">
-                ${escapeHTML(slot.notes || "")}
-            </p>
-
-            <div class="roster-equipment">
-                <div>
-                    <span>WEAPON</span>
-                    <strong>${escapeHTML(slot.weapon || "—")}</strong>
-                </div>
-
-                <div>
-                    <span>OFFHAND</span>
-                    <strong>${escapeHTML(slot.offhand || "—")}</strong>
-                </div>
-
-                <div>
-                    <span>HEAD</span>
-                    <strong>${escapeHTML(slot.head || "—")}</strong>
-                </div>
-
-                <div>
-                    <span>CHEST</span>
-                    <strong>${escapeHTML(slot.chest || "—")}</strong>
-                </div>
-
-                <div>
-                    <span>SHOES</span>
-                    <strong>${escapeHTML(slot.shoes || "—")}</strong>
-                </div>
-            </div>
-
-            <div class="roster-registration">
-                <strong>PLAYER:</strong>
-
-                <span>
-                    ${registration
-            ? escapeHTML(registration.player_ign)
-            : "No registered player"}
-                </span>
-
-                <strong>STATUS:</strong>
-
-                <span class="registration-status ${status.toLowerCase()}">
-                    ${escapeHTML(statusLabel)}
-                </span>
-
-                ${actionHTML}
-            </div>
-
-        </div>
+} else if (
+    !myRegistration &&
+    (profile?.role === false || profile?.role === true)
+) {
+    actionHTML = `
+        <button
+            type="button"
+            class="register-roster-btn"
+            data-register-slot="${escapeHTML(slot.id)}">
+            REGISTER
+        </button>
     `;
+}
 }
 
 
