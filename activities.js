@@ -289,13 +289,19 @@ function renderRosterSlot(slot) {
 
     const profile = getProfile();
     const host = profile?.role === true;
-    const status = registration
-        ? String(registration.registration_status).toUpperCase()
-        : "AVAILABLE";
+    const myRegistration = activityMembers.find(member =>
+        String(member.activity_id) === String(slot.activity_id) &&
+        String(member.player_ign).toLowerCase() ===
+        String(profile?.ign || "").toLowerCase()
+    );
 
     let actionHTML = "";
 
-    if (!registration && (profile?.role === false || profile?.role === true)) {
+    if (
+        !registration &&
+        !myRegistration &&
+        (profile?.role === false || profile?.role === true)
+    ) {
         actionHTML = `
             <button
                 type="button"
@@ -865,102 +871,6 @@ async function createPartyRoster(activityId, partyId, activityType) {
 }
 
 
-async function createParty() {
-    if (!isHost()) {
-        showToast("Only hosts can create parties.");
-        return;
-    }
-
-    const credentials = getAdminCredentials();
-
-    if (!credentials) {
-        showToast("Admin session missing. Please log in again.");
-        return;
-    }
-
-    const activityId = Number($("partyActivityId").value);
-    const partyName = $("newPartyName").value.trim();
-    const enteredCapacity = Number($("newPartyCapacity").value);
-
-    const feedback = $("createPartyFeedback");
-    const button = $("savePartyBtn");
-
-    if (!partyName) {
-        feedback.textContent = "Please enter a party name.";
-        return;
-    }
-
-    if (!Number.isInteger(enteredCapacity) ||
-        enteredCapacity < 1 ||
-        enteredCapacity > 100) {
-        feedback.textContent = "Capacity must be between 1 and 100.";
-        return;
-    }
-
-    const activity = activities.find(
-        item => Number(item.id) === activityId
-    );
-
-    if (!activity) {
-        feedback.textContent = "Activity not found. Please refresh the page.";
-        return;
-    }
-
-    const activityType = String(activity.activity_type).toUpperCase();
-
-    const rosterTemplate =
-        DEFAULT_ACTIVITY_ROSTERS?.[activityType];
-
-    // Static and Gold Chest capacity follows the roster template.
-    const capacity = rosterTemplate
-        ? rosterTemplate.maxMembers
-        : enteredCapacity;
-
-    button.disabled = true;
-    button.textContent = "CREATING...";
-
-    try {
-        // STEP 1: CREATE PARTY
-        const { data, error } = await supabaseClient.rpc(
-            "activity_create_party",
-            {
-                ...credentials,
-                p_activity_id: activityId,
-                p_party_name: partyName,
-                p_max_members: capacity
-            }
-        );
-
-        if (error) throw error;
-
-        if (!data?.success) {
-            throw new Error(data?.message || "Party creation failed.");
-        }
-
-        // STEP 2: CREATE ROSTER FROM JAVASCRIPT TEMPLATE
-        await createPartyRoster(
-            activityId,
-            data.party_id,
-            activityType
-        );
-
-        closeModal("partyModal");
-
-        showToast("Party and roster created successfully!");
-
-        await loadActivities();
-        await loadActivityLogs();
-
-    } catch (error) {
-        console.error("Create party error:", error);
-        feedback.textContent = error.message || "Failed to create party.";
-        showToast(error.message || "Failed to create party.");
-
-    } finally {
-        button.disabled = false;
-        button.textContent = "CREATE PARTY";
-    }
-}
 
 
 
