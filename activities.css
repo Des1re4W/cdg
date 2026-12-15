@@ -901,3 +901,10 @@
         grid-template-columns: 1fr;
     }
 }
+
+.edit-activity-btn {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
