@@ -115,8 +115,12 @@
                 <option value="STATIC">STATIC</option>
                 <option value="GANKING">GANKING</option>
             </select>
-            <label>SCHEDULE DATE</label>
-            <input type="date" id="newActivityDate">
+            <label>SCHEDULE DATE (MM/DD/YY)</label>
+            <input type="text" id="newActivityDateDisplay" placeholder="MM/DD/YY" readonly
+                onclick="document.getElementById('newActivityDatePicker').showPicker()">
+
+            <input type="date" id="newActivityDatePicker"
+                style="position:absolute; opacity:0; pointer-events:none; width:1px;">
 
             <label>SCHEDULE TIME (24-HOUR)</label>
             <input type="text" id="newActivityTime" placeholder="00:00" inputmode="numeric" maxlength="5"

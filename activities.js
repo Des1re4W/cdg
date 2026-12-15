@@ -4,9 +4,21 @@ let rosterSlots = [];
 let activityMembers = [];
 let currentFilter = "ALL";
 const $ = id => document.getElementById(id);
-
 const timeInput = document.getElementById("newActivityTime");
+const datePicker = $("newActivityDatePicker");
+const dateDisplay = $("newActivityDateDisplay");
 
+if (datePicker && dateDisplay) {
+    datePicker.addEventListener("change", () => {
+        if (!datePicker.value) {
+            dateDisplay.value = "";
+            return;
+        }
+
+        const [year, month, day] = datePicker.value.split("-");
+        dateDisplay.value = `${month}/${day}/${year.slice(-2)}`;
+    });
+}
 if (timeInput) {
     timeInput.addEventListener("input", () => {
         let value = timeInput.value.replace(/\D/g, "").slice(0, 4);
@@ -904,7 +916,7 @@ async function createActivity() {
     }
 
     const type = $("newActivityType").value;
-    const scheduleDate = $("newActivityDate").value;
+    const scheduleDate = $("newActivityDatePicker").value;
     const scheduleTime = $("newActivityTime").value;
 
     // Validate date: MM/DD/YY
@@ -940,17 +952,13 @@ async function createActivity() {
     // Validate time: HH:MM (24-hour)
     const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleTime);
 
-
     if (scheduleTime && !validTime) {
         showToast("Enter a valid time (00:00 to 23:59).");
         return;
     }
 
-    // Convert to database timestamp
     const scheduleValue = scheduleDate && scheduleTime
-        ? new Date(
-            `${fullYear}-${month}-${day}T${scheduleTime}:00`
-        ).toISOString()
+        ? new Date(`${scheduleDate}T${scheduleTime}:00`).toISOString()
         : null;
 
     const feedback = $("createActivityFeedback");
@@ -1011,7 +1019,8 @@ async function createActivity() {
         showToast("Activity and default party created successfully!");
 
         closeModal("createActivityModal");
-        $("newActivityDate").value = "";
+        $("newActivityDatePicker").value = "";
+        $("newActivityDateDisplay").value = "";
         $("newActivityTime").value = "";
 
         await loadActivities();
