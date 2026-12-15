@@ -1257,7 +1257,13 @@ async function createPartyRoster(activityId, partyId, activityType) {
 
     const rosterTemplate =
         DEFAULT_ACTIVITY_ROSTERS?.[type]?.members || [];
+    console.log("STATIC TEMPLATE HEAD VALUES:",
+        rosterTemplate.map(slot => slot.head)
+    );
 
+    console.log("STATIC TEMPLATE CHEST VALUES:",
+        rosterTemplate.map(slot => slot.chest)
+    );
     // Activities without a predefined roster need no slots.
     if (!rosterTemplate.length) {
         return true;
