@@ -763,7 +763,7 @@ async function updateActivitiesCount() {
 
         console.log("Updated activities count:", count);
 
-        countElement.textContent = count ?? 0;
+        countElement.textContent = count ?? "";
 
     } catch (error) {
         console.error("Activities count error:", error);
