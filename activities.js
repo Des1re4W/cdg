@@ -1332,13 +1332,13 @@ function renderEditRosterSlot(partyId, slot) {
              data-party-id="${partyId}">
 
             <label>
-    SLOT NUMBER
-    <input
-        type="number"
-        class="edit-slot-number"
-        value="${escapeHTML(slot.slot_number)}"
-        readonly>
-</label>
+                SLOT NUMBER
+                <input
+                    type="number"
+                    min="1"
+                    class="edit-slot-number"
+                    value="${escapeHTML(slot.slot_number)}">
+            </label>
 
             ${fields.map(([field, label]) => `
                 <label class="${field === "notes" ? "full-field" : ""}">
