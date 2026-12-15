@@ -106,7 +106,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.location.replace("/login");
         return;
     }
-    updateActivitiesButton();
+
     if (sessionStorage.getItem("mustChangePassword") === "true") {
         window.location.replace("/change-password");
         return;
@@ -131,6 +131,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupButtons();
 
     await loadActivities();
+
     subscribeToActivityUpdates();
 });
 
