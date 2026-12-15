@@ -34,6 +34,19 @@ if (timeInput) {
         timeInput.value = value;
     });
 }
+const editTimeInput = $("editActivityTime");
+
+if (editTimeInput) {
+    editTimeInput.addEventListener("input", () => {
+        let value = editTimeInput.value.replace(/\D/g, "").slice(0, 4);
+
+        if (value.length >= 3) {
+            value = value.slice(0, 2) + ":" + value.slice(2);
+        }
+
+        editTimeInput.value = value;
+    });
+}
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -1459,7 +1472,7 @@ document.addEventListener("click", event => {
 });
 
 async function saveEditedActivity() {
-     console.log("🔥 NEW SAVE EDIT FUNCTION RUNNING");
+    console.log("🔥 NEW SAVE EDIT FUNCTION RUNNING");
     const credentials = getAdminCredentials();
     const feedback = $("editActivityFeedback");
     const button = $("saveEditedActivityBtn");
