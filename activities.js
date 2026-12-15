@@ -493,9 +493,12 @@ function renderActivities() {
 </div>
 
                 <div class="activity-details">
-                    <span>HOST: ${escapeHTML(activity.host_ign)}</span>
-
-                    <span>
+    <span>
+        HOST:
+        <strong class="activity-host-ign">
+            ${escapeHTML(activity.host_ign)}
+        </strong>
+    </span>
                         SCHEDULE:
                         ${activity.scheduled_at
                 ? escapeHTML(
