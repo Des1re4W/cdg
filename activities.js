@@ -883,11 +883,16 @@ async function removeRosterRegistration(memberId) {
 
     const isHost = profile.role === true;
 
-    const confirmation = isHost
-        ? "Remove this player from your activity?"
-        : "Are you sure you want to cancel your registration?";
+    const confirmed = await showCDGConfirm({
+        title: isHost ? "REMOVE PLAYER?" : "CANCEL REGISTRATION?",
+        subtitle: isHost ? "Player Registration" : "Your Registration",
+        message: isHost
+            ? "Are you sure you want to remove this player from your activity? This action cannot be undone."
+            : "Are you sure you want to cancel your registration for this activity?",
+        confirmText: isHost ? "REMOVE PLAYER" : "CANCEL REGISTRATION"
+    });
 
-    if (!confirm(confirmation)) return;
+    if (!confirmed) return;
 
     const adminCredentials = isHost
         ? getAdminCredentials()
@@ -937,6 +942,7 @@ async function removeRosterRegistration(memberId) {
         showToast(error.message || "Unable to remove registration.");
     }
 }
+
 async function removeHostedActivity(activityId, activityName) {
     const credentials = getAdminCredentials();
 
