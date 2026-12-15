@@ -295,8 +295,8 @@ function renderActivities() {
                     <span>
                         SCHEDULE:
                         ${activity.scheduled_at
-                            ? escapeHTML(new Date(activity.scheduled_at).toLocaleString())
-                            : "Not scheduled"}
+                ? escapeHTML(new Date(activity.scheduled_at).toLocaleString())
+                : "Not scheduled"}
                     </span>
                 </div>
 
@@ -305,17 +305,17 @@ function renderActivities() {
                     <h3>PARTIES (${activityParties.length})</h3>
 
                     ${activityParties.length
-                        ? activityParties.map(party => {
+                ? activityParties.map(party => {
 
-                            const partyRoster = rosterSlots
-                                .filter(slot =>
-                                    String(slot.party_id) === String(party.id)
-                                )
-                                .sort((a, b) =>
-                                    Number(a.slot_number) - Number(b.slot_number)
-                                );
+                    const partyRoster = rosterSlots
+                        .filter(slot =>
+                            String(slot.party_id) === String(party.id)
+                        )
+                        .sort((a, b) =>
+                            Number(a.slot_number) - Number(b.slot_number)
+                        );
 
-                            return `
+                    return `
                                 <div class="party-card">
 
                                     <div class="party-card-header">
@@ -330,7 +330,7 @@ function renderActivities() {
                                     </div>
 
                                     ${partyRoster.length
-                                        ? `
+                            ? `
                                             <div class="roster-container">
 
                                                 <h4>PARTY ROSTER (${partyRoster.length})</h4>
@@ -387,47 +387,23 @@ function renderActivities() {
                                                 </div>
                                             </div>
                                         `
-                                        : `<p class="muted">No roster slots found for this party.</p>`
-                                    }
+                            : `<p class="muted">No roster slots found for this party.</p>`
+                        }
 
                                 </div>
                             `;
 
-                        }).join("")
-                        : `<p class="muted">No parties created yet.</p>`
-                    }
-
+                }).join("")
+                : `<p class="muted">No parties created yet.</p>`
+            }
                 </div>
-
-                ${isHost()
-                    ? `
-                        <button
-                            class="gold-btn create-party-trigger"
-                            data-activity-id="${escapeHTML(activity.id)}"
-                            type="button">
-                            + CREATE PARTY
-                        </button>
-                    `
-                    : ""
-                }
+            }
 
             </article>
         `;
 
     }).join("");
 
-    // Attach create-party buttons
-    document.querySelectorAll(".create-party-trigger").forEach(button => {
-        button.addEventListener("click", () => {
-
-            $("partyActivityId").value = button.dataset.activityId;
-            $("newPartyName").value = "";
-            $("newPartyCapacity").value = 5;
-            $("createPartyFeedback").textContent = "";
-
-            openModal("partyModal");
-        });
-    });
 }
 
 
@@ -447,7 +423,12 @@ async function createActivity() {
     const type = $("newActivityType").value;
     const name = $("newActivityName").value.trim();
     const description = $("newActivityDescription").value.trim();
-    const scheduleValue = $("newActivitySchedule").value;
+    const scheduleDate = $("newActivityDate").value;
+    const scheduleTime = $("newActivityTime").value;
+
+    const scheduleValue = scheduleDate && scheduleTime
+        ? new Date(`${scheduleDate}T${scheduleTime}:00`).toISOString()
+        : null;
 
     const feedback = $("createActivityFeedback");
     const button = $("saveActivityBtn");
@@ -469,8 +450,6 @@ async function createActivity() {
                 p_activity_name: name,
                 p_description: description || null,
                 p_scheduled_at: scheduleValue
-                    ? new Date(scheduleValue).toISOString()
-                    : null
             });
 
         if (activityError) throw activityError;
@@ -516,7 +495,8 @@ async function createActivity() {
 
         $("newActivityName").value = "";
         $("newActivityDescription").value = "";
-        $("newActivitySchedule").value = "";
+        $("newActivityDate").value = "";
+        $("newActivityTime").value = "";
 
         await loadActivities();
         await loadActivityLogs();

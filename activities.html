@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -50,10 +51,12 @@
                 <strong id="totalActivities">0</strong>
                 <span>Activities</span>
             </div>
+
             <div class="activity-stat">
                 <strong id="totalParties">0</strong>
                 <span>Parties</span>
             </div>
+
             <div class="activity-stat">
                 <strong id="totalPlayers">0</strong>
                 <span>Players</span>
@@ -65,15 +68,15 @@
                 <button class="activity-tab active" data-type="ALL">
                     ALL
                 </button>
-                <button class="activity-tab" data-type="TRANSFER">
-                    TRANSFER
-                </button>
+
                 <button class="activity-tab" data-type="GOLD CHEST">
                     GOLD CHEST
                 </button>
+
                 <button class="activity-tab" data-type="STATIC">
                     STATIC
                 </button>
+
                 <button class="activity-tab" data-type="GANKING">
                     GANKING
                 </button>
@@ -90,6 +93,7 @@
 
         <section class="activity-history">
             <h2>ACTIVITY HISTORY</h2>
+
             <div id="activityLogs">
                 <p class="muted">Loading history...</p>
             </div>
@@ -100,6 +104,7 @@
     <!-- CREATE ACTIVITY MODAL -->
     <div id="createActivityModal" class="activity-modal">
         <div class="activity-modal-box">
+
             <button class="modal-close" data-close="createActivityModal">×</button>
 
             <span class="eyebrow">HOST MANAGEMENT</span>
@@ -107,55 +112,47 @@
 
             <label>ACTIVITY TYPE</label>
             <select id="newActivityType">
-                <option value="TRANSFER">TRANSFER</option>
                 <option value="GOLD CHEST">GOLD CHEST</option>
                 <option value="STATIC">STATIC</option>
                 <option value="GANKING">GANKING</option>
             </select>
 
             <label>ACTIVITY NAME</label>
-            <input id="newActivityName" placeholder="Example: Gold Chest Run #1">
+            <input
+                id="newActivityName"
+                type="text"
+                placeholder="Example: Gold Chest Run #1"
+            >
 
             <label>DESCRIPTION</label>
-            <textarea id="newActivityDescription" placeholder="Activity details..."></textarea>
+            <textarea
+                id="newActivityDescription"
+                placeholder="Activity details..."
+            ></textarea>
 
-            <label>SCHEDULE</label>
-            <input type="datetime-local" id="newActivitySchedule">
+            <label>SCHEDULE DATE</label>
+            <input
+                type="date"
+                id="newActivityDate"
+            >
+
+            <label>SCHEDULE TIME (24-HOUR)</label>
+            <input
+                type="time"
+                id="newActivityTime"
+                step="60"
+            >
 
             <p id="createActivityFeedback" class="feedback"></p>
 
             <button id="saveActivityBtn" class="gold-btn full-btn">
                 CREATE ACTIVITY
             </button>
-        </div>
-    </div>
 
-    <!-- PARTY MODAL -->
-    <div id="partyModal" class="activity-modal">
-        <div class="activity-modal-box">
-            <button class="modal-close" data-close="partyModal">×</button>
-
-            <span class="eyebrow">HOST MANAGEMENT</span>
-            <h2>CREATE PARTY</h2>
-
-            <input type="hidden" id="partyActivityId">
-
-            <label>PARTY NAME</label>
-            <input id="newPartyName" placeholder="Example: Party 1">
-
-            <label>MAXIMUM MEMBERS</label>
-            <input id="newPartyCapacity" type="number" value="5" min="1" max="100">
-
-            <p id="createPartyFeedback" class="feedback"></p>
-
-            <button id="savePartyBtn" class="gold-btn full-btn">
-                CREATE PARTY
-            </button>
         </div>
     </div>
 
     <div id="toast" class="activity-toast"></div>
 
 </body>
-
 </html>
