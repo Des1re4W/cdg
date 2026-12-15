@@ -38,17 +38,18 @@
                 <textarea id="editActivityDescription" rows="3"></textarea>
 
                 <label>SCHEDULE DATE AND TIME</label>
-                <div class="edit-schedule-fields">
-                    <label>
-                        DATE
-                        <input type="text" id="editActivityDate" placeholder="YYYY-MM-DD">
-                    </label>
-                    <label>
-                        TIME
-                        <input type="text" id="editActivityTime" placeholder="HH:MM" maxlength="5" inputmode="numeric"
-                            pattern="([01][0-9]|2[0-3]):[0-5][0-9]">
-                    </label>
-                </div>
+                <label>SCHEDULE DATE (MM/DD/YY)</label>
+
+                <input type="text" id="editActivityDateDisplay" placeholder="MM/DD/YY" readonly
+                    onclick="document.getElementById('editActivityDatePicker').showPicker()">
+
+                <input type="date" id="editActivityDatePicker"
+                    style="position:absolute; opacity:0; pointer-events:none; width:1px;">
+
+                <label>SCHEDULE TIME (24-HOUR)</label>
+
+                <input type="text" id="editActivityTime" placeholder="00:00" inputmode="numeric" maxlength="5"
+                    autocomplete="off">
             </div>
 
             <div class="edit-party-section">

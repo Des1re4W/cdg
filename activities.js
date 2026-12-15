@@ -11,6 +11,20 @@ const $ = id => document.getElementById(id);
 const timeInput = document.getElementById("newActivityTime");
 const datePicker = $("newActivityDatePicker");
 const dateDisplay = $("newActivityDateDisplay");
+const editDatePicker = $("editActivityDatePicker");
+const editDateDisplay = $("editActivityDateDisplay");
+
+if (editDatePicker && editDateDisplay) {
+    editDatePicker.addEventListener("change", () => {
+        if (!editDatePicker.value) {
+            editDateDisplay.value = "";
+            return;
+        }
+
+        const [year, month, day] = editDatePicker.value.split("-");
+        editDateDisplay.value = `${month}/${day}/${year.slice(-2)}`;
+    });
+}
 
 if (datePicker && dateDisplay) {
     datePicker.addEventListener("change", () => {
@@ -1250,10 +1264,16 @@ async function openActivityEditor(activityId) {
         const hours = String(date.getHours()).padStart(2, "0");
         const minutes = String(date.getMinutes()).padStart(2, "0");
 
-        $("editActivityDate").value = `${year}-${month}-${day}`;
+        $("editActivityDatePicker").value =
+            `${year}-${month}-${day}`;
+
+        $("editActivityDateDisplay").value =
+            `${month}/${day}/${year.slice(-2)}`;
+
         $("editActivityTime").value = `${hours}:${minutes}`;
     } else {
-        $("editActivityDate").value = "";
+        $("editActivityDatePicker").value = "";
+        $("editActivityDateDisplay").value = "";
         $("editActivityTime").value = "";
     }
     $("editActivityFeedback").textContent = "";
@@ -1508,7 +1528,7 @@ async function saveEditedActivity() {
     // Get form elements
     const typeInput = $("editActivityType");
     const descriptionInput = $("editActivityDescription");
-    const dateInput = $("editActivityDate");
+    const dateInput = $("editActivityDatePicker");
     const timeInput = $("editActivityTime");
 
     if (!typeInput || !descriptionInput || !dateInput || !timeInput) {
