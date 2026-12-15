@@ -398,9 +398,6 @@ const status = registration ? "REGISTERED" : "AVAILABLE";
                         ? escapeHTML(registration.player_ign)
                         : "No registered player"}
                 </span>
-
-                <strong>STATUS:</strong>
-
                 <span class="registration-status ${status.toLowerCase()}">
                     ${escapeHTML(status)}
                 </span>
