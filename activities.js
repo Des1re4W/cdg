@@ -184,16 +184,7 @@ function setupButtons() {
             return;
         }
 
-        const reviewButton = event.target.closest("[data-review-member]");
-
-        if (reviewButton) {
-            const memberId = reviewButton.dataset.reviewMember;
-            const decision = reviewButton.dataset.decision;
-
-            reviewButton.disabled = true;
-
-            await reviewRosterRegistration(memberId, decision);
-        }
+        
     });
 }
 
@@ -495,13 +486,6 @@ function renderActivities() {
         ${escapeHTML(party.status)}
     </span>
 
-    ${isHost() &&
-                            String(party.host_ign).toLowerCase() ===
-                            String(getProfile()?.ign || "").toLowerCase()
-                            ? `
-        `
-                            : ""
-                        }
 </div>
 
                                     ${partyRoster.length
@@ -692,8 +676,7 @@ async function registerRosterSlot(slotId) {
 }
 
 
-
-async function removeHostedParty(partyId, partyName) {
+async function removeHostedActivity(activityId, activityName) {
     const credentials = getAdminCredentials();
 
     if (!credentials) {
@@ -701,31 +684,34 @@ async function removeHostedParty(partyId, partyName) {
         return;
     }
 
-    const party = parties.find(
-        item => String(item.id) === String(partyId)
+    const activity = activities.find(
+        item => String(item.id) === String(activityId)
     );
 
-    if (!party ||
-        String(party.host_ign).toLowerCase() !==
-        String(getProfile()?.ign || "").toLowerCase()) {
-        showToast("You can only remove your own hosted party.");
+    if (
+        !activity ||
+        String(activity.host_ign).toLowerCase() !==
+        String(getProfile()?.ign || "").toLowerCase()
+    ) {
+        showToast("You can only remove your own activities.");
         return;
     }
 
     const confirmed = confirm(
-        `Remove "${partyName}"?\n\n` +
-        "This will permanently remove the party, its roster slots, " +
-        "and all registrations belonging to it."
+        `Remove "${activityName}"?\n\n` +
+        "This will permanently delete the activity, all its parties, " +
+        "roster slots, and registrations.\n\n" +
+        "This action cannot be undone."
     );
 
     if (!confirmed) return;
 
     try {
         const { data, error } = await supabaseClient.rpc(
-            "activity_delete_party",
+            "activity_delete",
             {
                 ...credentials,
-                p_party_id: Number(partyId)
+                p_activity_id: Number(activityId)
             }
         );
 
@@ -733,20 +719,21 @@ async function removeHostedParty(partyId, partyName) {
 
         if (!data?.success) {
             throw new Error(
-                data?.message || "Unable to remove party."
+                data?.message || "Unable to remove activity."
             );
         }
 
-        showToast(data.message || "Party removed successfully.");
+        showToast(data.message || "Activity removed successfully.");
 
         await loadActivities();
         await loadActivityLogs();
 
     } catch (error) {
-        console.error("Remove party error:", error);
-        showToast(error.message || "Failed to remove party.");
+        console.error("Remove activity error:", error);
+        showToast(error.message || "Failed to remove activity.");
     }
 }
+
 
 async function reviewRosterRegistration(memberId, decision) {
     const credentials = getAdminCredentials();
