@@ -358,17 +358,17 @@ async function createActivity() {
     const credentials = getAdminCredentials();
 
     if (!credentials) {
-        showToast("Admin session missing. Please log in again.", "error");
+        showToast("Admin session missing. Please log in again.");
         return;
     }
 
-    const type = document.getElementById("newActivityType").value;
-    const name = document.getElementById("newActivityName").value.trim();
-    const description = document.getElementById("newActivityDescription").value.trim();
-    const scheduleValue = document.getElementById("newActivitySchedule").value;
+    const type = $("newActivityType").value;
+    const name = $("newActivityName").value.trim();
+    const description = $("newActivityDescription").value.trim();
+    const scheduleValue = $("newActivitySchedule").value;
 
-    const feedback = document.getElementById("createActivityFeedback");
-    const button = document.getElementById("saveActivityBtn");
+    const feedback = $("createActivityFeedback");
+    const button = $("saveActivityBtn");
 
     if (!name) {
         feedback.textContent = "Activity name is required.";
@@ -401,14 +401,14 @@ async function createActivity() {
 
         const activityId = activityResult.activity_id;
 
-        // STEP 2: CREATE DEFAULT PARTY FOR STATIC / GOLD CHEST
+        // STEP 2: CREATE DEFAULT PARTY AND ROSTER
         const defaultRoster = DEFAULT_ACTIVITY_ROSTERS?.[type];
 
         if (defaultRoster) {
             const { data: partyResult, error: partyError } =
                 await supabaseClient.rpc("activity_create_party", {
                     ...credentials,
-                    p_activity_id: activityId,
+                    p_activity_id: Number(activityId),
                     p_party_name: defaultRoster.partyName,
                     p_max_members: defaultRoster.maxMembers
                 });
@@ -420,15 +420,21 @@ async function createActivity() {
                     partyResult?.message || "Activity created, but party creation failed."
                 );
             }
+
+            await createPartyRoster(
+                activityId,
+                partyResult.party_id,
+                type
+            );
         }
 
-        showToast("Activity created successfully!");
+        showToast("Activity and default party created successfully!");
 
         closeModal("createActivityModal");
 
-        document.getElementById("newActivityName").value = "";
-        document.getElementById("newActivityDescription").value = "";
-        document.getElementById("newActivitySchedule").value = "";
+        $("newActivityName").value = "";
+        $("newActivityDescription").value = "";
+        $("newActivitySchedule").value = "";
 
         await loadActivities();
         await loadActivityLogs();
@@ -436,7 +442,7 @@ async function createActivity() {
     } catch (error) {
         console.error("Create activity error:", error);
         feedback.textContent = error.message || "Something went wrong.";
-        showToast(error.message || "Failed to create activity.", "error");
+        showToast(error.message || "Failed to create activity.");
 
     } finally {
         button.disabled = false;
@@ -446,12 +452,12 @@ async function createActivity() {
 
 
 
+
 /* =========================================
    CREATE PARTY
 ========================================= */
 
 async function createParty() {
-
     if (!isHost()) {
         showToast("Only hosts can create parties.");
         return;
@@ -464,9 +470,9 @@ async function createParty() {
         return;
     }
 
-    const activityId = $("partyActivityId").value;
+    const activityId = Number($("partyActivityId").value);
     const partyName = $("newPartyName").value.trim();
-    const capacity = Number($("newPartyCapacity").value);
+    const enteredCapacity = Number($("newPartyCapacity").value);
 
     const feedback = $("createPartyFeedback");
     const button = $("savePartyBtn");
@@ -476,21 +482,42 @@ async function createParty() {
         return;
     }
 
-    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 100) {
+    if (!Number.isInteger(enteredCapacity) ||
+        enteredCapacity < 1 ||
+        enteredCapacity > 100) {
         feedback.textContent = "Capacity must be between 1 and 100.";
         return;
     }
+
+    const activity = activities.find(
+        item => Number(item.id) === activityId
+    );
+
+    if (!activity) {
+        feedback.textContent = "Activity not found. Please refresh the page.";
+        return;
+    }
+
+    const activityType = String(activity.activity_type).toUpperCase();
+
+    const rosterTemplate =
+        DEFAULT_ACTIVITY_ROSTERS?.[activityType];
+
+    // Static and Gold Chest capacity follows the roster template.
+    const capacity = rosterTemplate
+        ? rosterTemplate.maxMembers
+        : enteredCapacity;
 
     button.disabled = true;
     button.textContent = "CREATING...";
 
     try {
-
+        // STEP 1: CREATE PARTY
         const { data, error } = await supabaseClient.rpc(
             "activity_create_party",
             {
                 ...credentials,
-                p_activity_id: Number(activityId),
+                p_activity_id: activityId,
                 p_party_name: partyName,
                 p_max_members: capacity
             }
@@ -498,28 +525,35 @@ async function createParty() {
 
         if (error) throw error;
 
-        if (data && data.success === false) {
-            throw new Error(data.message || "Party creation failed.");
+        if (!data?.success) {
+            throw new Error(data?.message || "Party creation failed.");
         }
+
+        // STEP 2: CREATE ROSTER FROM JAVASCRIPT TEMPLATE
+        await createPartyRoster(
+            activityId,
+            data.party_id,
+            activityType
+        );
 
         closeModal("partyModal");
 
-        showToast("Party created successfully!");
+        showToast("Party and roster created successfully!");
 
         await loadActivities();
         await loadActivityLogs();
 
     } catch (error) {
-
         console.error("Create party error:", error);
-        feedback.textContent = error.message;
+        feedback.textContent = error.message || "Failed to create party.";
+        showToast(error.message || "Failed to create party.");
 
     } finally {
-
         button.disabled = false;
         button.textContent = "CREATE PARTY";
     }
 }
+
 
 
 /* =========================================
