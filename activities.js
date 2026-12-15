@@ -1495,9 +1495,18 @@ async function saveEditedActivity() {
         return;
     }
 
-    const scheduledAt = scheduleInput
-        ? new Date(scheduleInput).toISOString()
-        : null;
+    let scheduledAt = null;
+
+    if (scheduleInput) {
+        const scheduleDate = new Date(scheduleInput);
+
+        if (Number.isNaN(scheduleDate.getTime())) {
+            feedback.textContent = "Please enter a valid schedule.";
+            return;
+        }
+
+        scheduledAt = scheduleDate.toISOString();
+    }
 
     const partyPayload = [];
 
