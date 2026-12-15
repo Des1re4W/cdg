@@ -745,25 +745,28 @@ function updateActivitiesButton() {
             ? "⚔ ACTIVITY MANAGEMENT "
             : "⚔ ACTIVITIES ";
 }
+
 async function updateActivitiesCount() {
-    const countElement = document.getElementById("activitiesCount");
+    const countElement = $("activitiesCount");
 
     if (!countElement) return;
 
     try {
         const { count, error } = await supabaseClient
             .from("activities")
-            .select("*", {
+            .select("id", {
                 count: "exact",
                 head: true
             });
 
         if (error) throw error;
 
+        console.log("Updated activities count:", count);
+
         countElement.textContent = count ?? 0;
 
     } catch (error) {
-        console.error("Failed to load activities count:", error);
+        console.error("Activities count error:", error);
     }
 }
 
@@ -773,15 +776,15 @@ async function updateActivitiesCount() {
 
 let activitiesCountChannel = null;
 
-function startActivitiesCountRealtime() {
-
-    // Load initial count
-    updateActivitiesCount();
+async function startActivitiesCountRealtime() {
+    // Get the initial count
+    await updateActivitiesCount();
 
     try {
-        // Remove previous subscription if one exists
         if (activitiesCountChannel) {
-            supabaseClient.removeChannel(activitiesCountChannel);
+            await supabaseClient.removeChannel(
+                activitiesCountChannel
+            );
             activitiesCountChannel = null;
         }
 
@@ -792,13 +795,13 @@ function startActivitiesCountRealtime() {
                 {
                     event: "*",
                     schema: "public",
-                    table: "activities",
-                    filter: undefined
+                    table: "activities"
                 },
                 async (payload) => {
                     console.log(
-                        "Activity changed:",
-                        payload.eventType
+                        "REALTIME EVENT RECEIVED:",
+                        payload.eventType,
+                        payload
                     );
 
                     await updateActivitiesCount();
@@ -806,18 +809,21 @@ function startActivitiesCountRealtime() {
             )
             .subscribe((status, error) => {
                 console.log(
-                    "Activities Counter Realtime:",
+                    "ACTIVITIES REALTIME STATUS:",
                     status
                 );
 
                 if (error) {
-                    console.error("Realtime error:", error);
+                    console.error(
+                        "ACTIVITIES REALTIME ERROR:",
+                        error
+                    );
                 }
             });
 
     } catch (error) {
         console.error(
-            "Activities Realtime initialization failed:",
+            "Realtime initialization failed:",
             error
         );
     }
