@@ -734,12 +734,19 @@ window.addEventListener("focus", () => {
 // ==========================================
 
 function updateActivitiesButton() {
-    const button = $("activitiesPageBtn");
     const label = $("activitiesButtonLabel");
 
-    if (!currentUser || !button || !label) return;
+    if (!currentUser || !label) return;
 
-    label.textContent = currentUser.role === true
+    console.log("CURRENT USER:", currentUser);
+    console.log("USER ROLE:", currentUser.role, typeof currentUser.role);
+
+    const isAdmin =
+        currentUser.role === true ||
+        currentUser.role === "true" ||
+        String(currentUser.role).toLowerCase() === "admin";
+
+    label.textContent = isAdmin
         ? "⚔ ACTIVITY MANAGEMENT"
         : "⚔ ACTIVITIES";
 }
