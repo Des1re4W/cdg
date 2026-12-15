@@ -718,7 +718,7 @@ async function createActivity() {
         return;
     }
 
-    const description = $("newActivityDescription").value.trim();
+    const type = $("newActivityType").value;
     const scheduleDate = $("newActivityDate").value;
     const scheduleTime = $("newActivityTime").value;
 
