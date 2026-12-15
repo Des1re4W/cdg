@@ -732,26 +732,42 @@ window.addEventListener("focus", () => {
 // ==========================================
 // ACTIVITIES BUTTON AND LIVE COUNT
 // ==========================================
-
 function updateActivitiesButton() {
-    const label = $("activitiesButtonLabel");
 
-    if (!currentUser || !label) return;
+    console.log("UPDATE ACTIVITIES BUTTON EXECUTED");
+
+    const label = document.getElementById("activitiesButtonLabel");
+
+    console.log("LABEL ELEMENT:", label);
+
+    if (!currentUser) {
+        console.log("NO CURRENT USER FOUND");
+        return;
+    }
+
+    if (!label) {
+        console.log("ACTIVITIES BUTTON LABEL NOT FOUND");
+        return;
+    }
 
     const role = currentUser.role;
 
-    const isAdmin =
+    console.log("CURRENT ROLE:", role);
+    console.log("ROLE TYPE:", typeof role);
+
+    const isAdmin = (
         role === true ||
-        String(role).toLowerCase() === "true" ||
-        String(role).toLowerCase() === "admin";
+        role === "true" ||
+        role === "admin"
+    );
+
+    console.log("IS ADMIN:", isAdmin);
 
     label.textContent = isAdmin
         ? "⚔ ACTIVITY MANAGEMENT"
         : "⚔ ACTIVITIES";
 
-    console.log("ACTIVITY BUTTON ROLE:", role);
-    console.log("IS ADMIN:", isAdmin);
-    console.log("BUTTON TEXT:", label.textContent);
+    console.log("FINAL LABEL:", label.textContent);
 }
 
 async function updateActivitiesCount() {
