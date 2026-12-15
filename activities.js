@@ -295,7 +295,7 @@ function renderRosterSlot(slot) {
 
     let actionHTML = "";
 
-if (!registration && (profile?.role === false || profile?.role === true)) {
+    if (!registration && (profile?.role === false || profile?.role === true)) {
         actionHTML = `
             <button
                 type="button"
@@ -709,8 +709,6 @@ async function createActivity() {
         return;
     }
 
-    const type = $("newActivityType").value;
-    const name = $("newActivityName").value.trim();
     const description = $("newActivityDescription").value.trim();
     const scheduleDate = $("newActivityDate").value;
     const scheduleTime = $("newActivityTime").value;
@@ -722,10 +720,6 @@ async function createActivity() {
     const feedback = $("createActivityFeedback");
     const button = $("saveActivityBtn");
 
-    if (!name) {
-        feedback.textContent = "Activity name is required.";
-        return;
-    }
 
     button.disabled = true;
     button.textContent = "CREATING...";
@@ -736,8 +730,8 @@ async function createActivity() {
             await supabaseClient.rpc("activity_create", {
                 ...credentials,
                 p_activity_type: type,
-                p_activity_name: name,
-                p_description: description || null,
+                p_activity_name: type,
+                p_description: null,
                 p_scheduled_at: scheduleValue
             });
 
@@ -781,9 +775,6 @@ async function createActivity() {
         showToast("Activity and default party created successfully!");
 
         closeModal("createActivityModal");
-
-        $("newActivityName").value = "";
-        $("newActivityDescription").value = "";
         $("newActivityDate").value = "";
         $("newActivityTime").value = "";
 
