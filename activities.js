@@ -1230,7 +1230,6 @@ async function openActivityEditor(activityId) {
         }));
 
     $("editActivityType").value = activity.activity_type || "STATIC";
-    $("editActivityName").value = activity.activity_name || "";
     $("editActivityDescription").value = activity.description || "";
     $("editActivitySchedule").value =
         formatDateTimeLocal(activity.scheduled_at);
@@ -1329,14 +1328,6 @@ function renderEditRosterSlot(partyId, slot) {
              data-edit-slot="${slot.id ?? slot.draft_key ?? ""}"
              data-party-id="${partyId}">
 
-            <label>
-    SLOT NUMBER
-    <input
-        type="number"
-        class="edit-slot-number"
-        value="${escapeHTML(slot.slot_number)}"
-        readonly>
-</label>
 
             ${fields.map(([field, label]) => `
                 <label class="${field === "notes" ? "full-field" : ""}">
@@ -1497,14 +1488,11 @@ async function saveEditedActivity() {
     }
 
     const type = $("editActivityType").value.trim().toUpperCase();
-    const name = $("editActivityName").value.trim();
+    const name = activity.activity_name;
     const description = $("editActivityDescription").value.trim();
     const scheduleInput = $("editActivitySchedule").value;
 
-    if (!name) {
-        feedback.textContent = "Activity name is required.";
-        return;
-    }
+
 
     if (
         type !== "TRANSFER" &&
@@ -1552,17 +1540,14 @@ async function saveEditedActivity() {
                 const slotId = slotElement.dataset.editSlot;
 
                 const slotNumber = Number(
-                    slotElement.querySelector(".edit-slot-number").value
+                    editDraftParties
+                        .find(item => item.id === party.id)
+                        .slots.find(item =>
+                            item.id
+                                ? String(item.id) === String(slotElement.dataset.editSlot)
+                                : String(item.draft_key) === String(slotElement.dataset.editSlot)
+                        )?.slot_number
                 );
-
-                if (
-                    !Number.isInteger(slotNumber) ||
-                    slotNumber < 1
-                ) {
-                    throw new Error(
-                        `Invalid slot number in ${party.party_name}.`
-                    );
-                }
 
                 const slot = {
                     slot_number: slotNumber,
