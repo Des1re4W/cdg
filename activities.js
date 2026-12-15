@@ -753,7 +753,7 @@ async function registerRosterSlot(slotId) {
             return;
         }
 
-        showToast(data.message || "Registration successful!");
+        showToast("Registration successful!");
 
         await loadActivities();
 
