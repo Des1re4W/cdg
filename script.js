@@ -738,22 +738,22 @@ function updateActivitiesButton() {
 
     if (!currentUser || !label) return;
 
-    console.log("CURRENT USER:", currentUser);
-    console.log("USER ROLE:", currentUser.role, typeof currentUser.role);
+    const role = currentUser.role;
 
     const isAdmin =
-        currentUser.role === true ||
-        currentUser.role === "true" ||
-        String(currentUser.role).toLowerCase() === "admin";
+        role === true ||
+        String(role).toLowerCase() === "true" ||
+        String(role).toLowerCase() === "admin";
 
     label.textContent = isAdmin
         ? "⚔ ACTIVITY MANAGEMENT"
         : "⚔ ACTIVITIES";
+
+    console.log("ACTIVITY BUTTON ROLE:", role);
+    console.log("IS ADMIN:", isAdmin);
+    console.log("BUTTON TEXT:", label.textContent);
 }
-console.log("PROFILE:", currentUser);
-console.log("ROLE:", currentUser?.role);
-console.log("ROLE TYPE:", typeof currentUser?.role);
-console.log("BUTTON LABEL ELEMENT:", $("activitiesButtonLabel"));
+
 async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
     if (!countElement) return;
