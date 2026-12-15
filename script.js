@@ -750,7 +750,10 @@ function updateActivitiesButton() {
         ? "⚔ ACTIVITY MANAGEMENT"
         : "⚔ ACTIVITIES";
 }
-
+console.log("PROFILE:", currentUser);
+console.log("ROLE:", currentUser?.role);
+console.log("ROLE TYPE:", typeof currentUser?.role);
+console.log("BUTTON LABEL ELEMENT:", $("activitiesButtonLabel"));
 async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
     if (!countElement) return;
