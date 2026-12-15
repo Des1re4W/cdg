@@ -295,7 +295,7 @@ function renderRosterSlot(slot) {
 
     let actionHTML = "";
 
-    if (!registration && (profile?.role === false || profile?.role === true)) { {
+if (!registration && (profile?.role === false || profile?.role === true)) {
         actionHTML = `
             <button
                 type="button"
