@@ -457,6 +457,45 @@ async function createActivity() {
    CREATE PARTY
 ========================================= */
 
+/* =========================================
+   CREATE ROSTER FROM JAVASCRIPT TEMPLATE
+========================================= */
+
+async function createPartyRoster(activityId, partyId, activityType) {
+    const type = String(activityType || "").trim().toUpperCase();
+
+    const rosterTemplate =
+        DEFAULT_ACTIVITY_ROSTERS?.[type]?.members || [];
+
+    if (!rosterTemplate.length) {
+        return true;
+    }
+
+    const rosterRows = rosterTemplate.map(slot => ({
+        activity_id: Number(activityId),
+        party_id: Number(partyId),
+        slot_number: slot.slot,
+        notes: slot.notes || "",
+        role: slot.role || "",
+        weapon: slot.weapon || "",
+        offhand: slot.offhand || "",
+        head: slot.head || "",
+        chest: slot.chest || "",
+        shoes: slot.shoes || ""
+    }));
+
+    const { error } = await supabaseClient
+        .from("activity_roster_slots")
+        .insert(rosterRows);
+
+    if (error) {
+        console.error("Roster creation error:", error);
+        throw new Error("Party created, but roster creation failed: " + error.message);
+    }
+
+    return true;
+}
+
 async function createParty() {
     if (!isHost()) {
         showToast("Only hosts can create parties.");
