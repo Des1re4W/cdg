@@ -413,9 +413,7 @@ function renderActivities() {
     </div>
 
     <div class="activity-header-actions">
-        <span class="user-badge">
-            ${escapeHTML(activity.status)}
-        </span>
+
 
         ${isHost() &&
                 String(activity.host_ign).toLowerCase() ===
@@ -433,10 +431,6 @@ function renderActivities() {
             }
     </div>
 </div>
-
-                <p>
-                    ${escapeHTML(activity.description || "No description provided.")}
-                </p>
 
                 <div class="activity-details">
                     <span>HOST: ${escapeHTML(activity.host_ign)}</span>
@@ -460,7 +454,6 @@ function renderActivities() {
 
                 <div class="party-section">
 
-                    <h3>PARTIES (${activityParties.length})</h3>
 
                     ${activityParties.length
                 ? activityParties.map(party => {
@@ -492,7 +485,6 @@ function renderActivities() {
                             ? `
                                             <div class="roster-container">
 
-                                                <h4>PARTY ROSTER (${partyRoster.length})</h4>
 
                                                 <div class="roster-grid">
 
