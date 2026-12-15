@@ -417,7 +417,6 @@ function renderRosterSlot(slot) {
 
             <div class="roster-registration">
                 <strong>PLAYER:</strong>
-
                 <span>
                     ${registration
             ? escapeHTML(registration.player_ign)
@@ -608,8 +607,8 @@ function showRegistrationConfirmation(slotId) {
                 <div class="registration-confirm-details">
                     <div>
                         <span class="activity-host">
-    HOST: ${escapeHTML(activity.host_ign)}
-</span>
+                        HOST: ${escapeHTML(activity.host_ign)}
+                    </span>
                     </div>
 
                     <div>
