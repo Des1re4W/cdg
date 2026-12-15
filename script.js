@@ -705,11 +705,16 @@ $("registerModal").addEventListener("click", e => {
     }
 });
 
+// INITIALIZE PAGE
 updateActivitiesButton();
-startActivitiesCountRealtime();
 populateRoles();
+
+// Load roster and availability first
 loadRoster();
 loadAvailability();
+
+// Start activity counter realtime separately
+startActivitiesCountRealtime();
 
 setInterval(() => {
     if (!document.hidden) {
@@ -770,30 +775,50 @@ let activitiesCountChannel = null;
 
 function startActivitiesCountRealtime() {
 
-    // Get initial count
+    // Load initial count
     updateActivitiesCount();
 
-    // Prevent duplicate subscriptions
-    if (activitiesCountChannel) {
-        supabaseClient.removeChannel(activitiesCountChannel);
+    try {
+        // Remove previous subscription if one exists
+        if (activitiesCountChannel) {
+            supabaseClient.removeChannel(activitiesCountChannel);
+            activitiesCountChannel = null;
+        }
+
+        activitiesCountChannel = supabaseClient
+            .channel("activities-count-live")
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "activities",
+                    filter: undefined
+                },
+                async (payload) => {
+                    console.log(
+                        "Activity changed:",
+                        payload.eventType
+                    );
+
+                    await updateActivitiesCount();
+                }
+            )
+            .subscribe((status, error) => {
+                console.log(
+                    "Activities Counter Realtime:",
+                    status
+                );
+
+                if (error) {
+                    console.error("Realtime error:", error);
+                }
+            });
+
+    } catch (error) {
+        console.error(
+            "Activities Realtime initialization failed:",
+            error
+        );
     }
-
-    activitiesCountChannel = supabaseClient
-        .channel("activities-count-live")
-        .on(
-            "postgres_changes",
-            {
-                event: "*",
-                schema: "public",
-                table: "activities"
-            },
-            (payload) => {
-                console.log("Activity changed:", payload.eventType);
-
-                updateActivitiesCount();
-            }
-        )
-        .subscribe((status) => {
-            console.log("Activities Counter Realtime:", status);
-        });
 }
