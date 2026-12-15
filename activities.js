@@ -923,7 +923,7 @@ async function createActivity() {
     const type = $("newActivityType").value;
     const scheduleDate = $("newActivityDate").value;
     const scheduleTime = $("newActivityTime").value;
-
+    
     const scheduleValue = scheduleDate && scheduleTime
         ? new Date(`${scheduleDate}T${scheduleTime}:00`).toISOString()
         : null;
