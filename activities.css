@@ -3,12 +3,6 @@
     margin: 35px auto;
 }
 
-.registration-confirm-details .activity-host {
-    color: #d4af37 !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-}
-
 .activity-hero {
     display: flex;
     justify-content: space-between;
@@ -654,4 +648,18 @@
     .registration-confirm-actions {
         flex-direction: column-reverse;
     }
+}
+
+/* HOST IGN - GOLD */
+.registration-confirm-details strong.activity-host {
+    color: #d4af37 !important;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* PLAYER IGN - BLUE */
+.registration-confirm-details strong.registration-player-ign {
+    color: #60a5fa !important;
+    font-size: 14px;
+    font-weight: 700;
 }
