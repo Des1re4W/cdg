@@ -451,19 +451,27 @@ async function createActivity() {
 }
 
 async function createPartyRoster(activityId, partyId, activityType) {
-    const type = String(activityType || "").trim().toUpperCase();
+    const credentials = getAdminCredentials();
+
+    if (!credentials) {
+        throw new Error("Admin session is missing or expired.");
+    }
+
+    const type = String(activityType || "")
+        .trim()
+        .toUpperCase();
 
     const rosterTemplate =
         DEFAULT_ACTIVITY_ROSTERS?.[type]?.members || [];
 
+    // Activities without a predefined roster need no slots.
     if (!rosterTemplate.length) {
         return true;
     }
 
-    const rosterRows = rosterTemplate.map(slot => ({
-        activity_id: Number(activityId),
-        party_id: Number(partyId),
-        slot_number: slot.slot,
+    // Send only the fields needed by the database.
+    const rosterSlots = rosterTemplate.map(slot => ({
+        slot_number: Number(slot.slot),
         notes: slot.notes || "",
         role: slot.role || "",
         weapon: slot.weapon || "",
@@ -473,17 +481,38 @@ async function createPartyRoster(activityId, partyId, activityType) {
         shoes: slot.shoes || ""
     }));
 
-    const { error } = await supabaseClient
-        .from("activity_roster_slots")
-        .insert(rosterRows);
+    const { data, error } = await supabaseClient.rpc(
+        "activity_create_roster_slots",
+        {
+            ...credentials,
+            p_activity_id: Number(activityId),
+            p_party_id: Number(partyId),
+            p_activity_type: type,
+            p_slots: rosterSlots
+        }
+    );
 
     if (error) {
-        console.error("Roster creation error:", error);
-        throw new Error("Party created, but roster creation failed: " + error.message);
+        console.error("Roster RPC error:", error);
+        throw new Error(
+            "Party created, but roster creation failed: " +
+            error.message
+        );
     }
+
+    if (!data?.success) {
+        throw new Error(
+            data?.message || "Unable to create roster slots."
+        );
+    }
+
+    console.log(
+        `Created ${data.roster_slots} roster slots for party ${partyId}.`
+    );
 
     return true;
 }
+
 
 async function createParty() {
     if (!isHost()) {
