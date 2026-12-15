@@ -650,19 +650,6 @@
     }
 }
 
-/* HOST IGN - GOLD */
-.registration-confirm-details strong.activity-host {
-    color: #d4af37 !important;
-    font-size: 14px;
-    font-weight: 700;
-}
-
-/* PLAYER IGN - BLUE */
-.registration-confirm-details strong.registration-player-ign {
-    color: #60a5fa !important;
-    font-size: 14px;
-    font-weight: 700;
-}
 .activity-details .activity-host-ign {
     color: #d4af37 !important;
     font-weight: 700;
