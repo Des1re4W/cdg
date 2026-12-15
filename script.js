@@ -748,26 +748,22 @@ function updateActivitiesButton() {
 
 async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
-
     if (!countElement) return;
 
-    try {
-        const { count, error } = await supabaseClient
-            .from("activities")
-            .select("id", {
-                count: "exact",
-                head: true
-            });
+    const { count, error } = await supabaseClient
+        .from("activities")
+        .select("*", {
+            count: "exact",
+            head: true
+        });
 
-        if (error) throw error;
-
-        console.log("Updated activities count:", count);
-
-        countElement.textContent = count ?? "";
-
-    } catch (error) {
+    if (error) {
         console.error("Activities count error:", error);
+        return;
     }
+
+    console.log("Updated activities count:", count);
+    countElement.textContent = count ?? "";
 }
 
 // ==========================================
