@@ -1194,3 +1194,23 @@ h1 {
         flex-direction: column-reverse;
     }
 }
+
+.activities-btn {
+    background: linear-gradient(135deg, #b58a42, #80602d);
+    color: #fff;
+    border: 1px solid #d5ad68;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.activities-btn:hover {
+    background: linear-gradient(135deg, #d0a451, #9a7135);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .activities-btn {
+        width: 100%;
+        order: -1;
+    }
+}

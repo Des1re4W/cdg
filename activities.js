@@ -1,0 +1,557 @@
+
+/* =========================================
+   CDG ACTIVITY MANAGEMENT
+========================================= */
+
+let activities = [];
+let parties = [];
+let currentFilter = "ALL";
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function getProfile() {
+    try {
+        return JSON.parse(
+            sessionStorage.getItem("currentProfile") || "null"
+        );
+    } catch {
+        return null;
+    }
+}
+
+function getAdminCredentials() {
+    const profile = getProfile();
+    const token = sessionStorage.getItem("adminToken");
+
+    if (!profile || profile.role !== true || !token) {
+        return null;
+    }
+
+    return {
+        p_admin_ign: profile.ign,
+        p_admin_token: token
+    };
+}
+
+function showToast(message) {
+    const toast = $("toast");
+
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+
+function openModal(id) {
+    const modal = $(id);
+    if (modal) modal.style.display = "flex";
+}
+
+function closeModal(id) {
+    const modal = $(id);
+    if (modal) modal.style.display = "none";
+}
+
+function isHost() {
+    return getProfile()?.role === true;
+}
+
+
+/* =========================================
+   INITIALIZE PAGE
+========================================= */
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const profile = getProfile();
+
+    if (!profile) {
+        window.location.replace("/login");
+        return;
+    }
+
+    if (sessionStorage.getItem("mustChangePassword") === "true") {
+        window.location.replace("/change-password");
+        return;
+    }
+
+    if (typeof supabaseClient === "undefined") {
+        showToast("Supabase client not found.");
+        console.error("supabaseClient is not defined.");
+        return;
+    }
+
+    $("userBadge").textContent =
+        `${profile.ign} | ${profile.role === true ? "HOST" : "MEMBER"}`;
+
+    // Hide host-only controls from members
+    document.querySelectorAll(".host-only").forEach(element => {
+        element.style.display = isHost() ? "" : "none";
+    });
+
+    setupTabs();
+    setupModals();
+    setupButtons();
+
+    await loadActivities();
+    await loadActivityLogs();
+});
+
+
+/* =========================================
+   ACTIVITY TYPE FILTERS
+========================================= */
+
+function setupTabs() {
+    document.querySelectorAll(".activity-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+
+            document.querySelectorAll(".activity-tab").forEach(item => {
+                item.classList.remove("active");
+            });
+
+            tab.classList.add("active");
+
+            currentFilter = tab.dataset.type;
+
+            renderActivities();
+        });
+    });
+}
+
+
+/* =========================================
+   MODALS
+========================================= */
+
+function setupModals() {
+
+    $("createActivityBtn")?.addEventListener("click", () => {
+        openModal("createActivityModal");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+        button.addEventListener("click", () => {
+            closeModal(button.dataset.close);
+        });
+    });
+
+    // Close modal when clicking outside its box
+    document.querySelectorAll(".activity-modal").forEach(modal => {
+        modal.addEventListener("click", event => {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+    });
+}
+
+
+/* =========================================
+   BUTTON EVENTS
+========================================= */
+
+function setupButtons() {
+
+    $("saveActivityBtn")?.addEventListener("click", createActivity);
+
+    $("savePartyBtn")?.addEventListener("click", createParty);
+}
+
+
+/* =========================================
+   LOAD ACTIVITIES AND PARTIES
+========================================= */
+
+async function loadActivities() {
+
+    const list = $("activityList");
+
+    list.innerHTML = `<div class="loading">Loading activities...</div>`;
+
+    try {
+
+        const { data: activityData, error: activityError } =
+            await supabaseClient
+                .from("activities")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+        if (activityError) throw activityError;
+
+        const { data: partyData, error: partyError } =
+            await supabaseClient
+                .from("activity_parties")
+                .select("*")
+                .order("created_at", { ascending: true });
+
+        if (partyError) throw partyError;
+
+        activities = activityData || [];
+        parties = partyData || [];
+
+        updateStatistics();
+        renderActivities();
+
+    } catch (error) {
+
+        console.error("Activity loading error:", error);
+
+        list.innerHTML = `
+            <div class="loading">
+                Unable to load activities.<br>
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+    }
+}
+
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+function updateStatistics() {
+
+    $("totalActivities").textContent = activities.length;
+    $("totalParties").textContent = parties.length;
+
+    $("totalPlayers").textContent = "—";
+}
+
+
+/* =========================================
+   RENDER ACTIVITIES
+========================================= */
+
+function renderActivities() {
+
+    const list = $("activityList");
+
+    const filtered = currentFilter === "ALL"
+        ? activities
+        : activities.filter(activity =>
+            activity.activity_type === currentFilter
+        );
+
+    if (!filtered.length) {
+        list.innerHTML = `
+            <div class="loading">
+                No activities found.
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = filtered.map(activity => {
+
+        const activityParties = parties.filter(party =>
+            String(party.activity_id) === String(activity.id)
+        );
+
+        return `
+            <article class="activity-card">
+
+                <div class="activity-card-header">
+                    <div>
+                        <span class="eyebrow">
+                            ${escapeHTML(activity.activity_type)}
+                        </span>
+
+                        <h2>${escapeHTML(activity.activity_name)}</h2>
+                    </div>
+
+                    <span class="user-badge">
+                        ${escapeHTML(activity.status)}
+                    </span>
+                </div>
+
+                <p>
+                    ${escapeHTML(activity.description || "No description provided.")}
+                </p>
+
+                <div class="activity-details">
+                    <span>HOST: ${escapeHTML(activity.host_ign)}</span>
+
+                    <span>
+                        SCHEDULE:
+                        ${activity.scheduled_at
+                            ? escapeHTML(new Date(activity.scheduled_at).toLocaleString())
+                            : "Not scheduled"}
+                    </span>
+                </div>
+
+                <div class="party-section">
+
+                    <h3>PARTIES (${activityParties.length})</h3>
+
+                    ${
+                        activityParties.length
+                        ? activityParties.map(party => `
+                            <div class="party-card">
+                                <strong>${escapeHTML(party.party_name)}</strong>
+
+                                <span>
+                                    Capacity: ${escapeHTML(party.max_members)}
+                                </span>
+
+                                <span>
+                                    ${escapeHTML(party.status)}
+                                </span>
+                            </div>
+                        `).join("")
+                        : `<p class="muted">No parties created yet.</p>`
+                    }
+
+                </div>
+
+                ${
+                    isHost()
+                    ? `
+                        <button
+                            class="gold-btn create-party-trigger"
+                            data-activity-id="${escapeHTML(activity.id)}"
+                            type="button">
+                            + CREATE PARTY
+                        </button>
+                    `
+                    : ""
+                }
+
+            </article>
+        `;
+
+    }).join("");
+
+    // Attach create-party buttons
+    document.querySelectorAll(".create-party-trigger").forEach(button => {
+        button.addEventListener("click", () => {
+
+            $("partyActivityId").value = button.dataset.activityId;
+            $("newPartyName").value = "";
+            $("newPartyCapacity").value = 5;
+            $("createPartyFeedback").textContent = "";
+
+            openModal("partyModal");
+        });
+    });
+}
+
+
+/* =========================================
+   CREATE ACTIVITY
+========================================= */
+
+async function createActivity() {
+
+    if (!isHost()) {
+        showToast("Only hosts can create activities.");
+        return;
+    }
+
+    const credentials = getAdminCredentials();
+
+    if (!credentials) {
+        showToast("Admin session missing. Please log in again.");
+        return;
+    }
+
+    const type = $("newActivityType").value;
+    const name = $("newActivityName").value.trim();
+    const description = $("newActivityDescription").value.trim();
+    const schedule = $("newActivitySchedule").value;
+
+    const feedback = $("createActivityFeedback");
+    const button = $("saveActivityBtn");
+
+    if (!name) {
+        feedback.textContent = "Please enter an activity name.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "CREATING...";
+
+    try {
+
+        const { data, error } = await supabaseClient.rpc(
+            "activity_create",
+            {
+                ...credentials,
+                p_activity_type: type,
+                p_activity_name: name,
+                p_description: description || null,
+                p_scheduled_at: schedule
+                    ? new Date(schedule).toISOString()
+                    : null
+            }
+        );
+
+        if (error) throw error;
+
+        if (data && data.success === false) {
+            throw new Error(data.message || "Activity creation failed.");
+        }
+
+        closeModal("createActivityModal");
+
+        $("newActivityName").value = "";
+        $("newActivityDescription").value = "";
+        $("newActivitySchedule").value = "";
+
+        showToast("Activity created successfully!");
+
+        await loadActivities();
+        await loadActivityLogs();
+
+    } catch (error) {
+
+        console.error("Create activity error:", error);
+        feedback.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "CREATE ACTIVITY";
+    }
+}
+
+
+/* =========================================
+   CREATE PARTY
+========================================= */
+
+async function createParty() {
+
+    if (!isHost()) {
+        showToast("Only hosts can create parties.");
+        return;
+    }
+
+    const credentials = getAdminCredentials();
+
+    if (!credentials) {
+        showToast("Admin session missing. Please log in again.");
+        return;
+    }
+
+    const activityId = $("partyActivityId").value;
+    const partyName = $("newPartyName").value.trim();
+    const capacity = Number($("newPartyCapacity").value);
+
+    const feedback = $("createPartyFeedback");
+    const button = $("savePartyBtn");
+
+    if (!partyName) {
+        feedback.textContent = "Please enter a party name.";
+        return;
+    }
+
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 100) {
+        feedback.textContent = "Capacity must be between 1 and 100.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "CREATING...";
+
+    try {
+
+        const { data, error } = await supabaseClient.rpc(
+            "activity_create_party",
+            {
+                ...credentials,
+                p_activity_id: Number(activityId),
+                p_party_name: partyName,
+                p_max_members: capacity
+            }
+        );
+
+        if (error) throw error;
+
+        if (data && data.success === false) {
+            throw new Error(data.message || "Party creation failed.");
+        }
+
+        closeModal("partyModal");
+
+        showToast("Party created successfully!");
+
+        await loadActivities();
+        await loadActivityLogs();
+
+    } catch (error) {
+
+        console.error("Create party error:", error);
+        feedback.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "CREATE PARTY";
+    }
+}
+
+
+/* =========================================
+   ACTIVITY HISTORY
+========================================= */
+
+async function loadActivityLogs() {
+
+    const container = $("activityLogs");
+
+    try {
+
+        const { data, error } = await supabaseClient
+            .from("activity_logs")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(30);
+
+        if (error) throw error;
+
+        if (!data || !data.length) {
+            container.innerHTML = `<p class="muted">No activity history yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = data.map(log => `
+            <div class="activity-log-item">
+                <strong>${escapeHTML(log.action)}</strong>
+
+                <p>${escapeHTML(log.details || "")}</p>
+
+                <small>
+                    ${escapeHTML(log.performed_by || "Unknown")}
+                    ·
+                    ${escapeHTML(new Date(log.created_at).toLocaleString())}
+                </small>
+            </div>
+        `).join("");
+
+    } catch (error) {
+
+        console.error("Activity logs error:", error);
+
+        container.innerHTML = `
+            <p class="muted">
+                Activity history is currently unavailable.
+            </p>
+        `;
+    }
+}
