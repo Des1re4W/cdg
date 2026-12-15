@@ -162,12 +162,13 @@ function setupButtons() {
 
     $("activityList")?.addEventListener("click", async event => {
 
-        const removeButton = event.target.closest("[data-delete-activity]");
+        const removeRegistrationButton = event.target.closest(
+            "[data-remove-registration]"
+        );
 
-        if (removeButton) {
-            await removeHostedActivity(
-                removeButton.dataset.deleteActivity,
-                removeButton.dataset.activityName
+        if (removeRegistrationButton) {
+            await removeRosterRegistration(
+                removeRegistrationButton.dataset.removeRegistration
             );
             return;
         }
@@ -184,7 +185,7 @@ function setupButtons() {
             return;
         }
 
-        
+
     });
 }
 
@@ -289,24 +290,24 @@ function renderRosterSlot(slot) {
         ? String(registration.registration_status).toUpperCase()
         : "AVAILABLE";
 
-let actionHTML = "";
+    let actionHTML = "";
 
-const activity = activities.find(
-    item => String(item.id) === String(slot.activity_id)
-);
+    const activity = activities.find(
+        item => String(item.id) === String(slot.activity_id)
+    );
 
-const isMyRegistration = registration &&
-    String(registration.player_ign).toLowerCase() ===
-    String(profile?.ign || "").toLowerCase();
+    const isMyRegistration = registration &&
+        String(registration.player_ign).toLowerCase() ===
+        String(profile?.ign || "").toLowerCase();
 
-const isMyHostedActivity = activity &&
-    String(activity.host_ign).toLowerCase() ===
-    String(profile?.ign || "").toLowerCase();
+    const isMyHostedActivity = activity &&
+        String(activity.host_ign).toLowerCase() ===
+        String(profile?.ign || "").toLowerCase();
 
-if (registration) {
+    if (registration) {
 
-    if (profile?.role === true && isMyHostedActivity) {
-        actionHTML = `
+        if (profile?.role === true && isMyHostedActivity) {
+            actionHTML = `
             <button
                 type="button"
                 class="reject-roster-btn"
@@ -314,8 +315,8 @@ if (registration) {
                 REMOVE
             </button>
         `;
-    } else if (profile?.role === false && isMyRegistration) {
-        actionHTML = `
+        } else if (profile?.role === false && isMyRegistration) {
+            actionHTML = `
             <button
                 type="button"
                 class="reject-roster-btn"
@@ -323,13 +324,13 @@ if (registration) {
                 CANCEL REGISTRATION
             </button>
         `;
-    }
+        }
 
-} else if (
-    !myRegistration &&
-    (profile?.role === false || profile?.role === true)
-) {
-    actionHTML = `
+    } else if (
+        !myRegistration &&
+        (profile?.role === false || profile?.role === true)
+    ) {
+        actionHTML = `
         <button
             type="button"
             class="register-roster-btn"
@@ -337,7 +338,7 @@ if (registration) {
             REGISTER
         </button>
     `;
-}
+    }
 }
 
 
@@ -633,7 +634,70 @@ async function registerRosterSlot(slotId) {
     }
 }
 
+async function removeRosterRegistration(memberId) {
+    const profile = getProfile();
 
+    if (!profile) {
+        showToast("Please log in again.");
+        return;
+    }
+
+    const isHost = profile.role === true;
+
+    const confirmation = isHost
+        ? "Remove this player from your activity?"
+        : "Are you sure you want to cancel your registration?";
+
+    if (!confirm(confirmation)) return;
+
+    const adminCredentials = isHost
+        ? getAdminCredentials()
+        : null;
+
+    const memberToken = !isHost
+        ? sessionStorage.getItem("memberToken")
+        : null;
+
+    if (isHost && !adminCredentials) {
+        showToast("Host session expired. Please log in again.");
+        return;
+    }
+
+    if (!isHost && !memberToken) {
+        showToast("Member session expired. Please log in again.");
+        return;
+    }
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "activity_cancel_registration",
+            {
+                p_member_token: memberToken,
+                p_admin_ign: adminCredentials?.p_admin_ign || null,
+                p_admin_token: adminCredentials?.p_admin_token || null,
+                p_member_id: Number(memberId)
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(data?.message || "Unable to remove registration.");
+        }
+
+        showToast(
+            isHost
+                ? "Player removed from activity."
+                : "Registration cancelled."
+        );
+
+        await loadActivities();
+
+    } catch (error) {
+        console.error("Registration removal error:", error);
+        showToast(error.message || "Unable to remove registration.");
+    }
+}
 async function removeHostedActivity(activityId, activityName) {
     const credentials = getAdminCredentials();
 
