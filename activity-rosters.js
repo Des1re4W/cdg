@@ -7,7 +7,7 @@ const STATIC_ROSTER = [
         weapon: "Incubus Mace",
         ign: "",
         offhand: "",
-        head: "Soldier Helmet",
+        head: "Mistwalker Hood",
         chest: "Guardian Armor",
         shoes: "Royal Boots"
     },
