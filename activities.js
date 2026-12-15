@@ -1459,6 +1459,7 @@ document.addEventListener("click", event => {
 });
 
 async function saveEditedActivity() {
+     console.log("🔥 NEW SAVE EDIT FUNCTION RUNNING");
     const credentials = getAdminCredentials();
     const feedback = $("editActivityFeedback");
     const button = $("saveEditedActivityBtn");
