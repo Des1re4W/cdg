@@ -706,7 +706,7 @@ $("registerModal").addEventListener("click", e => {
 });
 
 updateActivitiesButton();
-
+updateActivitiesCount()
 populateRoles();
 loadRoster();
 loadAvailability();
@@ -732,7 +732,30 @@ function updateActivitiesButton() {
 
     if (!currentUser || !button) return;
 
-    button.textContent = currentUser.role === true
-        ? "⚔ ACTIVITY MANAGEMENT"
-        : "⚔ ACTIVITIES";
+    const countElement = document.getElementById("activitiesCount");
+
+    // Preserve the counter element
+    button.childNodes[0].textContent =
+        currentUser.role === true
+            ? "⚔ ACTIVITY MANAGEMENT "
+            : "⚔ ACTIVITIES ";
+}
+async function updateActivitiesCount() {
+    const countElement = document.getElementById("activitiesCount");
+
+    if (!countElement) return;
+
+    try {
+        const { count, error } = await supabaseClient
+            .from("activities")
+            .select("*", { count: "exact", head: true });
+
+        if (error) throw error;
+
+        countElement.textContent = count ?? 0;
+
+    } catch (error) {
+        console.error("Failed to load activities count:", error);
+        countElement.textContent = "!";
+    }
 }

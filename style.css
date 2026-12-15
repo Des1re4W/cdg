@@ -1208,7 +1208,24 @@ h1 {
     background: linear-gradient(135deg, #d0a451, #9a7135);
     transform: translateY(-2px);
 }
+.activities-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
+    min-width: 23px;
+    height: 23px;
+    padding: 0 6px;
+
+    background: #d4af37;
+    color: #111;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    border-radius: 50px;
+    line-height: 1;
+}
 @media (max-width: 768px) {
     .activities-btn {
         width: 100%;
