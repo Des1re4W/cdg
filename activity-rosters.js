@@ -43,7 +43,7 @@ const STATIC_ROSTER = [
         weapon: "Blazing Staff",
         ign: "",
         offhand: "",
-        head: "Scholar Cowl",
+        head: "Assassin Hood",
         chest: "Druid Robe",
         shoes: "Stalker Shoes / Royal Sandals"
     },
