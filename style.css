@@ -1217,8 +1217,8 @@ h1 {
     height: 23px;
     padding: 0 6px;
 
-    background: #d4af37;
-    color: #111;
+    background: transparent;
+    color: #fff;
 
     font-size: 12px;
     font-weight: 800;
