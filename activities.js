@@ -1142,7 +1142,10 @@ async function createActivity() {
         return;
     }
 
-    const type = $("newActivityType").value;
+    const type = $("newActivityType").value.trim().toUpperCase();
+
+    console.log("SELECTED ACTIVITY TYPE:", type);
+    console.log("AVAILABLE ROSTER TEMPLATES:", Object.keys(DEFAULT_ACTIVITY_ROSTERS));
     const scheduleDate = $("newActivityDatePicker").value;
     const scheduleTime = $("newActivityTime").value;
 
