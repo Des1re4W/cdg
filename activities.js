@@ -1262,16 +1262,6 @@ function renderEditActivityParties() {
                         <small class="muted">PARTY NAME — READ ONLY</small>
                     </div>
 
-                    <label>
-                        MEMBER LIMIT
-                        <input
-                            type="number"
-                            min="1"
-                            max="100"
-                            class="edit-party-capacity"
-                            value="${escapeHTML(party.max_members)}">
-                    </label>
-
                     <button
                         type="button"
                         class="reject-roster-btn"
@@ -1517,20 +1507,10 @@ async function saveEditedActivity() {
             );
 
             if (!partyElement) continue;
-
             const capacity = Number(
                 partyElement.querySelector(".edit-party-capacity").value
             );
 
-            if (
-                !Number.isInteger(capacity) ||
-                capacity < 1 ||
-                capacity > 100
-            ) {
-                throw new Error(
-                    `Invalid member limit for ${party.party_name}.`
-                );
-            }
 
             const slotElements = [
                 ...partyElement.querySelectorAll(".edit-roster-slot")
