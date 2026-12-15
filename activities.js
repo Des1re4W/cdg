@@ -492,29 +492,7 @@ function renderActivities() {
     </div>
 </div>
 
-                <div class="activity-details">
-    <span>
-        HOST:
-        <strong class="activity-host-ign">
-            ${escapeHTML(activity.host_ign)}
-        </strong>
-    </span>
-                        SCHEDULE:
-                        ${activity.scheduled_at
-                ? escapeHTML(
-                    new Date(activity.scheduled_at).toLocaleString("en-US", {
-                        month: "2-digit",
-                        day: "2-digit",
-                        year: "2-digit",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        hourCycle: "h23"
-                    })
-                )
-                : "Not scheduled"}
-                    </span>
-                </div>
-
+               </div>
                 <div class="party-section">
 
 
