@@ -157,13 +157,21 @@ function setupModals() {
 }
 
 
-/* =========================================
-   BUTTON EVENTS
-========================================= */
 function setupButtons() {
     $("saveActivityBtn")?.addEventListener("click", createActivity);
 
     $("activityList")?.addEventListener("click", async event => {
+
+        const removeButton = event.target.closest("[data-delete-party]");
+
+        if (removeButton) {
+            await removeHostedParty(
+                removeButton.dataset.deleteParty,
+                removeButton.dataset.partyName
+            );
+            return;
+        }
+
         const registerButton = event.target.closest("[data-register-slot]");
 
         if (registerButton) {
@@ -188,6 +196,7 @@ function setupButtons() {
         }
     });
 }
+
 
 
 /* =========================================
@@ -462,15 +471,30 @@ function renderActivities() {
                                 <div class="party-card">
 
                                     <div class="party-card-header">
-                                        <strong>
-                                            ${escapeHTML(party.party_name)}
-                                        </strong>
+    <strong>
+        ${escapeHTML(party.party_name)}
+    </strong>
 
-                                        <span>
-                                            Capacity: ${escapeHTML(party.max_members)}
-                                            ${escapeHTML(party.status)}
-                                        </span>
-                                    </div>
+    <span>
+        Capacity: ${escapeHTML(party.max_members)}
+        ${escapeHTML(party.status)}
+    </span>
+
+    ${isHost() &&
+                            String(party.host_ign).toLowerCase() ===
+                            String(getProfile()?.ign || "").toLowerCase()
+                            ? `
+            <button
+                type="button"
+                class="reject-roster-btn remove-party-btn"
+                data-delete-party="${escapeHTML(party.id)}"
+                data-party-name="${escapeHTML(party.party_name)}">
+                REMOVE PARTY
+            </button>
+        `
+                            : ""
+                        }
+</div>
 
                                     ${partyRoster.length
                             ? `
@@ -549,6 +573,61 @@ async function registerRosterSlot(slotId) {
     }
 }
 
+
+async function removeHostedParty(partyId, partyName) {
+    const credentials = getAdminCredentials();
+
+    if (!credentials) {
+        showToast("Host session missing. Please log in again.");
+        return;
+    }
+
+    const party = parties.find(
+        item => String(item.id) === String(partyId)
+    );
+
+    if (!party ||
+        String(party.host_ign).toLowerCase() !==
+        String(getProfile()?.ign || "").toLowerCase()) {
+        showToast("You can only remove your own hosted party.");
+        return;
+    }
+
+    const confirmed = confirm(
+        `Remove "${partyName}"?\n\n` +
+        "This will permanently remove the party, its roster slots, " +
+        "and all registrations belonging to it."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "activity_delete_party",
+            {
+                ...credentials,
+                p_party_id: Number(partyId)
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Unable to remove party."
+            );
+        }
+
+        showToast(data.message || "Party removed successfully.");
+
+        await loadActivities();
+        await loadActivityLogs();
+
+    } catch (error) {
+        console.error("Remove party error:", error);
+        showToast(error.message || "Failed to remove party.");
+    }
+}
 
 async function reviewRosterRegistration(memberId, decision) {
     const credentials = getAdminCredentials();

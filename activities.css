@@ -481,3 +481,16 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+.remove-party-btn {
+    background: #dc2626;
+    color: white;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.remove-party-btn:hover {
+    background: #b91c1c;
+}
