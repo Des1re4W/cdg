@@ -776,13 +776,6 @@ async function updateActivitiesCount() {
 // AUTOMATIC ACTIVITY COUNT REFRESH
 updateActivitiesCount();
 
-setInterval(() => {
-    if (!document.hidden) {
-        updateActivitiesCount();
-    }
-}, 5000);
-
-
 // ==========================================
 // REALTIME ACTIVITY COUNTER
 // ==========================================
