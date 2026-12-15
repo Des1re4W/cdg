@@ -447,7 +447,16 @@ function renderActivities() {
                     <span>
                         SCHEDULE:
                         ${activity.scheduled_at
-                ? escapeHTML(new Date(activity.scheduled_at).toLocaleString())
+                ? escapeHTML(
+                    new Date(activity.scheduled_at).toLocaleString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hourCycle: "h23"
+                    })
+                )
                 : "Not scheduled"}
                     </span>
                 </div>
