@@ -270,12 +270,6 @@ function updateStatistics() {
 
 
 function renderRosterSlot(slot) {
-    const registration = activityMembers.find(member =>
-        String(member.slot_id) === String(slot.id) &&
-        ["PENDING", "APPROVED"].includes(
-            String(member.registration_status).toUpperCase()
-        )
-    );
 
     const profile = getProfile();
 
