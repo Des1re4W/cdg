@@ -592,10 +592,6 @@ function renderActivities() {
             <article class="activity-card">
 <div class="activity-card-header">
     <div>
-        <span class="eyebrow">
-            ${escapeHTML(activity.activity_type)}
-        </span>
-
         <h2>${escapeHTML(activity.activity_name)}</h2>
     </div>
 
