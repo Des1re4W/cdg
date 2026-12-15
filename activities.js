@@ -1254,29 +1254,37 @@ async function openActivityEditor(activityId) {
 
     $("editActivityType").value = activity.activity_type || "STATIC";
     $("editActivityDescription").value = activity.description || "";
+
     if (activity.scheduled_at) {
         const date = new Date(activity.scheduled_at);
 
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
+        if (Number.isNaN(date.getTime())) {
+            console.error("Invalid activity schedule:", activity.scheduled_at);
+            $("editActivityDatePicker").value = "";
+            $("editActivityDateDisplay").value = "";
+            $("editActivityTime").value = "";
+        } else {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
 
-        const hours = String(date.getHours()).padStart(2, "0");
-        const minutes = String(date.getMinutes()).padStart(2, "0");
+            const hours = String(date.getHours()).padStart(2, "0");
+            const minutes = String(date.getMinutes()).padStart(2, "0");
 
-        $("editActivityDatePicker").value =
-            `${year}-${month}-${day}`;
+            $("editActivityDatePicker").value =
+                `${year}-${month}-${day}`;
 
-        $("editActivityDateDisplay").value =
-            `${month}/${day}/${String(year).slice(-2)}`;
+            $("editActivityDateDisplay").value =
+                `${month}/${day}/${String(year).slice(-2)}`;
 
-        $("editActivityTime").value = `${hours}:${minutes}`;
+            $("editActivityTime").value = `${hours}:${minutes}`;
+        }
     } else {
         $("editActivityDatePicker").value = "";
-        $("editActivityDateDisplay").value =
-            `${month}/${day}/${String(year).slice(-2)}`;
+        $("editActivityDateDisplay").value = "";
         $("editActivityTime").value = "";
     }
+
     $("editActivityFeedback").textContent = "";
 
     renderEditActivityParties();
