@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CDG | Activity Management</title>
+
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="activities.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js" defer></script>
+    <script src="auth.js" defer></script>
+    <script src="activities.js" defer></script>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="topinner">
+            <div class="brand">
+                <div class="crest">
+                    <img src="logo.png" alt="CDG">
+                </div>
+                Coup De Grace
+            </div>
+
+            <a href="index.html" class="back-btn">
+                ← BACK TO ROSTER
+            </a>
+        </div>
+    </header>
+
+    <main class="activity-wrap">
+
+        <section class="activity-hero">
+            <div>
+                <span class="eyebrow">COUP DE GRACE</span>
+                <h1>ACTIVITY MANAGEMENT</h1>
+                <p>Organize parties, manage players and track activities.</p>
+            </div>
+
+            <span id="userBadge" class="user-badge">LOADING...</span>
+        </section>
+
+        <section class="activity-stats">
+            <div class="activity-stat">
+                <strong id="totalActivities">0</strong>
+                <span>Activities</span>
+            </div>
+            <div class="activity-stat">
+                <strong id="totalParties">0</strong>
+                <span>Parties</span>
+            </div>
+            <div class="activity-stat">
+                <strong id="totalPlayers">0</strong>
+                <span>Players</span>
+            </div>
+        </section>
+
+        <section class="activity-toolbar">
+            <div class="activity-tabs">
+                <button class="activity-tab active" data-type="ALL">
+                    ALL
+                </button>
+                <button class="activity-tab" data-type="TRANSFER">
+                    TRANSFER
+                </button>
+                <button class="activity-tab" data-type="GOLD CHEST">
+                    GOLD CHEST
+                </button>
+                <button class="activity-tab" data-type="STATIC">
+                    STATIC
+                </button>
+                <button class="activity-tab" data-type="GANKING">
+                    GANKING
+                </button>
+            </div>
+
+            <button id="createActivityBtn" class="gold-btn host-only">
+                + CREATE ACTIVITY
+            </button>
+        </section>
+
+        <section id="activityList" class="activity-list">
+            <div class="loading">Loading activities...</div>
+        </section>
+
+        <section class="activity-history">
+            <h2>ACTIVITY HISTORY</h2>
+            <div id="activityLogs">
+                <p class="muted">Loading history...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- CREATE ACTIVITY MODAL -->
+    <div id="createActivityModal" class="activity-modal">
+        <div class="activity-modal-box">
+            <button class="modal-close" data-close="createActivityModal">×</button>
+
+            <span class="eyebrow">HOST MANAGEMENT</span>
+            <h2>CREATE ACTIVITY</h2>
+
+            <label>ACTIVITY TYPE</label>
+            <select id="newActivityType">
+                <option value="TRANSFER">TRANSFER</option>
+                <option value="GOLD CHEST">GOLD CHEST</option>
+                <option value="STATIC">STATIC</option>
+                <option value="GANKING">GANKING</option>
+            </select>
+
+            <label>ACTIVITY NAME</label>
+            <input id="newActivityName" placeholder="Example: Gold Chest Run #1">
+
+            <label>DESCRIPTION</label>
+            <textarea id="newActivityDescription" placeholder="Activity details..."></textarea>
+
+            <label>SCHEDULE</label>
+            <input type="datetime-local" id="newActivitySchedule">
+
+            <p id="createActivityFeedback" class="feedback"></p>
+
+            <button id="saveActivityBtn" class="gold-btn full-btn">
+                CREATE ACTIVITY
+            </button>
+        </div>
+    </div>
+
+    <!-- PARTY MODAL -->
+    <div id="partyModal" class="activity-modal">
+        <div class="activity-modal-box">
+            <button class="modal-close" data-close="partyModal">×</button>
+
+            <span class="eyebrow">HOST MANAGEMENT</span>
+            <h2>CREATE PARTY</h2>
+
+            <input type="hidden" id="partyActivityId">
+
+            <label>PARTY NAME</label>
+            <input id="newPartyName" placeholder="Example: Party 1">
+
+            <label>MAXIMUM MEMBERS</label>
+            <input id="newPartyCapacity" type="number" value="5" min="1" max="100">
+
+            <p id="createPartyFeedback" class="feedback"></p>
+
+            <button id="savePartyBtn" class="gold-btn full-btn">
+                CREATE PARTY
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="activity-toast"></div>
+
+</body>
+
+</html>
