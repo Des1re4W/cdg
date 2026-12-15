@@ -290,8 +290,8 @@ function renderActivities() {
                     <span>
                         SCHEDULE:
                         ${activity.scheduled_at
-                            ? escapeHTML(new Date(activity.scheduled_at).toLocaleString())
-                            : "Not scheduled"}
+                ? escapeHTML(new Date(activity.scheduled_at).toLocaleString())
+                : "Not scheduled"}
                     </span>
                 </div>
 
@@ -299,9 +299,8 @@ function renderActivities() {
 
                     <h3>PARTIES (${activityParties.length})</h3>
 
-                    ${
-                        activityParties.length
-                        ? activityParties.map(party => `
+                    ${activityParties.length
+                ? activityParties.map(party => `
                             <div class="party-card">
                                 <strong>${escapeHTML(party.party_name)}</strong>
 
@@ -314,14 +313,13 @@ function renderActivities() {
                                 </span>
                             </div>
                         `).join("")
-                        : `<p class="muted">No parties created yet.</p>`
-                    }
+                : `<p class="muted">No parties created yet.</p>`
+            }
 
                 </div>
 
-                ${
-                    isHost()
-                    ? `
+                ${isHost()
+                ? `
                         <button
                             class="gold-btn create-party-trigger"
                             data-activity-id="${escapeHTML(activity.id)}"
@@ -329,8 +327,8 @@ function renderActivities() {
                             + CREATE PARTY
                         </button>
                     `
-                    : ""
-                }
+                : ""
+            }
 
             </article>
         `;
@@ -387,7 +385,6 @@ async function createActivity() {
     button.textContent = "CREATING...";
 
     try {
-
         const { data, error } = await supabaseClient.rpc(
             "activity_create",
             {
@@ -400,6 +397,43 @@ async function createActivity() {
                     : null
             }
         );
+
+        if (error) throw error;
+
+        if (data && data.success === false) {
+            throw new Error(data.message || "Activity creation failed.");
+        }
+
+        // Get newly created activity ID
+        const activityId = data?.activity_id ?? data?.id;
+
+        if (!activityId) {
+            throw new Error(
+                "Activity created, but its ID was not returned. Cannot create default roster."
+            );
+        }
+
+        // Automatically create default roster for Static and Gold Chest
+        const rosterConfig = DEFAULT_ACTIVITY_ROSTERS[type];
+
+        if (rosterConfig) {
+
+            const { data: partyData, error: partyError } =
+                await supabaseClient.rpc("activity_create_party", {
+                    ...credentials,
+                    p_activity_id: Number(activityId),
+                    p_party_name: rosterConfig.partyName,
+                    p_max_members: rosterConfig.maxMembers
+                });
+
+            if (partyError) throw partyError;
+
+            if (partyData?.success === false) {
+                throw new Error(
+                    partyData.message || "Activity created, but party creation failed."
+                );
+            }
+        }
 
         if (error) throw error;
 
