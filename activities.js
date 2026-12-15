@@ -923,9 +923,50 @@ async function createActivity() {
     const type = $("newActivityType").value;
     const scheduleDate = $("newActivityDate").value;
     const scheduleTime = $("newActivityTime").value;
-    
+
+    // Validate date: MM/DD/YY
+    const validDate = /^\d{2}\/\d{2}\/\d{2}$/.test(scheduleDate);
+
+    if (scheduleDate && !validDate) {
+        showToast("Enter date in MM/DD/YY format.");
+        return;
+    }
+
+    let fullYear, month, day;
+
+    if (scheduleDate) {
+        [month, day, fullYear] = scheduleDate.split("/");
+        fullYear = 2000 + Number(fullYear);
+
+        const dateCheck = new Date(
+            fullYear,
+            Number(month) - 1,
+            Number(day)
+        );
+
+        if (
+            dateCheck.getFullYear() !== fullYear ||
+            dateCheck.getMonth() !== Number(month) - 1 ||
+            dateCheck.getDate() !== Number(day)
+        ) {
+            showToast("Please enter a valid date.");
+            return;
+        }
+    }
+
+    // Validate time: HH:MM (24-hour)
+    const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleTime);
+
+    if (scheduleTime && !validTime) {
+        showToast("Enter time in 24-hour format (00:00 to 23:59).");
+        return;
+    }
+
+    // Convert to database timestamp
     const scheduleValue = scheduleDate && scheduleTime
-        ? new Date(`${scheduleDate}T${scheduleTime}:00`).toISOString()
+        ? new Date(
+            `${fullYear}-${month}-${day}T${scheduleTime}:00`
+        ).toISOString()
         : null;
 
     const feedback = $("createActivityFeedback");
