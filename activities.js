@@ -1317,8 +1317,6 @@ function renderEditRosterSlot(partyId, slot) {
         : false;
 
     const fields = [
-        ["notes", "NOTES"],
-        ["role", "ROLE"],
         ["weapon", "WEAPON"],
         ["offhand", "OFFHAND"],
         ["head", "HEAD"],
@@ -1332,13 +1330,13 @@ function renderEditRosterSlot(partyId, slot) {
              data-party-id="${partyId}">
 
             <label>
-                SLOT NUMBER
-                <input
-                    type="number"
-                    min="1"
-                    class="edit-slot-number"
-                    value="${escapeHTML(slot.slot_number)}">
-            </label>
+    SLOT NUMBER
+    <input
+        type="number"
+        class="edit-slot-number"
+        value="${escapeHTML(slot.slot_number)}"
+        readonly>
+</label>
 
             ${fields.map(([field, label]) => `
                 <label class="${field === "notes" ? "full-field" : ""}">
