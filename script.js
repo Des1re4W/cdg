@@ -727,21 +727,15 @@ window.addEventListener("focus", () => {
     loadRoster();
 });
 async function updateActivitiesCount() {
-    const countElement = $("activitiesCount");
-    const activitiesButton = $("activitiesPageBtn");
+    const countElement = document.getElementById("activitiesCount");
+    const activitiesButton = document.getElementById("activitiesPageBtn");
 
-    if (!countElement || !activitiesButton) {
-        console.error("Activities button or count element not found.");
-        return;
-    }
+    if (!countElement || !activitiesButton) return;
 
     try {
         const { count, error } = await supabaseClient
             .from("activities")
-            .select("id", {
-                count: "exact",
-                head: true
-            });
+            .select("id", { count: "exact", head: true });
 
         if (error) throw error;
 
@@ -749,12 +743,7 @@ async function updateActivitiesCount() {
 
         countElement.textContent = total > 99 ? "99+" : total;
 
-        activitiesButton.classList.toggle(
-            "has-activities",
-            total > 0
-        );
-
-        console.log("ACTIVITIES COUNT:", total);
+        activitiesButton.classList.toggle("has-activities", total > 0);
 
     } catch (error) {
         console.error("ACTIVITY COUNT ERROR:", error);
