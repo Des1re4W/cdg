@@ -278,7 +278,6 @@ function updateStatistics() {
 }
 
 
-
 function renderRosterSlot(slot) {
     const registration = activityMembers.find(member =>
         String(member.slot_id) === String(slot.id) &&
@@ -288,12 +287,16 @@ function renderRosterSlot(slot) {
     );
 
     const profile = getProfile();
-    const host = profile?.role === true;
+
     const myRegistration = activityMembers.find(member =>
         String(member.activity_id) === String(slot.activity_id) &&
         String(member.player_ign).toLowerCase() ===
         String(profile?.ign || "").toLowerCase()
     );
+
+    const status = registration
+        ? String(registration.registration_status).toUpperCase()
+        : "AVAILABLE";
 
     let actionHTML = "";
 
@@ -309,28 +312,6 @@ function renderRosterSlot(slot) {
                 data-register-slot="${escapeHTML(slot.id)}">
                 REGISTER
             </button>
-        `;
-    }
-
-    if (registration && host && status === "PENDING") {
-        actionHTML = `
-            <div class="roster-review-actions">
-                <button
-                    type="button"
-                    class="approve-roster-btn"
-                    data-review-member="${escapeHTML(registration.id)}"
-                    data-decision="APPROVED">
-                    APPROVE
-                </button>
-
-                <button
-                    type="button"
-                    class="reject-roster-btn"
-                    data-review-member="${escapeHTML(registration.id)}"
-                    data-decision="REJECTED">
-                    REJECT
-                </button>
-            </div>
         `;
     }
 
@@ -382,6 +363,7 @@ function renderRosterSlot(slot) {
 
             <div class="roster-registration">
                 <strong>PLAYER:</strong>
+
                 <span>
                     ${registration
             ? escapeHTML(registration.player_ign)
@@ -389,6 +371,7 @@ function renderRosterSlot(slot) {
                 </span>
 
                 <strong>STATUS:</strong>
+
                 <span class="registration-status ${status.toLowerCase()}">
                     ${escapeHTML(statusLabel)}
                 </span>
@@ -399,6 +382,7 @@ function renderRosterSlot(slot) {
         </div>
     `;
 }
+
 
 
 function renderActivities() {
@@ -543,6 +527,99 @@ function renderActivities() {
 
 }
 
+
+function showRegistrationConfirmation(slotId) {
+    return new Promise(resolve => {
+        document.getElementById("registrationConfirmModal")?.remove();
+
+        const slot = rosterSlots.find(
+            item => String(item.id) === String(slotId)
+        );
+
+        if (!slot) {
+            resolve(false);
+            return;
+        }
+
+        const modal = document.createElement("div");
+
+        modal.id = "registrationConfirmModal";
+        modal.className = "registration-confirm-overlay";
+
+        modal.innerHTML = `
+            <div class="registration-confirm-box">
+
+                <div class="registration-confirm-icon">
+                    <span>⚔</span>
+                </div>
+
+                <h2>Confirm Registration</h2>
+
+                <p class="registration-confirm-description">
+                    Are you sure you want to register for this roster slot?
+                </p>
+
+                <div class="registration-confirm-details">
+                    <div>
+                        <span>PLAYER</span>
+                        <strong>${escapeHTML(getProfile()?.ign)}</strong>
+                    </div>
+
+                    <div>
+                        <span>ROLE</span>
+                        <strong>${escapeHTML(slot.role || "UNASSIGNED")}</strong>
+                    </div>
+
+                    <div>
+                        <span>WEAPON</span>
+                        <strong>${escapeHTML(slot.weapon || "—")}</strong>
+                    </div>
+
+                    <div>
+                        <span>SLOT</span>
+                        <strong>${escapeHTML(slot.slot_number)}</strong>
+                    </div>
+                </div>
+
+                <div class="registration-confirm-actions">
+                    <button type="button" class="registration-cancel-btn">
+                        CANCEL
+                    </button>
+
+                    <button type="button" class="registration-confirm-btn">
+                        CONFIRM REGISTRATION
+                    </button>
+                </div>
+
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        const finish = confirmed => {
+            modal.classList.add("closing");
+
+            setTimeout(() => {
+                modal.remove();
+                resolve(confirmed);
+            }, 150);
+        };
+
+        modal.querySelector(".registration-cancel-btn")
+            .addEventListener("click", () => finish(false));
+
+        modal.querySelector(".registration-confirm-btn")
+            .addEventListener("click", () => finish(true));
+
+        modal.addEventListener("click", event => {
+            if (event.target === modal) {
+                finish(false);
+            }
+        });
+    });
+}
+
+
 async function registerRosterSlot(slotId) {
     const profile = getProfile();
 
@@ -571,7 +648,9 @@ async function registerRosterSlot(slotId) {
         return;
     }
 
-    if (!confirm("Register for this roster slot?")) {
+    const confirmed = await showRegistrationConfirmation(slotId);
+
+    if (!confirmed) {
         return;
     }
 
