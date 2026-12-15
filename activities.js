@@ -1374,11 +1374,6 @@ document.addEventListener("click", event => {
 
         if (!party) return;
 
-        if (party.slots.length >= 100) {
-            showToast("Maximum of 100 roster slots reached.");
-            return;
-        }
-
         const nextSlotNumber = party.slots.length
             ? Math.max(
                 ...party.slots.map(slot => Number(slot.slot_number) || 0)
@@ -1535,31 +1530,37 @@ async function saveEditedActivity() {
             const slots = slotElements.map(slotElement => {
                 const slotId = slotElement.dataset.editSlot;
 
-                const slotNumber = Number(
-                    editDraftParties
-                        .find(item => item.id === party.id)
-                        .slots.find(item =>
-                            item.id
-                                ? String(item.id) === String(slotElement.dataset.editSlot)
-                                : String(item.draft_key) === String(slotElement.dataset.editSlot)
-                        )?.slot_number
+                // Find the original slot in the editable draft.
+                const draftSlot = party.slots.find(item =>
+                    item.id
+                        ? String(item.id) === String(slotId)
+                        : String(item.draft_key) === String(slotId)
                 );
 
-                const slot = {
-                    slot_number: slotNumber,
-                    notes: "",
-                    role: "",
-                    weapon: "",
-                    offhand: "",
-                    head: "",
-                    chest: "",
-                    shoes: ""
-                };
-
-                if (slotId && /^\d+$/.test(slotId)) {
-                    slot.id = Number(slotId);
+                if (!draftSlot) {
+                    throw new Error(
+                        `Unable to identify a roster slot in ${party.party_name}.`
+                    );
                 }
 
+                // Preserve the original slot number, notes, and role.
+                const slot = {
+                    slot_number: Number(draftSlot.slot_number),
+                    notes: draftSlot.notes || "",
+                    role: draftSlot.role || "",
+                    weapon: draftSlot.weapon || "",
+                    offhand: draftSlot.offhand || "",
+                    head: draftSlot.head || "",
+                    chest: draftSlot.chest || "",
+                    shoes: draftSlot.shoes || ""
+                };
+
+                // Preserve the existing database ID.
+                if (draftSlot.id) {
+                    slot.id = Number(draftSlot.id);
+                }
+
+                // Update equipment only.
                 slotElement.querySelectorAll("[data-field]").forEach(input => {
                     slot[input.dataset.field] = input.value.trim();
                 });
