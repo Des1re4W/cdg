@@ -1209,7 +1209,7 @@ h1 {
     transform: translateY(-2px);
 }
 .activities-count {
-    display: inline-flex;
+    display: none !important;
     align-items: center;
     justify-content: center;
 
@@ -1217,12 +1217,13 @@ h1 {
     height: 23px;
     padding: 0 6px;
 
-    background: transparent;
-    color: #fff;
+    background: transparent !important;
+    color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 
     font-size: 12px;
     font-weight: 800;
-
     border-radius: 50px;
     line-height: 1;
 }
