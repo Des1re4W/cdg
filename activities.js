@@ -1201,10 +1201,15 @@ async function createPartyRoster(activityId, partyId, activityType) {
 /* =========================================
    ACTIVITY HISTORY
 ========================================= */
-
 async function loadActivityLogs() {
 
     const container = $("activityLogs");
+
+    // Skip if the activity history section does not exist
+    if (!container) {
+        console.warn("Activity logs container not found. Skipping.");
+        return;
+    }
 
     try {
 
