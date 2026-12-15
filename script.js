@@ -744,7 +744,11 @@ async function updateActivitiesCount() {
         console.log("ACTIVITY COUNT:", count);
 
         countElement.textContent = count > 0 ? count : "";
-        countElement.style.display = count > 0 ? "inline-flex" : "none";
+        countElement.style.setProperty(
+            "display",
+            count > 0 ? "inline-flex" : "none",
+            "important"
+        );
 
     } catch (error) {
         console.error("ACTIVITY COUNT ERROR:", error);
