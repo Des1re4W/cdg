@@ -810,3 +810,94 @@
         flex-direction: column-reverse;
     }
 }
+.edit-activity-box {
+    width: min(900px, 95%);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.edit-activity-fields {
+    display: grid;
+    gap: 10px;
+}
+
+.edit-activity-fields input,
+.edit-activity-fields select,
+.edit-activity-fields textarea,
+.edit-party-card input,
+.edit-roster-slot input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.edit-party-section {
+    margin-top: 25px;
+}
+
+.edit-party-card {
+    border: 1px solid rgba(212, 175, 55, .25);
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    background: rgba(255,255,255,.025);
+}
+
+.edit-party-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.edit-party-heading input {
+    max-width: 120px;
+}
+
+.edit-roster-slot {
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.edit-roster-slot label,
+.edit-party-card label {
+    display: grid;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.edit-roster-slot .full-field {
+    grid-column: 1 / -1;
+}
+
+.edit-slot-actions,
+.edit-activity-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.edit-slot-actions button,
+.edit-party-heading button {
+    cursor: pointer;
+}
+
+.edit-roster-slot button:disabled,
+.edit-party-heading button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .edit-roster-slot {
+        grid-template-columns: 1fr;
+    }
+}

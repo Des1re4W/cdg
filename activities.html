@@ -16,7 +16,50 @@
     <script src="activity-rosters.js" defer></script>
     <script src="activities.js" defer></script>
 </head>
+<div id="editActivityModal" class="activity-modal">
+    <div class="activity-modal-box edit-activity-box">
+        <button type="button" class="modal-close" data-close="editActivityModal">×</button>
 
+        <span class="eyebrow">HOST MANAGEMENT</span>
+        <h2>EDIT ACTIVITY</h2>
+
+        <div class="edit-activity-fields">
+            <label>ACTIVITY TYPE</label>
+            <select id="editActivityType">
+                <option value="TRANSFER">TRANSFER</option>
+                <option value="GOLD CHEST">GOLD CHEST</option>
+                <option value="STATIC">STATIC</option>
+                <option value="GANKING">GANKING</option>
+            </select>
+
+            <label>ACTIVITY NAME</label>
+            <input id="editActivityName" type="text" maxlength="100">
+
+            <label>DESCRIPTION</label>
+            <textarea id="editActivityDescription" rows="3"></textarea>
+
+            <label>SCHEDULE DATE AND TIME</label>
+            <input id="editActivitySchedule" type="datetime-local">
+        </div>
+
+        <div class="edit-party-section">
+            <h3>PARTIES & ROSTER</h3>
+            <p class="muted">Party names cannot be changed. Existing registrations are protected.</p>
+            <div id="editActivityParties"></div>
+        </div>
+
+        <p id="editActivityFeedback" class="feedback"></p>
+
+        <div class="edit-activity-actions">
+            <button type="button" class="reject-roster-btn" data-close="editActivityModal">
+                CANCEL
+            </button>
+            <button type="button" id="saveEditedActivityBtn" class="gold-btn">
+                SAVE CHANGES
+            </button>
+        </div>
+    </div>
+</div>
 <body>
 
     <header class="topbar">

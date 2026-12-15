@@ -5,6 +5,8 @@ let activityMembers = [];
 let currentFilter = "ALL";
 let activityRealtimeChannel = null;
 let activityRefreshTimer = null;
+let editingActivityId = null;
+let editDraftParties = [];
 const $ = id => document.getElementById(id);
 const timeInput = document.getElementById("newActivityTime");
 const datePicker = $("newActivityDatePicker");
@@ -184,7 +186,10 @@ function setupModals() {
 
 function setupButtons() {
     $("saveActivityBtn")?.addEventListener("click", createActivity);
-
+    $("saveEditedActivityBtn")?.addEventListener(
+        "click",
+        saveEditedActivity
+    );
     $("activityList")?.addEventListener("click", async event => {
 
         // REMOVE ACTIVITY
@@ -220,6 +225,13 @@ function setupButtons() {
             await registerRosterSlot(
                 registerButton.dataset.registerSlot
             );
+        }
+        // EDIT ACTIVITY
+        const editButton = event.target.closest("[data-edit-activity]");
+
+        if (editButton) {
+            await openActivityEditor(editButton.dataset.editActivity);
+            return;
         }
     });
 }
@@ -588,23 +600,28 @@ function renderActivities() {
     </div>
 
     <div class="activity-header-actions">
-
-
-        ${isHost() &&
+    ${isHost() &&
                 String(activity.host_ign).toLowerCase() ===
                 String(getProfile()?.ign || "").toLowerCase()
                 ? `
-                <button
-                    type="button"
-                    class="reject-roster-btn remove-party-btn"
-                    data-delete-activity="${escapeHTML(activity.id)}"
-                    data-activity-name="${escapeHTML(activity.activity_name)}">
-                    REMOVE ACTIVITY
-                </button>
-            `
+            <button
+                type="button"
+                class="gold-btn"
+                data-edit-activity="${escapeHTML(activity.id)}">
+                EDIT ACTIVITY
+            </button>
+
+            <button
+                type="button"
+                class="reject-roster-btn remove-party-btn"
+                data-delete-activity="${escapeHTML(activity.id)}"
+                data-activity-name="${escapeHTML(activity.activity_name)}">
+                REMOVE ACTIVITY
+            </button>
+        `
                 : ""
             }
-    </div>
+</div>
 </div>
 
 <div class="activity-details">
@@ -1129,7 +1146,502 @@ async function reviewRosterRegistration(memberId, decision) {
 }
 
 
+/* =========================================
+   EDIT ACTIVITY
+========================================= */
 
+function formatDateTimeLocal(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    const localDate = new Date(
+        date.getTime() - date.getTimezoneOffset() * 60000
+    );
+
+    return localDate.toISOString().slice(0, 16);
+}
+
+function hasSlotRegistrations(slotId) {
+    return activityMembers.some(member =>
+        String(member.slot_id) === String(slotId)
+    );
+}
+
+function hasPartyRegistrations(partyId) {
+    return activityMembers.some(member =>
+        String(member.party_id) === String(partyId)
+    );
+}
+
+let editTempSlotCounter = 0;
+async function openActivityEditor(activityId) {
+    const credentials = getAdminCredentials();
+    const profile = getProfile();
+    if (!credentials) {
+        showToast("Host session expired. Please log in again.");
+        return;
+    }
+
+    const activity = activities.find(item =>
+        String(item.id) === String(activityId)
+    );
+
+    if (
+        !activity ||
+        String(activity.host_ign).toLowerCase() !==
+        String(profile?.ign || "").toLowerCase()
+    ) {
+        showToast("You can only edit your own activities.");
+        return;
+    }
+
+    editingActivityId = Number(activityId);
+    editTempSlotCounter = 0;
+    // Copy existing parties and slots into an editable draft.
+    editDraftParties = parties
+        .filter(party =>
+            String(party.activity_id) === String(activityId)
+        )
+        .map(party => ({
+            id: Number(party.id),
+            party_name: party.party_name,
+            max_members: Number(party.max_members),
+            slots: rosterSlots
+                .filter(slot =>
+                    String(slot.party_id) === String(party.id)
+                )
+                .sort((a, b) =>
+                    Number(a.slot_number) - Number(b.slot_number)
+                )
+                .map(slot => ({
+                    id: Number(slot.id),
+                    slot_number: Number(slot.slot_number),
+                    notes: slot.notes || "",
+                    role: slot.role || "",
+                    weapon: slot.weapon || "",
+                    offhand: slot.offhand || "",
+                    head: slot.head || "",
+                    chest: slot.chest || "",
+                    shoes: slot.shoes || ""
+                }))
+        }));
+
+    $("editActivityType").value = activity.activity_type || "STATIC";
+    $("editActivityName").value = activity.activity_name || "";
+    $("editActivityDescription").value = activity.description || "";
+    $("editActivitySchedule").value =
+        formatDateTimeLocal(activity.scheduled_at);
+
+    $("editActivityFeedback").textContent = "";
+
+    renderEditActivityParties();
+    openModal("editActivityModal");
+}
+
+function renderEditActivityParties() {
+    const container = $("editActivityParties");
+
+    if (!container) return;
+
+    if (!editDraftParties.length) {
+        container.innerHTML = `
+            <p class="muted">No parties available.</p>
+        `;
+        return;
+    }
+
+    container.innerHTML = editDraftParties.map(party => {
+        const partyHasRegistrations =
+            hasPartyRegistrations(party.id);
+
+        return `
+            <div class="edit-party-card"
+                 data-edit-party="${party.id}">
+
+                <div class="edit-party-heading">
+                    <div>
+                        <strong>${escapeHTML(party.party_name)}</strong>
+                        <small class="muted">PARTY NAME — READ ONLY</small>
+                    </div>
+
+                    <label>
+                        MEMBER LIMIT
+                        <input
+                            type="number"
+                            min="1"
+                            max="100"
+                            class="edit-party-capacity"
+                            value="${escapeHTML(party.max_members)}">
+                    </label>
+
+                    <button
+                        type="button"
+                        class="reject-roster-btn"
+                        data-remove-edit-party="${party.id}"
+                        ${partyHasRegistrations ? "disabled" : ""}>
+                        REMOVE PARTY
+                    </button>
+                </div>
+
+                <div class="edit-party-slots">
+                    ${party.slots.map(slot =>
+            renderEditRosterSlot(party.id, slot)
+        ).join("")}
+                </div>
+
+                <button
+                    type="button"
+                    class="gold-btn"
+                    data-add-edit-slot="${party.id}">
+                    + ADD ROSTER SLOT
+                </button>
+
+                ${partyHasRegistrations
+                ? `<p class="muted">
+                        This party has registration records and cannot be removed.
+                       </p>`
+                : ""
+            }
+
+            </div>
+        `;
+    }).join("");
+}
+
+function renderEditRosterSlot(partyId, slot) {
+    const registered = slot.id
+        ? hasSlotRegistrations(slot.id)
+        : false;
+
+    const fields = [
+        ["notes", "NOTES"],
+        ["role", "ROLE"],
+        ["weapon", "WEAPON"],
+        ["offhand", "OFFHAND"],
+        ["head", "HEAD"],
+        ["chest", "CHEST"],
+        ["shoes", "SHOES"]
+    ];
+
+    return `
+        <div class="edit-roster-slot"
+             data-edit-slot="${slot.id ?? slot.draft_key ?? ""}"
+             data-party-id="${partyId}">
+
+            <label>
+    SLOT NUMBER
+    <input
+        type="number"
+        class="edit-slot-number"
+        value="${escapeHTML(slot.slot_number)}"
+        readonly>
+</label>
+
+            ${fields.map(([field, label]) => `
+                <label class="${field === "notes" ? "full-field" : ""}">
+                    ${label}
+                    <input
+                        type="text"
+                        class="edit-slot-field"
+                        data-field="${field}"
+                        value="${escapeHTML(slot[field] || "")}">
+                </label>
+            `).join("")}
+
+            <div class="edit-slot-actions full-field">
+                ${registered
+            ? `<small class="muted">
+                        REGISTERED SLOT — CANNOT BE REMOVED
+                       </small>`
+            : ""
+        }
+
+                <button
+                    type="button"
+                    class="reject-roster-btn"
+                    data-remove-edit-slot="${slot.id || "new"}"
+                    ${registered ? "disabled" : ""}>
+                    REMOVE SLOT
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+/*
+ * Handle adding/removing parties and slots.
+ * These changes affect only the local draft until SAVE is clicked.
+ */
+document.addEventListener("click", event => {
+    if (!event.target.closest("#editActivityParties")) return;
+
+    const addSlotButton = event.target.closest("[data-add-edit-slot]");
+
+    if (addSlotButton) {
+        const partyId = Number(addSlotButton.dataset.addEditSlot);
+
+        const party = editDraftParties.find(item =>
+            item.id === partyId
+        );
+
+        if (!party) return;
+
+        if (party.slots.length >= 100) {
+            showToast("Maximum of 100 roster slots reached.");
+            return;
+        }
+
+        const nextSlotNumber = party.slots.length
+            ? Math.max(
+                ...party.slots.map(slot => Number(slot.slot_number) || 0)
+            ) + 1
+            : 1;
+
+        party.slots.push({
+            id: null,
+            draft_key: `new-${++editTempSlotCounter}`,
+            slot_number: nextSlotNumber,
+            notes: "",
+            role: "",
+            weapon: "",
+            offhand: "",
+            head: "",
+            chest: "",
+            shoes: ""
+        });
+
+        renderEditActivityParties();
+        return;
+    }
+
+    const removeSlotButton = event.target.closest(
+        "[data-remove-edit-slot]"
+    );
+
+    if (removeSlotButton) {
+        const slotElement = removeSlotButton.closest("[data-edit-slot]");
+        const partyId = Number(slotElement.dataset.partyId);
+        const slotId = slotElement.dataset.editSlot;
+
+        const party = editDraftParties.find(item =>
+            item.id === partyId
+        );
+
+        if (!party) return;
+
+        const slot = party.slots.find(item =>
+            item.id
+                ? String(item.id) === String(slotId)
+                : String(item.draft_key) === String(slotId)
+        );
+
+        if (slot?.id && hasSlotRegistrations(slot.id)) {
+            showToast("Cannot remove a slot with registration records.");
+            return;
+        }
+
+        party.slots = party.slots.filter(item =>
+            item.id
+                ? String(item.id) !== String(slotId)
+                : String(item.draft_key) !== String(slotId)
+        );
+
+        renderEditActivityParties();
+        return;
+    }
+
+    const removePartyButton = event.target.closest(
+        "[data-remove-edit-party]"
+    );
+
+    if (removePartyButton) {
+        const partyId = Number(
+            removePartyButton.dataset.removeEditParty
+        );
+
+        if (hasPartyRegistrations(partyId)) {
+            showToast("Cannot remove a party with registration records.");
+            return;
+        }
+
+        editDraftParties = editDraftParties.filter(item =>
+            item.id !== partyId
+        );
+
+        renderEditActivityParties();
+    }
+});
+
+async function saveEditedActivity() {
+    const credentials = getAdminCredentials();
+    const feedback = $("editActivityFeedback");
+    const button = $("saveEditedActivityBtn");
+
+    if (!credentials || !editingActivityId) {
+        showToast("Host session missing or activity not selected.");
+        return;
+    }
+
+    const activity = activities.find(item =>
+        Number(item.id) === Number(editingActivityId)
+    );
+
+    if (
+        !activity ||
+        String(activity.host_ign).toLowerCase() !==
+        String(getProfile()?.ign || "").toLowerCase()
+    ) {
+        showToast("You can only edit your own activities.");
+        return;
+    }
+
+    const type = $("editActivityType").value.trim().toUpperCase();
+    const name = $("editActivityName").value.trim();
+    const description = $("editActivityDescription").value.trim();
+    const scheduleInput = $("editActivitySchedule").value;
+
+    if (!name) {
+        feedback.textContent = "Activity name is required.";
+        return;
+    }
+
+    if (
+        type !== "TRANSFER" &&
+        type !== "GOLD CHEST" &&
+        type !== "STATIC" &&
+        type !== "GANKING"
+    ) {
+        feedback.textContent = "Invalid activity type.";
+        return;
+    }
+
+    const scheduledAt = scheduleInput
+        ? new Date(scheduleInput).toISOString()
+        : null;
+
+    const partyPayload = [];
+
+    try {
+        for (const party of editDraftParties) {
+            const partyElement = document.querySelector(
+                `[data-edit-party="${party.id}"]`
+            );
+
+            if (!partyElement) continue;
+
+            const capacity = Number(
+                partyElement.querySelector(".edit-party-capacity").value
+            );
+
+            if (
+                !Number.isInteger(capacity) ||
+                capacity < 1 ||
+                capacity > 100
+            ) {
+                throw new Error(
+                    `Invalid member limit for ${party.party_name}.`
+                );
+            }
+
+            const slotElements = [
+                ...partyElement.querySelectorAll(".edit-roster-slot")
+            ];
+
+            const slots = slotElements.map(slotElement => {
+                const slotId = slotElement.dataset.editSlot;
+
+                const slotNumber = Number(
+                    slotElement.querySelector(".edit-slot-number").value
+                );
+
+                if (
+                    !Number.isInteger(slotNumber) ||
+                    slotNumber < 1
+                ) {
+                    throw new Error(
+                        `Invalid slot number in ${party.party_name}.`
+                    );
+                }
+
+                const slot = {
+                    slot_number: slotNumber,
+                    notes: "",
+                    role: "",
+                    weapon: "",
+                    offhand: "",
+                    head: "",
+                    chest: "",
+                    shoes: ""
+                };
+
+                if (slotId && /^\d+$/.test(slotId)) {
+                    slot.id = Number(slotId);
+                }
+
+                slotElement.querySelectorAll("[data-field]").forEach(input => {
+                    slot[input.dataset.field] = input.value.trim();
+                });
+
+                return slot;
+            });
+
+            partyPayload.push({
+                id: party.id,
+                max_members: capacity,
+                slots
+            });
+        }
+
+        button.disabled = true;
+        button.textContent = "SAVING...";
+        feedback.textContent = "Saving activity changes...";
+
+        const { data, error } = await supabaseClient.rpc(
+            "activity_update",
+            {
+                ...credentials,
+                p_activity_id: Number(editingActivityId),
+                p_activity_type: type,
+                p_activity_name: name,
+                p_description: description || null,
+                p_scheduled_at: scheduledAt,
+                p_parties: partyPayload
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Unable to update activity."
+            );
+        }
+
+        showToast(data.message || "Activity updated successfully.");
+
+        closeModal("editActivityModal");
+        editingActivityId = null;
+        editDraftParties = [];
+
+        await loadActivities();
+        await loadActivityLogs();
+
+    } catch (error) {
+        console.error("Edit activity error:", error);
+
+        feedback.textContent =
+            error.message || "Unable to save activity.";
+
+        showToast(error.message || "Update failed.");
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "SAVE CHANGES";
+    }
+}
 /* =========================================
    CREATE ACTIVITY
 ========================================= */
