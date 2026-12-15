@@ -655,3 +655,8 @@
     font-weight: bold !important;
     font-size: 14px !important;
 }
+
+.activity-details .activity-host-ign {
+    color: #d4af37 !important;
+    font-weight: 700;
+}
