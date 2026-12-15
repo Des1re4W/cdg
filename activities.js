@@ -130,11 +130,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupModals();
     setupButtons();
 
-    await loadActivities();
-    await loadActivityLogs();
+await loadActivities();
 
-    subscribeToActivityUpdates();
-    startActivityAutoRefresh();
+subscribeToActivityUpdates();
 });
 
 
