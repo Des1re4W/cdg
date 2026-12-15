@@ -733,38 +733,55 @@ window.addEventListener("focus", () => {
 });
 
 function updateActivitiesButton() {
-    const button = document.getElementById("activitiesPageBtn");
+    const button = $("activitiesPageBtn");
+    const label = $("activitiesButtonLabel");
 
     if (!currentUser || !button) return;
 
-    const countElement = document.getElementById("activitiesCount");
-
-    // Preserve the counter element
-    button.childNodes[0].textContent =
-        currentUser.role === true
-            ? "⚔ ACTIVITY MANAGEMENT "
-            : "⚔ ACTIVITIES ";
+    if (label) {
+        label.textContent = currentUser.role === true
+            ? "⚔ ACTIVITY MANAGEMENT"
+            : "⚔ ACTIVITIES";
+    }
 }
 
 async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
-    if (!countElement) return;
 
-    const { count, error } = await supabaseClient
-        .from("activities")
-        .select("*", {
-            count: "exact",
-            head: true
-        });
-
-    if (error) {
-        console.error("Activities count error:", error);
+    if (!countElement) {
+        console.error("Activities count element not found!");
         return;
     }
 
-    console.log("Updated activities count:", count);
-    countElement.textContent = count ?? "";
+    try {
+        const { count, error } = await supabaseClient
+            .from("activities")
+            .select("*", {
+                count: "exact",
+                head: true
+            });
+
+        if (error) throw error;
+
+        console.log("ACTIVITY COUNT:", count);
+
+        countElement.textContent =
+            count > 0 ? count : "";
+
+    } catch (error) {
+        console.error("ACTIVITY COUNT ERROR:", error);
+    }
 }
+
+// AUTOMATIC ACTIVITY COUNT REFRESH
+updateActivitiesCount();
+
+setInterval(() => {
+    if (!document.hidden) {
+        updateActivitiesCount();
+    }
+}, 5000);
+
 
 // ==========================================
 // REALTIME ACTIVITY COUNTER
