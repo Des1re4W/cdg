@@ -162,12 +162,12 @@ function setupButtons() {
 
     $("activityList")?.addEventListener("click", async event => {
 
-        const removeButton = event.target.closest("[data-delete-party]");
+        const removeButton = event.target.closest("[data-delete-activity]");
 
         if (removeButton) {
-            await removeHostedParty(
-                removeButton.dataset.deleteParty,
-                removeButton.dataset.partyName
+            await removeHostedActivity(
+                removeButton.dataset.deleteActivity,
+                removeButton.dataset.activityName
             );
             return;
         }
@@ -412,20 +412,36 @@ function renderActivities() {
 
         return `
             <article class="activity-card">
+<div class="activity-card-header">
+    <div>
+        <span class="eyebrow">
+            ${escapeHTML(activity.activity_type)}
+        </span>
 
-                <div class="activity-card-header">
-                    <div>
-                        <span class="eyebrow">
-                            ${escapeHTML(activity.activity_type)}
-                        </span>
+        <h2>${escapeHTML(activity.activity_name)}</h2>
+    </div>
 
-                        <h2>${escapeHTML(activity.activity_name)}</h2>
-                    </div>
+    <div class="activity-header-actions">
+        <span class="user-badge">
+            ${escapeHTML(activity.status)}
+        </span>
 
-                    <span class="user-badge">
-                        ${escapeHTML(activity.status)}
-                    </span>
-                </div>
+        ${isHost() &&
+                String(activity.host_ign).toLowerCase() ===
+                String(getProfile()?.ign || "").toLowerCase()
+                ? `
+                <button
+                    type="button"
+                    class="reject-roster-btn remove-party-btn"
+                    data-delete-activity="${escapeHTML(activity.id)}"
+                    data-activity-name="${escapeHTML(activity.activity_name)}">
+                    REMOVE ACTIVITY
+                </button>
+            `
+                : ""
+            }
+    </div>
+</div>
 
                 <p>
                     ${escapeHTML(activity.description || "No description provided.")}
