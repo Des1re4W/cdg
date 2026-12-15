@@ -53,6 +53,12 @@ if (loginForm) {
                     data.admin_token
                 );
             }
+            // Save member session token
+            sessionStorage.removeItem("memberToken");
+
+            if (data.profile.role === false && data.member_token) {
+                sessionStorage.setItem("memberToken", data.member_token);
+            }
 
             // FORCE PASSWORD CHANGE IF DEFAULT PASSWORD IS USED
             if (password === "123") {
@@ -142,6 +148,7 @@ function logout() {
     sessionStorage.removeItem("currentProfile");
     sessionStorage.removeItem("mustChangePassword");
     sessionStorage.removeItem("adminToken");
+    sessionStorage.removeItem("memberToken");
 
     window.location.replace("/login");
 }
