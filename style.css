@@ -1196,16 +1196,18 @@ h1 {
 }
 
 .activities-btn {
-    background: linear-gradient(135deg, #b58a42, #80602d);
+    background: #202c3a;
     color: #fff;
-    border: 1px solid #d5ad68;
+    border: 1px solid #2b3747;
     font-weight: 800;
     white-space: nowrap;
     font-size: 20px;
+    transition: .2s ease;
 }
 
 .activities-btn:hover {
-    background: linear-gradient(135deg, #d0a451, #9a7135);
+    background: #293647;
+    border-color: #64758a;
     transform: translateY(-2px);
 }
 .activities-count {

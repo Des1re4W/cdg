@@ -728,7 +728,9 @@ window.addEventListener("focus", () => {
 });
 async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
-    if (!countElement) return;
+    const activitiesButton = $("activitiesPageBtn");
+
+    if (!countElement || !activitiesButton) return;
 
     try {
         const { count, error } = await supabaseClient
@@ -740,20 +742,23 @@ async function updateActivitiesCount() {
 
         if (error) throw error;
 
-        console.log("ACTIVITY COUNT:", count);
+        const hasActivities = count > 0;
 
-        if (count > 0) {
-            countElement.textContent = count;
-            countElement.style.setProperty("display", "inline-flex", "important");
-        } else {
-            countElement.textContent = "";
-            countElement.style.setProperty("display", "none", "important");
-        }
+        countElement.textContent = hasActivities ? count : "";
+
+        countElement.style.display = hasActivities
+            ? "inline-flex"
+            : "none";
+
+        activitiesButton.classList.toggle(
+            "has-activities",
+            hasActivities
+        );
 
     } catch (error) {
         console.error("ACTIVITY COUNT ERROR:", error);
-        countElement.textContent = "";
-        countElement.style.setProperty("display", "none", "important");
+        countElement.style.display = "none";
+        activitiesButton.classList.remove("has-activities");
     }
 }
 // Start live activity counter
