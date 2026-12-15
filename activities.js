@@ -499,13 +499,6 @@ function renderActivities() {
                             String(party.host_ign).toLowerCase() ===
                             String(getProfile()?.ign || "").toLowerCase()
                             ? `
-            <button
-                type="button"
-                class="reject-roster-btn remove-party-btn"
-                data-delete-party="${escapeHTML(party.id)}"
-                data-party-name="${escapeHTML(party.party_name)}">
-                REMOVE PARTY
-            </button>
         `
                             : ""
                         }
