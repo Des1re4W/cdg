@@ -706,7 +706,6 @@ $("registerModal").addEventListener("click", e => {
 });
 
 // INITIALIZE PAGE
-updateActivitiesButton();
 populateRoles();
 
 loadRoster();
