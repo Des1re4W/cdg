@@ -417,3 +417,67 @@
 .roster-equipment strong {
     text-align: right;
 }
+
+
+.roster-registration {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #ffffff18;
+    font-size: 12px;
+}
+
+.registration-status {
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #ffffff15;
+    font-weight: bold;
+}
+
+.registration-status.available {
+    color: #4ade80;
+}
+
+.registration-status.pending {
+    color: #facc15;
+}
+
+.registration-status.approved {
+    color: #4ade80;
+}
+
+.register-roster-btn,
+.approve-roster-btn,
+.reject-roster-btn {
+    border: none;
+    padding: 9px 14px;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.register-roster-btn,
+.approve-roster-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.reject-roster-btn {
+    background: #dc2626;
+    color: white;
+}
+
+.roster-review-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.register-roster-btn:disabled,
+.approve-roster-btn:disabled,
+.reject-roster-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

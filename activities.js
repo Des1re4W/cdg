@@ -1,6 +1,7 @@
 let activities = [];
 let parties = [];
 let rosterSlots = [];
+let activityMembers = [];
 let currentFilter = "ALL";
 const $ = id => document.getElementById(id);
 
@@ -159,12 +160,33 @@ function setupModals() {
 /* =========================================
    BUTTON EVENTS
 ========================================= */
-
 function setupButtons() {
-
     $("saveActivityBtn")?.addEventListener("click", createActivity);
 
-    $("savePartyBtn")?.addEventListener("click", createParty);
+    $("activityList")?.addEventListener("click", async event => {
+        const registerButton = event.target.closest("[data-register-slot]");
+
+        if (registerButton) {
+            const slotId = registerButton.dataset.registerSlot;
+
+            registerButton.disabled = true;
+            registerButton.textContent = "REGISTERING...";
+
+            await registerRosterSlot(slotId);
+            return;
+        }
+
+        const reviewButton = event.target.closest("[data-review-member]");
+
+        if (reviewButton) {
+            const memberId = reviewButton.dataset.reviewMember;
+            const decision = reviewButton.dataset.decision;
+
+            reviewButton.disabled = true;
+
+            await reviewRosterRegistration(memberId, decision);
+        }
+    });
 }
 
 
@@ -204,10 +226,18 @@ async function loadActivities() {
                 .order("slot_number", { ascending: true });
 
         if (rosterError) throw rosterError;
+        // Load member registrations
+        const { data: memberData, error: memberError } =
+            await supabaseClient
+                .from("activity_members")
+                .select("*")
+                .order("joined_at", { ascending: true });
 
+        if (memberError) throw memberError;
         activities = activityData || [];
         parties = partyData || [];
         rosterSlots = rosterData || [];
+        activityMembers = memberData || [];
 
         updateStatistics();
         renderActivities();
@@ -239,9 +269,122 @@ function updateStatistics() {
 }
 
 
-/* =========================================
-   RENDER ACTIVITIES
-========================================= */
+
+function renderRosterSlot(slot) {
+    const registration = activityMembers.find(member =>
+        String(member.slot_id) === String(slot.id) &&
+        ["PENDING", "APPROVED"].includes(
+            String(member.registration_status).toUpperCase()
+        )
+    );
+
+    const profile = getProfile();
+    const host = profile?.role === true;
+    const status = registration
+        ? String(registration.registration_status).toUpperCase()
+        : "AVAILABLE";
+
+    let actionHTML = "";
+
+    if (!registration && profile?.role === false) {
+        actionHTML = `
+            <button
+                type="button"
+                class="register-roster-btn"
+                data-register-slot="${escapeHTML(slot.id)}">
+                REGISTER
+            </button>
+        `;
+    }
+
+    if (registration && host && status === "PENDING") {
+        actionHTML = `
+            <div class="roster-review-actions">
+                <button
+                    type="button"
+                    class="approve-roster-btn"
+                    data-review-member="${escapeHTML(registration.id)}"
+                    data-decision="APPROVED">
+                    APPROVE
+                </button>
+
+                <button
+                    type="button"
+                    class="reject-roster-btn"
+                    data-review-member="${escapeHTML(registration.id)}"
+                    data-decision="REJECTED">
+                    REJECT
+                </button>
+            </div>
+        `;
+    }
+
+    const statusLabel = registration
+        ? status
+        : "AVAILABLE";
+
+    return `
+        <div class="roster-slot">
+
+            <div class="roster-slot-header">
+                <strong>SLOT ${escapeHTML(slot.slot_number)}</strong>
+
+                <span class="roster-role">
+                    ${escapeHTML(slot.role || "UNASSIGNED")}
+                </span>
+            </div>
+
+            <p class="roster-notes">
+                ${escapeHTML(slot.notes || "")}
+            </p>
+
+            <div class="roster-equipment">
+                <div>
+                    <span>WEAPON</span>
+                    <strong>${escapeHTML(slot.weapon || "—")}</strong>
+                </div>
+
+                <div>
+                    <span>OFFHAND</span>
+                    <strong>${escapeHTML(slot.offhand || "—")}</strong>
+                </div>
+
+                <div>
+                    <span>HEAD</span>
+                    <strong>${escapeHTML(slot.head || "—")}</strong>
+                </div>
+
+                <div>
+                    <span>CHEST</span>
+                    <strong>${escapeHTML(slot.chest || "—")}</strong>
+                </div>
+
+                <div>
+                    <span>SHOES</span>
+                    <strong>${escapeHTML(slot.shoes || "—")}</strong>
+                </div>
+            </div>
+
+            <div class="roster-registration">
+                <strong>PLAYER:</strong>
+                <span>
+                    ${registration
+            ? escapeHTML(registration.player_ign)
+            : "No registered player"}
+                </span>
+
+                <strong>STATUS:</strong>
+                <span class="registration-status ${status.toLowerCase()}">
+                    ${escapeHTML(statusLabel)}
+                </span>
+
+                ${actionHTML}
+            </div>
+
+        </div>
+    `;
+}
+
 
 function renderActivities() {
 
@@ -337,52 +480,7 @@ function renderActivities() {
 
                                                 <div class="roster-grid">
 
-                                                    ${partyRoster.map(slot => `
-                                                        <div class="roster-slot">
-
-                                                            <div class="roster-slot-header">
-                                                                <strong>
-                                                                    SLOT ${escapeHTML(slot.slot_number)}
-                                                                </strong>
-
-                                                                <span class="roster-role">
-                                                                    ${escapeHTML(slot.role || "UNASSIGNED")}
-                                                                </span>
-                                                            </div>
-
-                                                            <p class="roster-notes">
-                                                                ${escapeHTML(slot.notes || "")}
-                                                            </p>
-
-                                                            <div class="roster-equipment">
-                                                                <div>
-                                                                    <span>WEAPON</span>
-                                                                    <strong>${escapeHTML(slot.weapon || "—")}</strong>
-                                                                </div>
-
-                                                                <div>
-                                                                    <span>OFFHAND</span>
-                                                                    <strong>${escapeHTML(slot.offhand || "—")}</strong>
-                                                                </div>
-
-                                                                <div>
-                                                                    <span>HEAD</span>
-                                                                    <strong>${escapeHTML(slot.head || "—")}</strong>
-                                                                </div>
-
-                                                                <div>
-                                                                    <span>CHEST</span>
-                                                                    <strong>${escapeHTML(slot.chest || "—")}</strong>
-                                                                </div>
-
-                                                                <div>
-                                                                    <span>SHOES</span>
-                                                                    <strong>${escapeHTML(slot.shoes || "—")}</strong>
-                                                                </div>
-                                                            </div>
-
-                                                        </div>
-                                                    `).join("")}
+                                                    ${partyRoster.map(slot => renderRosterSlot(slot)).join("")}
 
                                                 </div>
                                             </div>
@@ -406,18 +504,17 @@ function renderActivities() {
 
 }
 
-
 async function registerRosterSlot(slotId) {
-    const profile = getCurrentProfile?.();
+    const profile = getProfile();
     const memberToken = sessionStorage.getItem("memberToken");
 
     if (!profile || profile.role !== false) {
-        alert("Only logged-in members can register.");
+        showToast("Only members can register.");
         return;
     }
 
     if (!memberToken) {
-        alert("Your member session has expired. Please log in again.");
+        showToast("Member session expired. Please log in again.");
         window.location.replace("/login");
         return;
     }
@@ -438,20 +535,71 @@ async function registerRosterSlot(slotId) {
         if (error) throw error;
 
         if (!data?.success) {
-            alert(data?.message || "Registration failed.");
+            showToast(data?.message || "Registration failed.");
             return;
         }
 
-        alert(data.message);
+        showToast(data.message || "Registration submitted!");
 
-        // Refresh activity and roster information
         await loadActivities();
 
     } catch (error) {
-        console.error("Roster registration error:", error);
-        alert(error.message || "Unable to register.");
+        console.error("Registration error:", error);
+        showToast(error.message || "Unable to register.");
     }
 }
+
+
+async function reviewRosterRegistration(memberId, decision) {
+    const credentials = getAdminCredentials();
+
+    if (!credentials) {
+        showToast("Only hosts can review registrations.");
+        return;
+    }
+
+    if (!["APPROVED", "REJECTED"].includes(decision)) {
+        showToast("Invalid review decision.");
+        return;
+    }
+
+    const confirmation = decision === "APPROVED"
+        ? "Approve this member's registration?"
+        : "Reject this member's registration?";
+
+    if (!confirm(confirmation)) return;
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "activity_review_member",
+            {
+                ...credentials,
+                p_member_id: Number(memberId),
+                p_decision: decision
+            }
+        );
+
+        if (error) throw error;
+
+        if (data && data.success === false) {
+            throw new Error(data.message || "Review failed.");
+        }
+
+        showToast(
+            decision === "APPROVED"
+                ? "Registration approved."
+                : "Registration rejected."
+        );
+
+        await loadActivities();
+        await loadActivityLogs();
+
+    } catch (error) {
+        console.error("Registration review error:", error);
+        showToast(error.message || "Unable to review registration.");
+    }
+}
+
 
 
 /* =========================================
