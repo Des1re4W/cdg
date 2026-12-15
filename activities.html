@@ -16,49 +16,49 @@
     <script src="activity-rosters.js" defer></script>
     <script src="activities.js" defer></script>
 </head>
-<div id="editActivityModal" class="activity-modal">
-    <div class="activity-modal-box edit-activity-box">
-        <button type="button" class="modal-close" data-close="editActivityModal">×</button>
 
-        <span class="eyebrow">HOST MANAGEMENT</span>
-        <h2>EDIT ACTIVITY</h2>
+<body>
+    <div id="editActivityModal" class="activity-modal">
+        <div class="activity-modal-box edit-activity-box">
+            <button type="button" class="modal-close" data-close="editActivityModal">×</button>
 
-        <div class="edit-activity-fields">
-            <label>ACTIVITY TYPE</label>
-            <select id="editActivityType">
-                <option value="TRANSFER">TRANSFER</option>
-                <option value="GOLD CHEST">GOLD CHEST</option>
-                <option value="STATIC">STATIC</option>
-                <option value="GANKING">GANKING</option>
-            </select>
+            <span class="eyebrow">HOST MANAGEMENT</span>
+            <h2>EDIT ACTIVITY</h2>
 
-            <label>DESCRIPTION</label>
-            <textarea id="editActivityDescription" rows="3"></textarea>
+            <div class="edit-activity-fields">
+                <label>ACTIVITY TYPE</label>
+                <select id="editActivityType">
+                    <option value="TRANSFER">TRANSFER</option>
+                    <option value="GOLD CHEST">GOLD CHEST</option>
+                    <option value="STATIC">STATIC</option>
+                    <option value="GANKING">GANKING</option>
+                </select>
 
-            <label>SCHEDULE DATE AND TIME</label>
-            <input id="editActivitySchedule" type="datetime-local">
-        </div>
+                <label>DESCRIPTION</label>
+                <textarea id="editActivityDescription" rows="3"></textarea>
 
-        <div class="edit-party-section">
-            <h3>PARTIES & ROSTER</h3>
-            <p class="muted">Party names cannot be changed. Existing registrations are protected.</p>
-            <div id="editActivityParties"></div>
-        </div>
+                <label>SCHEDULE DATE AND TIME</label>
+                <input id="editActivitySchedule" type="datetime-local">
+            </div>
 
-        <p id="editActivityFeedback" class="feedback"></p>
+            <div class="edit-party-section">
+                <h3>PARTIES & ROSTER</h3>
+                <p class="muted">Party names cannot be changed. Existing registrations are protected.</p>
+                <div id="editActivityParties"></div>
+            </div>
 
-        <div class="edit-activity-actions">
-            <button type="button" class="reject-roster-btn" data-close="editActivityModal">
-                CANCEL
-            </button>
-            <button type="button" id="saveEditedActivityBtn" class="gold-btn">
-                SAVE CHANGES
-            </button>
+            <p id="editActivityFeedback" class="feedback"></p>
+
+            <div class="edit-activity-actions">
+                <button type="button" class="reject-roster-btn" data-close="editActivityModal">
+                    CANCEL
+                </button>
+                <button type="button" id="saveEditedActivityBtn" class="gold-btn">
+                    SAVE CHANGES
+                </button>
+            </div>
         </div>
     </div>
-</div>
- 
-<body>
     <header class="topbar">
         <div class="topinner">
             <div class="brand">

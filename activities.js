@@ -1470,22 +1470,22 @@ async function saveEditedActivity() {
 
     const typeInput = $("editActivityType");
     const descriptionInput = $("editActivityDescription");
-    const scheduleElement = $("editActivitySchedule");
+    const scheduleInputElement = $("editActivitySchedule");
 
-    console.log("EDIT FORM ELEMENTS:", {
-        editActivityType: typeInput,
-        editActivityDescription: descriptionInput,
-        editActivitySchedule: scheduleElement
+    console.log("EDIT FORM CHECK:", {
+        typeInput,
+        descriptionInput,
+        scheduleInputElement
     });
 
-    if (!typeInput || !descriptionInput || !scheduleElement) {
-        throw new Error("Missing edit form element. Check the HTML IDs.");
+    if (!typeInput || !descriptionInput || !scheduleInputElement) {
+        throw new Error("An edit activity form element is missing.");
     }
 
     const type = typeInput.value.trim().toUpperCase();
     const name = activity.activity_name;
     const description = descriptionInput.value.trim();
-    const scheduleInput = scheduleElement.value;
+    const scheduleInput = scheduleInputElement.value;
 
 
 
@@ -1564,7 +1564,17 @@ async function saveEditedActivity() {
 
                 // Update equipment only.
                 slotElement.querySelectorAll("[data-field]").forEach(input => {
-                    slot[input.dataset.field] = input.value.trim();
+                    if (!input) {
+                        throw new Error("Missing equipment input.");
+                    }
+
+                    const field = input.dataset.field;
+
+                    if (!field || !(field in slot)) {
+                        throw new Error(`Invalid equipment field: ${field}`);
+                    }
+
+                    slot[field] = input.value.trim();
                 });
 
                 return slot;
