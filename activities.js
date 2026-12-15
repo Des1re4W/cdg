@@ -517,6 +517,7 @@ function renderActivities() {
                     })
                 )
                 : "Not scheduled"}
+                utc
     </div>
 
 </div>
