@@ -1227,9 +1227,22 @@ async function openActivityEditor(activityId) {
 
     $("editActivityType").value = activity.activity_type || "STATIC";
     $("editActivityDescription").value = activity.description || "";
-    $("editActivitySchedule").value =
-        formatDateTimeLocal(activity.scheduled_at);
+    if (activity.scheduled_at) {
+        const date = new Date(activity.scheduled_at);
 
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        const hours = String(date.getHours()).padStart(2, "0");
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+
+        $("editActivityDate").value = `${year}-${month}-${day}`;
+        $("editActivityTime").value = `${hours}:${minutes}`;
+    } else {
+        $("editActivityDate").value = "";
+        $("editActivityTime").value = "";
+    }
     $("editActivityFeedback").textContent = "";
 
     renderEditActivityParties();
@@ -1494,9 +1507,31 @@ async function saveEditedActivity() {
     const type = typeInput.value.trim().toUpperCase();
     const name = activity.activity_name;
     const description = descriptionInput.value.trim();
-    const scheduleInput = scheduleInputElement.value;
+    if (!typeInput || !descriptionInput || !dateInput || !timeInput) {
+    throw new Error("An edit activity form element is missing.");
+}
 
 
+if (scheduleDate || scheduleTime) {
+    if (!scheduleDate || !scheduleTime) {
+        feedback.textContent = "Please enter both date and time.";
+        return;
+    }
+
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(scheduleTime)) {
+        feedback.textContent = "Use 24-hour time format (00:00–23:59).";
+        return;
+    }
+
+    const date = new Date(`${scheduleDate}T${scheduleTime}:00`);
+
+    if (Number.isNaN(date.getTime())) {
+        feedback.textContent = "Please enter a valid schedule.";
+        return;
+    }
+
+    scheduledAt = date.toISOString();
+}
 
     if (
         type !== "TRANSFER" &&
