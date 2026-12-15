@@ -919,34 +919,11 @@ async function createActivity() {
     const scheduleDate = $("newActivityDatePicker").value;
     const scheduleTime = $("newActivityTime").value;
 
-    // Validate date: MM/DD/YY
-    const validDate = /^\d{2}\/\d{2}\/\d{2}$/.test(scheduleDate);
-
-    if (scheduleDate && !validDate) {
-        showToast("Enter date in MM/DD/YY format.");
+    // Native date picker already validates the date.
+    // Its value is YYYY-MM-DD.
+    if (scheduleDate && !/^\d{4}-\d{2}-\d{2}$/.test(scheduleDate)) {
+        showToast("Please select a valid date.");
         return;
-    }
-
-    let fullYear, month, day;
-
-    if (scheduleDate) {
-        [month, day, fullYear] = scheduleDate.split("/");
-        fullYear = 2000 + Number(fullYear);
-
-        const dateCheck = new Date(
-            fullYear,
-            Number(month) - 1,
-            Number(day)
-        );
-
-        if (
-            dateCheck.getFullYear() !== fullYear ||
-            dateCheck.getMonth() !== Number(month) - 1 ||
-            dateCheck.getDate() !== Number(day)
-        ) {
-            showToast("Please enter a valid date.");
-            return;
-        }
     }
 
     // Validate time: HH:MM (24-hour)
