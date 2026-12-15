@@ -728,26 +728,25 @@ window.addEventListener("focus", () => {
     loadRoster();
 });
 
+
+// ==========================================
+// ACTIVITIES BUTTON AND LIVE COUNT
+// ==========================================
+
 function updateActivitiesButton() {
     const button = $("activitiesPageBtn");
     const label = $("activitiesButtonLabel");
 
-    if (!currentUser || !button) return;
+    if (!currentUser || !button || !label) return;
 
-    if (label) {
-        label.textContent = currentUser.role === true
-            ? "⚔ ACTIVITY MANAGEMENT"
-            : "⚔ ACTIVITIES";
-    }
+    label.textContent = currentUser.role === true
+        ? "⚔ ACTIVITY MANAGEMENT"
+        : "⚔ ACTIVITIES";
 }
 
 async function updateActivitiesCount() {
     const countElement = $("activitiesCount");
-
-    if (!countElement) {
-        console.error("Activities count element not found!");
-        return;
-    }
+    if (!countElement) return;
 
     try {
         const { count, error } = await supabaseClient
@@ -769,7 +768,9 @@ async function updateActivitiesCount() {
     }
 }
 
+// Initial count
 updateActivitiesCount();
+
 
 // ==========================================
 // REALTIME ACTIVITY COUNTER
