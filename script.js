@@ -709,12 +709,8 @@ $("registerModal").addEventListener("click", e => {
 updateActivitiesButton();
 populateRoles();
 
-// Load roster and availability first
 loadRoster();
 loadAvailability();
-
-// Start activity counter realtime separately
-startActivitiesCountRealtime();
 
 setInterval(() => {
     if (!document.hidden) {
@@ -773,7 +769,6 @@ async function updateActivitiesCount() {
     }
 }
 
-// AUTOMATIC ACTIVITY COUNT REFRESH
 updateActivitiesCount();
 
 // ==========================================
