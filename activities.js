@@ -5,7 +5,6 @@ let activityMembers = [];
 let currentFilter = "ALL";
 let activityRealtimeChannel = null;
 let activityRefreshTimer = null;
-let activityPollingInterval = null;
 const $ = id => document.getElementById(id);
 const timeInput = document.getElementById("newActivityTime");
 const datePicker = $("newActivityDatePicker");
@@ -296,83 +295,151 @@ async function loadActivities() {
     }
 }
 
-
 function subscribeToActivityUpdates() {
 
-    // Prevent duplicate subscriptions
     if (activityRealtimeChannel) {
         supabaseClient.removeChannel(activityRealtimeChannel);
     }
 
-    activityRealtimeChannel = supabaseClient
-        .channel("cdg-activity-live-updates")
+    const tables = [
+        "activities",
+        "activity_parties",
+        "activity_roster_slots",
+        "activity_members"
+    ];
 
-        .on(
+    activityRealtimeChannel = supabaseClient.channel(
+        "cdg-activity-live-updates"
+    );
+
+    tables.forEach(table => {
+        activityRealtimeChannel.on(
             "postgres_changes",
             {
                 event: "*",
                 schema: "public",
-                table: "activities"
+                table: table
             },
-            () => refreshActivityData()
-        )
+            payload => handleActivityRealtimeChange(table, payload)
+        );
+    });
 
-        .on(
-            "postgres_changes",
-            {
-                event: "*",
-                schema: "public",
-                table: "activity_parties"
-            },
-            () => refreshActivityData()
-        )
-
-        .on(
-            "postgres_changes",
-            {
-                event: "*",
-                schema: "public",
-                table: "activity_roster_slots"
-            },
-            () => refreshActivityData()
-        )
-
-        .on(
-            "postgres_changes",
-            {
-                event: "*",
-                schema: "public",
-                table: "activity_members"
-            },
-            () => refreshActivityData()
-        )
-
-        .subscribe((status) => {
-            console.log("CDG Realtime:", status);
-        });
+    activityRealtimeChannel.subscribe(status => {
+        console.log("CDG Realtime:", status);
+    });
 }
 
-function refreshActivityData() {
 
-    clearTimeout(activityRefreshTimer);
+async function handleActivityRealtimeChange(table, payload) {
 
-    activityRefreshTimer = setTimeout(async () => {
-        await loadActivities();
-    }, 500);
-}
-function startActivityAutoRefresh() {
+    const eventType = payload.eventType;
+    const record = eventType === "DELETE"
+        ? payload.old
+        : payload.new;
 
-    // Prevent multiple refresh intervals
-    if (activityPollingInterval) {
-        clearInterval(activityPollingInterval);
+    const recordId = record?.id;
+
+    if (!recordId) {
+        console.warn("Realtime event missing record ID:", payload);
+        return;
     }
 
-    activityPollingInterval = setInterval(async () => {
-        await loadActivities();
-    }, 5000);
+    // DELETE: remove only the affected record and its related local data
+    if (eventType === "DELETE") {
 
-    console.log("CDG automatic refresh started.");
+        if (table === "activities") {
+            activities = activities.filter(
+                item => String(item.id) !== String(recordId)
+            );
+
+            parties = parties.filter(
+                item => String(item.activity_id) !== String(recordId)
+            );
+
+            rosterSlots = rosterSlots.filter(
+                item => String(item.activity_id) !== String(recordId)
+            );
+
+            activityMembers = activityMembers.filter(
+                item => String(item.activity_id) !== String(recordId)
+            );
+        }
+
+        else if (table === "activity_parties") {
+            const deletedParty = parties.find(
+                item => String(item.id) === String(recordId)
+            );
+
+            parties = parties.filter(
+                item => String(item.id) !== String(recordId)
+            );
+
+            if (deletedParty) {
+                rosterSlots = rosterSlots.filter(
+                    item => String(item.party_id) !== String(recordId)
+                );
+            }
+        }
+
+        else if (table === "activity_roster_slots") {
+            rosterSlots = rosterSlots.filter(
+                item => String(item.id) !== String(recordId)
+            );
+        }
+
+        else if (table === "activity_members") {
+            activityMembers = activityMembers.filter(
+                item => String(item.id) !== String(recordId)
+            );
+        }
+
+        updateStatistics();
+        renderActivities();
+        return;
+    }
+
+    // INSERT / UPDATE: fetch only the changed database record
+    const { data, error } = await supabaseClient
+        .from(table)
+        .select("*")
+        .eq("id", recordId)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Realtime record update error:", error);
+        return;
+    }
+
+    if (!data) return;
+
+    // Update only the corresponding local array
+    const collections = {
+        activities,
+        activity_parties: parties,
+        activity_roster_slots: rosterSlots,
+        activity_members: activityMembers
+    };
+
+    const collection = collections[table];
+
+    if (!collection) return;
+
+    const index = collection.findIndex(
+        item => String(item.id) === String(recordId)
+    );
+
+    if (index === -1) {
+        collection.push(data);
+    } else {
+        collection[index] = data;
+    }
+
+    updateStatistics();
+    renderActivities();
+
+    console.log("CDG updated:", table, eventType, recordId);
 }
+
 /* =========================================
    STATISTICS
 ========================================= */
