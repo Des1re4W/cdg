@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 
 <head>
     <meta charset="UTF-8">
@@ -142,46 +142,148 @@
     </main>
 
 
-    <!-- CALL COMPOSITION MODAL -->
+
+    <!-- MODERN CALL COMPOSITION MODAL -->
     <div id="callCompositionModal" class="call-composition-backdrop" hidden>
-        <div class="call-composition-modal">
-            <button type="button" id="closeCallComposition" class="call-modal-close">×</button>
+        <div class="call-composition-modal" role="dialog" aria-modal="true" aria-labelledby="callModalTitle">
 
-            <span class="eyebrow">CALLER MANAGEMENT</span>
-            <h2>CALL COMPOSITION</h2>
-            <p id="callCompositionSelectedName"></p>
+            <!-- Modal Header -->
+            <div class="call-modal-header">
+                <div class="call-modal-icon">⚔</div>
 
-            <label for="callActivityName">ACTIVITY NAME</label>
-            <input type="text" id="callActivityName" maxlength="100">
+                <div class="call-modal-heading">
+                    <span class="call-modal-eyebrow">COUP DE GRACE</span>
+                    <h2 id="callModalTitle">CALL COMPOSITION</h2>
+                    <p>Deploy your saved roster into an active activity.</p>
+                </div>
 
-            <label for="callActivityDescription">DESCRIPTION</label>
-            <textarea id="callActivityDescription" rows="3" placeholder="Optional activity details"></textarea>
-
-            <label for="callActivityDate">SCHEDULE DATE AND TIME</label>
-            <input type="datetime-local" id="callActivityDate">
-
-            <p id="callCompositionFeedback" class="feedback"></p>
-
-            <div id="callCompositionResult" hidden>
-                <label for="generatedShareLink">SHARE LINK</label>
-                <input type="text" id="generatedShareLink" readonly>
-
-                <button type="button" id="copyShareLinkBtn" class="gold-btn">
-                    COPY SHARE LINK
+                <button type="button" id="closeCallComposition" class="call-modal-close" aria-label="Close modal">
+                    &times;
                 </button>
             </div>
 
+            <!-- Selected Composition -->
+            <div class="call-selected-comp">
+                <div class="call-selected-icon">✦</div>
+                <div>
+                    <span>SELECTED COMPOSITION</span>
+                    <strong id="callCompositionSelectedName">
+                        No composition selected
+                    </strong>
+                </div>
+                <span class="call-selected-status">READY</span>
+            </div>
+
+            <!-- Form -->
+            <div class="call-modal-form">
+
+                <div class="call-form-section-title">
+                    <span>01</span>
+                    <div>
+                        <h3>ACTIVITY DETAILS</h3>
+                        <p>Configure your upcoming composition call.</p>
+                    </div>
+                </div>
+
+                <div class="call-form-group">
+                    <label for="callActivityName">ACTIVITY NAME</label>
+                    <div class="call-input-wrapper">
+                        <span class="call-input-icon">✦</span>
+                        <input type="text" id="callActivityName" maxlength="100" placeholder="Enter activity name...">
+                    </div>
+                </div>
+
+                <div class="call-form-group">
+                    <label for="callActivityDescription">
+                        DESCRIPTION
+                        <span class="call-optional">OPTIONAL</span>
+                    </label>
+
+                    <textarea id="callActivityDescription" rows="3" maxlength="1000"
+                        placeholder="Add instructions, location, requirements, or other details..."></textarea>
+                </div>
+
+                <div class="call-form-group">
+                    <label>
+                        SCHEDULE DATE AND TIME
+                        <span class="call-optional">OPTIONAL</span>
+                    </label>
+
+                    <div class="call-schedule-fields">
+
+                        <div class="call-input-wrapper">
+                            <span class="call-input-icon">▦</span>
+                            <input type="date" id="callActivityScheduleDate">
+                        </div>
+
+                        <div class="call-input-wrapper">
+                            <span class="call-input-icon">◷</span>
+                            <input type="text" id="callActivityScheduleTime" placeholder="HH:mm" maxlength="5"
+                                inputmode="numeric" autocomplete="off">
+                        </div>
+
+                    </div>
+
+                    <!-- Keep this hidden input for existing JavaScript compatibility -->
+                    <input type="datetime-local" id="callActivityDate" hidden>
+
+                    <small class="call-field-hint">
+                        Use 24-hour format (e.g. 14:30). Leave empty if starting immediately.
+                    </small>
+                </div>
+
+            </div>
+
+            <!-- Feedback -->
+            <p id="callCompositionFeedback" class="call-composition-feedback" aria-live="polite"></p>
+
+            <!-- Generated Share Link -->
+            <div id="callCompositionResult" class="call-result-panel" hidden>
+
+                <div class="call-result-heading">
+                    <div class="call-result-check">✓</div>
+                    <div>
+                        <strong>ACTIVITY CREATED</strong>
+                        <p>Your composition is ready to share.</p>
+                    </div>
+                </div>
+
+                <label for="generatedShareLink">YOUR PRIVATE SHARE LINK</label>
+
+                <div class="call-share-link-wrapper">
+                    <input type="text" id="generatedShareLink" readonly
+                        placeholder="Your share link will appear here...">
+                </div>
+
+                <button type="button" id="copyShareLinkBtn" class="call-copy-link-btn">
+                    <span>▣</span> COPY SHARE LINK
+                </button>
+
+                <p class="call-share-hint">
+                    Share this link with your members so they can access the composition.
+                </p>
+            </div>
+
+            <!-- Footer Actions -->
             <div class="call-composition-actions">
-                <button type="button" id="cancelCallComposition" class="reject-roster-btn">
+                <button type="button" id="cancelCallComposition" class="call-cancel-btn">
                     CANCEL
                 </button>
 
-                <button type="button" id="confirmCallComposition" class="gold-btn">
-                    CALL COMP
+                <button type="button" id="confirmCallComposition" class="call-submit-btn">
+                    <span>⚔</span>
+                    CALL COMPOSITION
                 </button>
             </div>
+
+            <div class="call-modal-footer">
+                <span class="call-footer-dot"></span>
+                COUP DE GRACE • CALLER MANAGEMENT
+            </div>
+
         </div>
     </div>
+
 
     <!-- MODERN CONFIRMATION MODAL -->
     <div id="confirmModal" class="confirm-backdrop" hidden>
@@ -204,9 +306,6 @@
     </div>
 
     <div id="toast" class="activity-toast"></div>
-
-    <div id="toast" class="activity-toast"></div>
-
 
 </body>
 

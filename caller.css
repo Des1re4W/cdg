@@ -1,4 +1,3 @@
-
 :root {
     --caller-bg: #0b0d12;
     --caller-panel: #141821;
@@ -10,7 +9,37 @@
     --caller-muted: #8e98a9;
     --caller-danger: #e46d6d;
 }
+.call-schedule-fields {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 10px;
+}
 
+.call-schedule-fields .call-input-wrapper {
+    min-width: 0;
+}
+
+.call-schedule-fields input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+#callActivityScheduleTime {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+}
+
+#callActivityScheduleTime::placeholder {
+    color: #737d8d;
+}
+
+@media (max-width: 480px) {
+    .call-schedule-fields {
+        grid-template-columns: 1fr;
+    }
+}
 body {
     background:
         radial-gradient(ellipse at 50% -15%, rgba(214, 180, 90, 0.10), transparent 45%),
@@ -368,6 +397,7 @@ body {
         padding: 14px;
     }
 }
+
 .caller-header-actions {
     display: flex;
     align-items: center;
@@ -405,39 +435,125 @@ body {
     }
 }
 
-
 .call-composition-backdrop {
     position: fixed;
     inset: 0;
     z-index: 20000;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     padding: 20px;
-    background: rgba(0, 0, 0, 0.82);
     overflow-y: auto;
+
+    background: rgba(3, 5, 9, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    animation: callBackdropIn 0.2s ease;
 }
 
 .call-composition-backdrop[hidden] {
     display: none !important;
 }
 
+@keyframes callBackdropIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
 .call-composition-modal {
+    --call-gold: #d6b45a;
+    --call-gold-light: #f1d991;
+    --call-muted: #8993a5;
+
     position: relative;
-    width: min(100%, 520px);
-    max-height: 90vh;
+    width: min(100%, 570px);
+    max-height: min(90vh, 850px);
     overflow-y: auto;
+
     padding: 30px;
-    border: 1px solid rgba(214, 180, 90, 0.3);
-    border-radius: 16px;
-    background: #151515;
-    color: #eee;
-    box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+
+    border: 1px solid rgba(214, 180, 90, 0.28);
+    border-radius: 20px;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(214, 180, 90, 0.10),
+            transparent 48%
+        ),
+        linear-gradient(145deg, #191f2b, #10141c 75%);
+
+    color: #f4f5f7;
+
+    box-shadow:
+        0 30px 100px rgba(0, 0, 0, 0.75),
+        inset 0 1px rgba(255, 255, 255, 0.035);
+
+    animation: callModalIn 0.25s ease;
+}
+@keyframes callModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+.call-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.call-modal-icon {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(214, 180, 90, 0.4);
+    border-radius: 14px;
+
+    background: rgba(214, 180, 90, 0.10);
+    color: var(--caller-gold-light);
+
+    font-size: 25px;
 }
 
-.call-composition-modal h2 {
-    color: #e8cc83;
-    margin: 10px 0;
+.call-modal-heading {
+    flex: 1;
+    min-width: 0;
+}
+.call-modal-eyebrow {
+    color: var(--caller-gold);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+}
+.call-modal-heading h2 {
+    margin: 5px 0;
+    color: #f5f2e9;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+.call-modal-heading p {
+    margin: 0;
+    color: var(--caller-muted);
+    font-size: 12px;
+    line-height: 1.5;
 }
 
 .call-composition-modal label {
@@ -462,16 +578,460 @@ body {
 }
 
 .call-modal-close {
-    position: absolute;
-    top: 12px;
-    right: 16px;
-    border: 0;
-    background: transparent;
-    color: white;
-    font-size: 28px;
+    align-self: flex-start;
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+
+    background: rgba(255, 255, 255, 0.04);
+    color: #aeb6c3;
+
+    font-size: 23px;
+    line-height: 1;
     cursor: pointer;
+
+    transition: 0.2s ease;
 }
 
+.call-modal-close:hover {
+    color: white;
+    border-color: rgba(214, 180, 90, 0.4);
+    background: rgba(214, 180, 90, 0.1);
+}
+/* SELECTED COMPOSITION */
+
+.call-selected-comp {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin: 22px 0;
+    padding: 15px;
+
+    border: 1px solid rgba(214, 180, 90, 0.18);
+    border-radius: 12px;
+
+    background: rgba(214, 180, 90, 0.055);
+}
+
+.call-selected-icon {
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+    background: rgba(214, 180, 90, 0.12);
+    color: var(--caller-gold-light);
+    font-size: 18px;
+}
+
+.call-selected-comp > div:nth-child(2) {
+    display: grid;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+.call-selected-comp span {
+    color: var(--caller-muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.call-selected-comp strong {
+    color: #f3e7c5;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.call-selected-comp .call-selected-status {
+    flex-shrink: 0;
+    padding: 6px 9px;
+    border: 1px solid rgba(69, 196, 134, 0.2);
+    border-radius: 6px;
+    background: rgba(69, 196, 134, 0.08);
+    color: #69d8a2;
+    font-size: 9px;
+}
+/* FORM SECTION */
+
+.call-form-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.call-form-section-title > span {
+    width: 32px;
+    height: 32px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(214, 180, 90, 0.3);
+    border-radius: 8px;
+
+    background: rgba(214, 180, 90, 0.08);
+    color: var(--caller-gold-light);
+
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.call-form-section-title h3 {
+    margin: 0;
+    color: #e8eaf0;
+    font-size: 12px;
+    letter-spacing: 1.3px;
+}
+
+.call-form-section-title p {
+    margin: 4px 0 0;
+    color: var(--caller-muted);
+    font-size: 11px;
+}
+
+.call-form-group {
+    display: grid;
+    gap: 9px;
+    margin-bottom: 19px;
+}
+
+.call-form-group label,
+.call-result-panel > label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    color: var(--caller-gold-light);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+}
+
+.call-optional {
+    color: #707b8d;
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.call-input-wrapper {
+    position: relative;
+}
+
+.call-input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    color: var(--caller-gold);
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.call-composition-modal input,
+.call-composition-modal textarea {
+    width: 100%;
+    box-sizing: border-box;
+
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+
+    outline: none;
+
+    background: #0e141e;
+    color: #f5f5f5;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.call-composition-modal input {
+    min-height: 47px;
+    padding: 12px 14px 12px 42px;
+}
+
+.call-composition-modal textarea {
+    min-height: 95px;
+    padding: 13px 14px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.call-composition-modal input::placeholder,
+.call-composition-modal textarea::placeholder {
+    color: #626d7e;
+}
+
+.call-composition-modal input:focus,
+.call-composition-modal textarea:focus {
+    border-color: rgba(214, 180, 90, 0.7);
+    background: #121a26;
+    box-shadow: 0 0 0 3px rgba(214, 180, 90, 0.09);
+}
+
+.call-composition-modal input[type="datetime-local"] {
+    color-scheme: dark;
+}
+
+.call-field-hint {
+    color: #727e90;
+    font-size: 10px;
+    line-height: 1.5;
+}
+.call-composition-feedback {
+    min-height: 18px;
+    margin: 5px 0 12px;
+
+    color: var(--caller-gold-light);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* RESULT PANEL */
+
+.call-result-panel {
+    margin-top: 20px;
+    padding: 19px;
+
+    border: 1px solid rgba(69, 196, 134, 0.25);
+    border-radius: 13px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(69, 196, 134, 0.09),
+            rgba(69, 196, 134, 0.025)
+        );
+}
+
+.call-result-panel[hidden] {
+    display: none !important;
+}
+
+.call-result-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 19px;
+}
+
+.call-result-check {
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(69, 196, 134, 0.35);
+    border-radius: 50%;
+
+    background: rgba(69, 196, 134, 0.12);
+    color: #69d8a2;
+
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.call-result-heading strong {
+    color: #75dfa9;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.call-result-heading p {
+    margin: 4px 0 0;
+    color: #93a99e;
+    font-size: 11px;
+}
+
+.call-result-panel > label {
+    margin-bottom: 9px;
+    color: #8fceaa;
+}
+
+.call-share-link-wrapper input {
+    padding: 12px;
+    min-height: 43px;
+
+    border-color: rgba(69, 196, 134, 0.2);
+    background: #0d1916;
+    color: #a5e6c0;
+
+    font-size: 11px;
+}
+
+.call-copy-link-btn {
+    width: 100%;
+    min-height: 45px;
+    margin-top: 11px;
+
+    border: 1px solid rgba(69, 196, 134, 0.3);
+    border-radius: 9px;
+
+    background: linear-gradient(135deg, #237c55, #15553c);
+    color: white;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.call-copy-link-btn:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+.call-share-hint {
+    margin: 11px 0 0;
+    color: #8a9d92;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* FOOTER ACTIONS */
+
+.call-composition-actions {
+    display: flex;
+    gap: 11px;
+    margin-top: 22px;
+    padding-top: 20px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.call-composition-actions button {
+    min-height: 46px;
+    border-radius: 9px;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.call-cancel-btn {
+    flex: 0.8;
+
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: #252c38;
+    color: #c1c8d3;
+}
+
+.call-cancel-btn:hover {
+    background: #303a49;
+    color: white;
+}
+
+.call-submit-btn {
+    flex: 1.5;
+
+    border: 1px solid rgba(240, 213, 139, 0.3);
+    background: linear-gradient(135deg, #e7ca79, #b58c35);
+    color: #17130a;
+
+    box-shadow: 0 5px 18px rgba(181, 140, 53, 0.12);
+}
+
+.call-submit-btn:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+.call-submit-btn:disabled,
+.call-cancel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* BOTTOM BRANDING */
+
+.call-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 20px;
+
+    color: #586273;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.call-footer-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--caller-gold);
+    box-shadow: 0 0 8px rgba(214, 180, 90, 0.5);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .call-composition-backdrop {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .call-composition-modal {
+        width: 100%;
+        max-height: calc(100dvh - 24px);
+        padding: 21px 17px;
+        border-radius: 15px;
+    }
+
+    .call-modal-icon {
+        width: 43px;
+        height: 43px;
+        font-size: 21px;
+    }
+
+    .call-modal-heading h2 {
+        font-size: 18px;
+    }
+
+    .call-modal-heading p {
+        font-size: 10px;
+    }
+
+    .call-selected-comp {
+        padding: 12px;
+    }
+
+    .call-composition-actions {
+        flex-direction: column-reverse;
+    }
+
+    .call-composition-actions button {
+        width: 100%;
+        flex: auto;
+    }
+}
 .call-composition-actions {
     display: flex;
     justify-content: flex-end;
@@ -506,6 +1066,7 @@ body {
         width: 100%;
     }
 }
+
 .active-composition-link {
     width: 100%;
     min-width: 0;
@@ -571,8 +1132,8 @@ body {
     transform: translateY(15px);
 
     transition: opacity 0.25s ease,
-                transform 0.25s ease,
-                visibility 0.25s ease;
+        transform 0.25s ease,
+        visibility 0.25s ease;
 }
 
 .activity-toast.show {

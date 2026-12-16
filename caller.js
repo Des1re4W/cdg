@@ -592,14 +592,15 @@ function openCallCompositionModal(composition) {
     compositionToCall = composition;
 
     caller$("callCompositionSelectedName").textContent =
-        `Selected: ${composition.composition_name}`;
+        composition.composition_name;
 
     caller$("callActivityName").value =
         composition.composition_name || "";
 
     caller$("callActivityDescription").value = "";
     caller$("callActivityDate").value = "";
-
+    caller$("callActivityScheduleDate").value = "";
+    caller$("callActivityScheduleTime").value = "";
     caller$("callCompositionFeedback").textContent = "";
     caller$("callCompositionResult").hidden = true;
     caller$("generatedShareLink").value = "";
@@ -608,11 +609,50 @@ function openCallCompositionModal(composition) {
     caller$("confirmCallComposition").hidden = false;
 
     caller$("callCompositionModal").hidden = false;
+
+    setTimeout(() => {
+        caller$("callActivityName").focus();
+    }, 100);
 }
+
 
 function closeCallCompositionModal() {
     caller$("callCompositionModal").hidden = true;
     compositionToCall = null;
+}
+function setup24HourTimeInput() {
+    const timeInput = caller$("callActivityScheduleTime");
+
+    if (!timeInput) return;
+
+    timeInput.addEventListener("input", () => {
+        // Keep numbers only, maximum 4 digits
+        let digits = timeInput.value.replace(/\D/g, "").slice(0, 4);
+
+        // Automatically insert colon
+        if (digits.length > 2) {
+            digits = digits.slice(0, 2) + ":" + digits.slice(2);
+        }
+
+        timeInput.value = digits;
+    });
+
+    timeInput.addEventListener("blur", () => {
+        const value = timeInput.value.trim();
+
+        if (!value) return;
+
+        // Require HH:mm
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+            caller$("callCompositionFeedback").textContent =
+                "Invalid time. Use 00:00 to 23:59.";
+
+            caller$("callCompositionFeedback").style.color = "#ff7777";
+            return;
+        }
+
+        caller$("callCompositionFeedback").textContent = "";
+    });
 }
 
 async function scheduleCompositionActivity() {
@@ -626,30 +666,42 @@ async function scheduleCompositionActivity() {
     if (!compositionToCall?.id) {
         caller$("callCompositionFeedback").textContent =
             "Please select a saved composition.";
-
         return;
     }
 
     const activityName = caller$("callActivityName").value.trim();
     const description = caller$("callActivityDescription").value.trim();
-    const dateValue = caller$("callActivityDate").value;
+
+    const datePart = caller$("callActivityScheduleDate").value;
+    const timePart = caller$("callActivityScheduleTime").value.trim();
 
     if (!activityName) {
         caller$("callCompositionFeedback").textContent =
             "Please enter an activity name.";
-
         return;
     }
 
     let scheduledAt = null;
 
-    if (dateValue) {
-        const parsedDate = new Date(dateValue);
+    if (datePart || timePart) {
+        if (!datePart || !timePart) {
+            caller$("callCompositionFeedback").textContent =
+                "Please provide both the schedule date and time.";
+            return;
+        }
+
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(timePart)) {
+            caller$("callCompositionFeedback").textContent =
+                "Invalid time. Use 24-hour format (00:00 to 23:59).";
+            return;
+        }
+
+        // Interpret the selected date/time in the user's local timezone
+        const parsedDate = new Date(`${datePart}T${timePart}:00`);
 
         if (Number.isNaN(parsedDate.getTime())) {
             caller$("callCompositionFeedback").textContent =
-                "Invalid schedule date.";
-
+                "Invalid schedule date or time.";
             return;
         }
 
@@ -712,6 +764,7 @@ async function scheduleCompositionActivity() {
         confirmButton.disabled = false;
     }
 }
+
 
 async function copyGeneratedShareLink() {
     const link = caller$("generatedShareLink").value;
@@ -1005,14 +1058,13 @@ async function loadMyActiveCompositions() {
             } else {
                 const warning = document.createElement("p");
                 warning.textContent =
-                    "No share link stored. Generate a new one for this activity.";
+                    "The original share code is not recoverable from its stored hash.";
                 warning.className = "feedback";
 
                 const generateButton = document.createElement("button");
                 generateButton.type = "button";
                 generateButton.className = "gold-btn";
-                generateButton.textContent = "GENERATE NEW LINK";
-
+                generateButton.textContent = "GENERATE LINK";
                 generateButton.addEventListener("click", () => {
                     regenerateCompositionShareLink(
                         activity.activity_id,
@@ -1048,6 +1100,61 @@ async function loadMyActiveCompositions() {
             error.message || "Failed to load active compositions.";
     }
 }
+
+let activeCompositionChannel = null;
+let activeCompositionRefreshTimeout = null;
+
+function startActiveCompositionRealtime() {
+    // Prevent duplicate subscriptions
+    if (activeCompositionChannel) {
+        supabaseClient.removeChannel(activeCompositionChannel);
+        activeCompositionChannel = null;
+    }
+
+    activeCompositionChannel = supabaseClient
+        .channel("caller-active-compositions")
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activities"
+            },
+            (payload) => {
+                console.log(
+                    "Activity database update:",
+                    payload.eventType,
+                    payload.new
+                );
+
+                // Combine closely occurring database events
+                clearTimeout(activeCompositionRefreshTimeout);
+
+                activeCompositionRefreshTimeout = setTimeout(async () => {
+                    try {
+                        await loadMyActiveCompositions();
+                        console.log("Active compositions refreshed.");
+                    } catch (error) {
+                        console.error(
+                            "Realtime refresh failed:",
+                            error
+                        );
+                    }
+                }, 300);
+            }
+        )
+        .subscribe((status, error) => {
+            console.log("Composition Realtime status:", status);
+
+            if (error) {
+                console.error("Realtime subscription error:", error);
+            }
+        });
+}
+
+// Start the subscription once the page is ready
+startActiveCompositionRealtime();
+
 async function regenerateCompositionShareLink(activityId, button) {
     const credentials = getCallerCredentials();
 
@@ -1057,9 +1164,10 @@ async function regenerateCompositionShareLink(activityId, button) {
     }
 
     button.disabled = true;
-    button.textContent = "GENERATING...";
+    button.textContent = "RETRIEVING...";
 
     try {
+        // Retrieve the existing share code from the database.
         const { data, error } = await supabaseClient.rpc(
             "composition_regenerate_share_link",
             {
@@ -1067,14 +1175,12 @@ async function regenerateCompositionShareLink(activityId, button) {
                 p_activity_id: activityId
             }
         );
-
+        await loadMyActiveCompositions();
         if (error) throw error;
 
         if (!data?.success || !data.share_code) {
             throw new Error(
-                data?.error ||
-                data?.message ||
-                "Could not generate share link."
+                data?.message || "Existing share link not found."
             );
         }
 
@@ -1085,13 +1191,12 @@ async function regenerateCompositionShareLink(activityId, button) {
 
         shareUrl.searchParams.set("code", data.share_code);
 
-        // Copy the new link, or display it for manual copying.
         try {
             await navigator.clipboard.writeText(shareUrl.href);
-            alert("New share link generated and copied!");
+            alert("Existing share link copied successfully!");
         } catch {
             window.prompt(
-                "New share link generated. Copy this link:",
+                "Copy your existing share link:",
                 shareUrl.href
             );
         }
@@ -1099,14 +1204,14 @@ async function regenerateCompositionShareLink(activityId, button) {
         await loadMyActiveCompositions();
 
     } catch (error) {
-        console.error("Share link regeneration error:", error);
-
-        alert(error.message || "Failed to generate share link.");
+        console.error("Retrieve existing share link error:", error);
+        alert(error.message || "Failed to retrieve existing share link.");
 
         button.disabled = false;
-        button.textContent = "GENERATE NEW LINK";
+        button.textContent = "COPY EXISTING LINK";
     }
 }
+
 async function cancelActiveComposition(
     activityId,
     activityName,
@@ -1195,7 +1300,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         closeCompositionEditor
     );
     setupCompositionImport();
-
+    setup24HourTimeInput();
     // Composition scheduling modal
     caller$("closeCallComposition").addEventListener(
         "click",
