@@ -4,55 +4,151 @@ const currentUser = JSON.parse(
 if (!currentUser || !currentUser.ign) {
     window.location.replace("login.html");
 }
-
-const roster = [
-    { party: 1, slot: 1, notes: "Listen to Caller", role: "SHOTCALLER", weapon: "Earthrune", ign: "", offhand: "", head: "Cleric Cowl", chest: "Judi / Knight / Valor Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 2, notes: "Stop Enemy After Zerg Engage", role: "OFF-TANK", weapon: "1H Hammer", ign: "", offhand: "", head: "Hellion Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 3, notes: "Always Look For Bomb", role: "OFF-TANK", weapon: "Great Arcane", ign: "", offhand: "", head: "Assassin Hood", chest: "Knight Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 4, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Perma Frost", ign: "", offhand: "", head: "Assassin Hood", chest: "Scholar Robe", boots: "GG boots", cape: "Morgana", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 5, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Realmbreaker", ign: "", offhand: "", head: "Knight helmet", chest: "Royal Jacket", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 6, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Spirit Hunter", ign: "", offhand: "", head: "Assassin Hood", chest: "Royal Jacket", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 7, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Spike Gauntlet", ign: "", offhand: "", head: "Cleric Cowl", chest: "Mistwalker Jacket", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 8, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Damnation", ign: "", offhand: "", head: "Assassin Hood", chest: "Scholar Robe", boots: "GG boots", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
-    { party: 1, slot: 9, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Witchwork", ign: "", offhand: "Cryptcandle", head: "Assassin Hood", chest: "Robe of Purity", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 10, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Dawnsong", ign: "", offhand: "", head: "Assassin Hood", chest: "Robe of Purity", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 11, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Rotcaller", ign: "", offhand: "Cryptcandle", head: "Assassin Hood", chest: "Robe of Purity", boots: "GG boots", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 12, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Lifecursed", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Demon Armor", boots: "Guardian boots", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
-    { party: 1, slot: 13, notes: "", role: "SUPPORT", weapon: "Enigmatic", ign: "", offhand: "", head: "Assassin Hood", chest: "Judicator Armor", boots: "Stalker/Merc shoes", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
-    { party: 1, slot: 14, notes: "GuardRunes Offensive", role: "SUPPORT", weapon: "Bedrock", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Demon Armor", boots: "Guardian boots", cape: "Lymhurst", food: "Ava Omelette 7.2", potion: "Giga", online: false },
-    { party: 1, slot: 15, notes: "GuardRunes Offensive", role: "SUPPORT", weapon: "Bedrock", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Demon Armor", boots: "Guardian boots", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 1, slot: 16, notes: "Use in Defensive", role: "SUPPORT", weapon: "Occult Staff", ign: "", offhand: "", head: "Assassin Hood", chest: "Royal Jacket", boots: "Stalker / Cleric / Merc", cape: "Smuggler", food: "Pork Ome 7.2", potion: "Giga", online: false },
-    { party: 1, slot: 17, notes: "Holy beam, Passive 1", role: "HEALER", weapon: "HallowFall", ign: "", offhand: "Shield", head: "Cleanse Hood", chest: "Robe of Purity", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Omelette 7.2", potion: "Giga", online: false },
-    { party: 1, slot: 18, notes: "Holy Beam, Passive 4", role: "HEALER", weapon: "HallowFall", ign: "", offhand: "Shield", head: "Cleanse Hood", chest: "Robe of Purity", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Omelette 7.2", potion: "Giga", online: false },
-    { party: 1, slot: 19, notes: "Holy Beam, Passive 4", role: "HEALER", weapon: "Exalted Staff", ign: "", offhand: "", head: "Assassin Hood", chest: "Royal Jacket", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Ome.2", potion: "Giga", online: false },
-    { party: 1, slot: 20, notes: "Cleanse W", role: "HEALER", weapon: "Wild Staff", ign: "", offhand: "", head: "Assassin Hood", chest: "Purity Robe", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Omelette 7.2", potion: "Giga", online: false },
-
-    { party: 2, slot: 1, notes: "Bring More Players in Caller Engage Clump", role: "OFF-TANK", weapon: "HOJ", ign: "", offhand: "", head: "Assassin Hood", chest: "Judi / Knight / Valor Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 2, notes: "Fake for Caller and Backup calls if caller die", role: "FAKE/BACKUP CALLER", weapon: "Earthrune", ign: "", offhand: "", head: "Assassin Hood", chest: "Judi / Knight / Valor Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 3, notes: "Snare Charge W, Hellion Hood in Clump", role: "DTANK", weapon: "H Mace (NE)", ign: "", offhand: "", head: "Hellion Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 4, notes: "Drop E on enemy backline/dps to reduce damage", role: "DTANK", weapon: "1H Mace (NW)", ign: "", offhand: "", head: "Hellion Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 5, notes: "Inertia Ring W for Kite and delay enemy", role: "DTANK", weapon: "1H Hammer", ign: "", offhand: "", head: "Hellion Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 6, notes: "Fake Engage", role: "DTANK", weapon: "1H Arcane (Front)", ign: "", offhand: "", head: "Assassin Hood", chest: "Guardian Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 7, notes: "Drop on 2second Caller Count", role: "DPS", weapon: "Perma Frost (Fake gf)", ign: "", offhand: "", head: "Assassin Hood", chest: "Scholar Robe", boots: "GG / Stalker / Valor", cape: "Morgana", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 8, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Brimstone", ign: "", offhand: "", head: "Assassin Hood", chest: "Scholar Robe/Dragon armor", boots: "GG / Stalker / Valor", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 9, notes: "Drop E on enemy backline/dps to reduce damage", role: "DPS", weapon: "Longbow", ign: "", offhand: "", head: "Mistwalker hood", chest: "Robe of Purity", boots: "GG / Stalker / Valor", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 10, notes: "Drop E on Engage Clump", role: "DPS", weapon: "Energy Shaper", ign: "", offhand: "", head: "Assassin Hood", chest: "Dragon armor", boots: "GG / Stalker / Valor", cape: "Smuggler", food: "Beef Stew 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 11, notes: "", role: "SUPPORT", weapon: "Oathkeeper", ign: "", offhand: "", head: "Assassin Hood", chest: "Demon Armor", boots: "Guardian Boots", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
-    { party: 2, slot: 12, notes: "Cleanse W, Offensive E", role: "SUPPORT", weapon: "Hoarfrost Staff", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Demon Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
-    { party: 2, slot: 13, notes: "Cleanse W, Defensive E", role: "SUPPORT", weapon: "Malevolent Locus", ign: "", offhand: "", head: "Assassin Hood", chest: "Judicator Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Ava Omelette 7.2", potion: "Giga", online: false },
-    { party: 2, slot: 14, notes: "Drop E after Engage", role: "SUPPORT", weapon: "Rootbound", ign: "", offhand: "", head: "Assassin Hood", chest: "Judicator Armor", boots: "Blink / Royal", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 15, notes: "Scout Enemy", role: "BATTLEMOUNT", weapon: "Bastion", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Plate armor", boots: "Blink / Royal / Valor", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 16, notes: "Provide mana", role: "BATTLEMOUNT", weapon: "Chariot", ign: "", offhand: "Mistcaller", head: "Assassin Hood", chest: "Plate armor", boots: "Blink / Royal / Valor", cape: "Smuggler", food: "Beef Sandwich 8.2", potion: "Giga", online: false },
-    { party: 2, slot: 17, notes: "Look for defensive", role: "SUPPORT", weapon: "Fallen Staff", ign: "", offhand: "", head: "Druid", chest: "Purity / Feyscale", boots: "Stalker / Cleric / Scholar", cape: "Smuggler", food: "Crab Ome.2", potion: "Giga", online: false },
-    { party: 2, slot: 18, notes: "Holy Beam, Passive 4", role: "HEALER", weapon: "Fallen Staff", ign: "", offhand: "", head: "Druid", chest: "Purity / Feyscale", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Ava Ome 7.2", potion: "Giga", online: false },
-    { party: 2, slot: 19, notes: "Holy Orb, Passive 1 Defensive", role: "HEALER", weapon: "Exalted Staff", ign: "", offhand: "", head: "Assassin", chest: "Royal Jacket", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Crab Ome.3", potion: "Giga", online: false },
-    { party: 2, slot: 20, notes: "Cleanse W", role: "HEALER", weapon: "Rampant Staff", ign: "", offhand: "", head: "Assassin", chest: "Feyscale", boots: "Stalker / Cleric / Scholar", cape: "Lymhurst", food: "Pork Ome 7.2", potion: "Giga", online: false }
-];
+let roster = [];
+let activeCalls = [];
+let selectedActivity = null;
 
 let activeParty = "1";
 let selectedPlayer = null;
 
 const $ = id => document.getElementById(id);
+async function loadActiveCalls() {
+    const callerFilter = $("callerFilter");
+    const info = $("calledCompositionInfo");
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "composition_list_active_calls"
+        );
+        console.log("ACTIVE CALLS RESPONSE:", data);
+        console.log("ACTIVE CALLS ERROR:", error);
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(data?.message || "Unable to load compositions.");
+        }
+
+        activeCalls = data.activities || [];
+        console.log("LOADED ACTIVE CALLS:", activeCalls);
+        console.log("CALLER FILTER:", $("callerFilter"));
+
+        // Keep the selected caller if they still have an active composition.
+        const previousCaller = callerFilter.value;
+
+        const callers = [
+            ...new Set(activeCalls.map(activity => activity.host_ign))
+        ];
+
+        callerFilter.innerHTML = "";
+
+        if (callers.length === 0) {
+            callerFilter.innerHTML =
+                '<option value="">No active callers</option>';
+
+            selectedActivity = null;
+            roster = [];
+
+            if (info) {
+                info.textContent = "No composition has been called yet.";
+            }
+
+            populateRoles();
+            render();
+            return;
+        }
+
+        callers.forEach(ign => {
+            const option = document.createElement("option");
+            option.value = ign;
+            option.textContent = ign;
+            callerFilter.appendChild(option);
+        });
+
+        const selectedCaller = callers.includes(previousCaller)
+            ? previousCaller
+            : callers[0];
+
+        callerFilter.value = selectedCaller;
+
+        displaySelectedCallerComposition();
+
+    } catch (error) {
+        console.error("Active composition loading error:", error);
+
+        if (info) {
+            info.textContent = "Failed to load called compositions.";
+        }
+    }
+}
+
+function displaySelectedCallerComposition() {
+    const callerFilter = $("callerFilter");
+    const info = $("calledCompositionInfo");
+
+    const selectedCaller = callerFilter.value;
+    $("callerFilter").addEventListener("change", () => {
+        displaySelectedCallerComposition();
+    });
+    // Latest active composition belonging to this caller.
+    selectedActivity = activeCalls.find(
+        activity => activity.host_ign === selectedCaller
+    ) || null;
+    console.log("SELECTED CALLER:", selectedCaller);
+    console.log("SELECTED ACTIVITY:", selectedActivity);
+    console.log("SELECTED PARTIES:", selectedActivity?.parties);
+    if (!selectedActivity) {
+        roster = [];
+
+        if (info) {
+            info.textContent = "This caller has no active composition.";
+        }
+
+        populateRoles();
+        render();
+        return;
+    }
+
+    roster = [];
+
+    (selectedActivity.parties || []).forEach((party, partyIndex) => {
+        (party.slots || []).forEach(slot => {
+            const registration = slot.registration;
+
+            roster.push({
+                id: slot.id,
+                party: partyIndex + 1,
+                slot: Number(slot.slot_number),
+                notes: slot.notes || "",
+                role: slot.role || "",
+                weapon: slot.weapon || "",
+                ign: registration?.player_ign || "",
+                registrationStatus:
+                    registration?.registration_status || "",
+                offhand: slot.offhand || "",
+                head: slot.head || "",
+                chest: slot.chest || "",
+                boots: slot.shoes || "",
+                cape: slot.cape || "",
+                food: slot.food || "",
+                potion: slot.potion || "",
+                online: false
+            });
+        });
+    });
+
+    if (info) {
+        info.textContent =
+            `${selectedActivity.activity_name} | ` +
+            `Called by ${selectedActivity.host_ign} | ` +
+            `${roster.length} slots | ${selectedActivity.status}`;
+    }
+
+    populateRoles();
+    render();
+    console.log("FINAL ROSTER:", roster);
+    console.log("ROSTER LENGTH:", roster.length);
+}
 // HIDE REMOVE ALL BUTTON FOR NON-ADMINS
 const removeAllButton = $("removeAllRegistrationsButton");
 
@@ -189,50 +285,58 @@ function populateRoles() {
             `<option value="${esc(r)}">${esc(r)}</option>`
         ).join("");
 }
-
-
 function render() {
-    const query = $("search").value.trim().toLowerCase();
-    const role = $("roleFilter").value;
-    const status = $("statusFilter").value;
+    if (!selectedActivity || roster.length === 0) {
+        $("sectionTitle").textContent = "NO ACTIVE COMPOSITION";
+        $("sectionSubtitle").textContent =
+            "Waiting for a caller to set a composition.";
 
-    const list = roster.filter(p => {
+        $("roster").innerHTML = `
+            <div class="empty">
+                NO COMPOSITION HAS BEEN CALLED YET.
+            </div>
+        `;
+
+        updateStats();
+        return;
+    }
+
+    const filtered = roster.filter(p => {
         const partyMatch =
             activeParty === "all" ||
             String(p.party) === activeParty;
 
-        const text = [
-            p.ign, p.role, p.weapon, p.notes,
-            p.head, p.chest, p.boots,
-            p.cape, p.food, p.potion
-        ].join(" ").toLowerCase();
+        const searchValue = $("search").value.toLowerCase();
 
-        const queryMatch = !query || text.includes(query);
-        const roleMatch = !role || p.role === role;
+        const searchMatch =
+            !searchValue ||
+            p.ign.toLowerCase().includes(searchValue) ||
+            p.weapon.toLowerCase().includes(searchValue) ||
+            p.role.toLowerCase().includes(searchValue);
+
+        const roleMatch =
+            !$("roleFilter").value ||
+            p.role === $("roleFilter").value;
+
+        const status = $("statusFilter").value;
 
         const statusMatch =
             !status ||
-            (status === "filled"
-                ? !!p.ign.trim()
-                : !p.ign.trim());
+            (status === "filled" && !!p.ign) ||
+            (status === "open" && !p.ign);
 
-        return partyMatch && queryMatch &&
-            roleMatch && statusMatch;
+        return partyMatch && searchMatch && roleMatch && statusMatch;
     });
 
     $("sectionTitle").textContent =
-        activeParty === "all"
-            ? "ALL PARTIES"
-            : `PARTY ${activeParty}`;
+        activeParty === "all" ? "ALL PLAYERS" : `PARTY ${activeParty}`;
 
     $("sectionSubtitle").textContent =
-        activeParty === "all"
-            ? "All assigned roles and equipment"
-            : "Assigned roles and equipment";
+        `${selectedActivity.activity_name} · ${filtered.length} slots`;
 
-    $("roster").innerHTML = list.length
-        ? list.map(cardHTML).join("")
-        : '<div class="empty">No roster slots match your filters.</div>';
+    $("roster").innerHTML = filtered.length
+        ? filtered.map(p => cardHTML(p)).join("")
+        : `<div class="empty">NO PLAYERS FOUND.</div>`;
 
     updateStats();
 }
@@ -383,7 +487,6 @@ function setFeedback(message, type) {
 // ==========================================
 // SUBMIT REGISTRATION TO SUPABASE
 // ==========================================
-
 async function submitIGN() {
     if (!selectedPlayer || !currentUser?.ign) return;
 
@@ -393,30 +496,38 @@ async function submitIGN() {
     btn.textContent = "Registering...";
 
     try {
+        const isAdmin = currentUser.role === true;
+
         const { data, error } = await supabaseClient.rpc(
-            "register_roster_slot",
+            "activity_register_roster_slot",
             {
-                p_ign: currentUser.ign,
-                p_party: selectedPlayer.party,
-                p_slot: selectedPlayer.slot,
-                p_weapon: selectedPlayer.weapon
+                p_member_token: isAdmin
+                    ? null
+                    : sessionStorage.getItem("memberToken"),
+
+                p_admin_ign: isAdmin
+                    ? currentUser.ign
+                    : null,
+
+                p_admin_token: isAdmin
+                    ? sessionStorage.getItem("adminToken")
+                    : null,
+
+                p_slot_id: selectedPlayer.id
             }
         );
 
         if (error) throw error;
 
-        if (!data || !data.success) {
-            throw new Error(
-                data?.message || "Registration failed."
-            );
+        if (!data?.success) {
+            throw new Error(data?.message || "Registration failed.");
         }
 
         closeRegister();
-
         await loadRoster();
 
     } catch (error) {
-        console.error("Registration error:", error);
+        console.error("Activity registration error:", error);
 
         setFeedback(
             error.message || "Unable to register.",
@@ -427,9 +538,6 @@ async function submitIGN() {
         btn.textContent = "Confirm Registration";
     }
 }
-// ==========================================
-// ADMIN: REMOVE REGISTRATION
-// ==========================================
 
 
 // ==========================================
@@ -578,49 +686,8 @@ function adminRemoveAllRegistrations() {
 // ==========================================
 // LOAD REGISTRATIONS FROM SUPABASE
 // ==========================================
-
 async function loadRoster() {
-    try {
-        const { data, error } = await supabaseClient.rpc(
-            "get_roster_registrations"
-        );
-
-        if (error) throw error;
-
-        roster.forEach(player => {
-            player.ign = "";
-        });
-
-        (data || []).forEach(registration => {
-            const player = roster.find(p =>
-                p.party === Number(registration.party) &&
-                p.slot === Number(registration.slot)
-            );
-
-            if (player) {
-                player.ign = registration.ign;
-            }
-        });
-
-        const connectionTag = $("connectionTag");
-
-        if (connectionTag) {
-            connectionTag.textContent = "SUPABASE CONNECTED";
-            connectionTag.style.color = "var(--green)";
-        }
-
-    } catch (error) {
-        console.error("Roster loading error:", error);
-
-        const connectionTag = $("connectionTag");
-
-        if (connectionTag) {
-            connectionTag.textContent = "DATABASE ERROR";
-            connectionTag.style.color = "var(--red)";
-        }
-    }
-
-    render();
+    await loadActiveCalls();
 }
 
 document.querySelectorAll(".tab").forEach(button => {

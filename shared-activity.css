@@ -1,0 +1,117 @@
+
+.shared-wrap {
+    width: min(1400px, 94%);
+    margin: 40px auto;
+}
+
+.shared-hero {
+    padding: 30px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(214,180,90,.2);
+    border-radius: 14px;
+    background: rgba(214,180,90,.04);
+}
+
+.shared-hero h1 {
+    color: #e8cc83;
+    margin: 10px 0;
+}
+
+#activityMeta {
+    color: #d6b45a;
+    margin-top: 15px;
+}
+
+.shared-feedback {
+    padding: 18px;
+    margin: 20px 0;
+    border-radius: 10px;
+    background: rgba(255,255,255,.04);
+}
+
+.shared-party {
+    margin: 25px 0;
+    padding: 22px;
+    border: 1px solid rgba(214,180,90,.2);
+    border-radius: 12px;
+    background: rgba(255,255,255,.02);
+}
+
+.shared-party h2 {
+    color: #e8cc83;
+}
+
+.shared-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.shared-table {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+}
+
+.shared-table th,
+.shared-table td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.shared-table th {
+    color: #d6b45a;
+    font-size: 12px;
+}
+
+.shared-table td {
+    color: #ddd;
+}
+
+.shared-slot-occupied {
+    color: #79d69b;
+    font-weight: 700;
+}
+
+.shared-slot-pending {
+    color: #e8cc83;
+    font-weight: 700;
+}
+
+@media(max-width:600px) {
+    .shared-hero {
+        padding: 20px;
+    }
+
+    .shared-party {
+        padding: 14px;
+    }
+}
+.shared-register-btn {
+    padding: 8px 14px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.shared-register-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+/* Keep WEAPON fixed while scrolling */
+.shared-table th:nth-child(4),
+.shared-table td:nth-child(4) {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: #1e293b;
+    width: 120px;
+    min-width: 120px;
+    max-width: 120px;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+
+.shared-table thead th:nth-child(4) {
+    z-index: 5;
+}

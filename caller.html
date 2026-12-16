@@ -129,7 +129,50 @@
 
     </main>
 
+
+    <!-- CALL COMPOSITION MODAL -->
+    <div id="callCompositionModal" class="call-composition-backdrop" hidden>
+        <div class="call-composition-modal">
+            <button type="button" id="closeCallComposition" class="call-modal-close">×</button>
+
+            <span class="eyebrow">CALLER MANAGEMENT</span>
+            <h2>CALL COMPOSITION</h2>
+            <p id="callCompositionSelectedName"></p>
+
+            <label for="callActivityName">ACTIVITY NAME</label>
+            <input type="text" id="callActivityName" maxlength="100">
+
+            <label for="callActivityDescription">DESCRIPTION</label>
+            <textarea id="callActivityDescription" rows="3" placeholder="Optional activity details"></textarea>
+
+            <label for="callActivityDate">SCHEDULE DATE AND TIME</label>
+            <input type="datetime-local" id="callActivityDate">
+
+            <p id="callCompositionFeedback" class="feedback"></p>
+
+            <div id="callCompositionResult" hidden>
+                <label for="generatedShareLink">SHARE LINK</label>
+                <input type="text" id="generatedShareLink" readonly>
+
+                <button type="button" id="copyShareLinkBtn" class="gold-btn">
+                    COPY SHARE LINK
+                </button>
+            </div>
+
+            <div class="call-composition-actions">
+                <button type="button" id="cancelCallComposition" class="reject-roster-btn">
+                    CANCEL
+                </button>
+
+                <button type="button" id="confirmCallComposition" class="gold-btn">
+                    CALL COMPOSITION
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="activity-toast"></div>
+
 
 </body>
 

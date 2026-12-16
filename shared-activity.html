@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CDG | Called Composition</title>
+
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="shared-activity.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js" defer></script>
+    <script src="shared-activity.js?v=20261216-1" defer></script>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="topinner">
+            <div class="brand">
+                <div class="crest">
+                    <img src="logo.png" alt="CDG">
+                </div>
+                Coup De Grace
+            </div>
+
+            <a href="index.html" class="back-btn">← BACK TO HOME</a>
+        </div>
+    </header>
+
+    <main class="shared-wrap">
+        <section class="shared-hero">
+            <span class="eyebrow">COUP DE GRACE</span>
+            <h1 id="activityName">LOADING COMPOSITION...</h1>
+            <p id="activityDescription"></p>
+            <div id="activityMeta"></div>
+        </section>
+
+        <div id="activityFeedback" class="shared-feedback">
+            Loading activity...
+        </div>
+
+        <section id="sharedParties" hidden>
+            <div id="sharedParty1"></div>
+            <div id="sharedParty2"></div>
+        </section>
+    </main>
+
+    <!-- REGISTER MODAL -->
+    <div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true">
+        <div class="modal">
+            <h3 id="modalTitle">Register for this slot</h3>
+
+            <p id="modalDescription">Confirm your roster registration.</p>
+
+            <div class="logged-in-player">
+                Register as: <strong id="loggedInIGN"></strong>
+            </div>
+
+            <div class="feedback" id="modalFeedback"></div>
+
+            <div class="modal-actions">
+                <button class="btn" type="button" id="cancelRegister">
+                    Cancel
+                </button>
+
+                <button class="btn primary" type="button" id="confirmRegister">
+                    Confirm Registration
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="modal-backdrop" id="transferModal" role="dialog" aria-modal="true">
+        <div class="modal">
+            <h3>Transfer Registration</h3>
+            <p>Confirm your new roster slot.</p>
+
+            <div class="feedback" id="transferFeedback"></div>
+
+            <div class="modal-actions">
+                <button class="btn" type="button" id="cancelTransfer">
+                    Cancel
+                </button>
+
+                <button class="btn primary" type="button" id="confirmTransfer">
+                    CONFIRM TRANSFER
+                </button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

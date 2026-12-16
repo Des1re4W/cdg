@@ -1,6 +1,6 @@
-
 let currentCompositionId = null;
 let compositionSlots = [];
+let compositionToCall = null;
 
 const caller$ = id => document.getElementById(id);
 
@@ -269,7 +269,14 @@ async function loadCompositionList() {
             editButton.addEventListener("click", () => {
                 loadComposition(composition.id);
             });
+            const callButton = document.createElement("button");
+            callButton.type = "button";
+            callButton.className = "gold-btn";
+            callButton.textContent = "CALL COMPOSITION";
 
+            callButton.addEventListener("click", () => {
+                openCallCompositionModal(composition);
+            });
             const deleteButton = document.createElement("button");
             deleteButton.type = "button";
             deleteButton.className = "reject-roster-btn";
@@ -279,7 +286,7 @@ async function loadCompositionList() {
                 deleteComposition(composition.id, composition.composition_name);
             });
 
-            actions.append(editButton, deleteButton);
+            actions.append(editButton, callButton, deleteButton);
             item.append(info, actions);
             container.appendChild(item);
         });
@@ -475,6 +482,151 @@ async function deleteComposition(compositionId, compositionName) {
     } catch (error) {
         console.error("Delete composition error:", error);
         alert(error.message || "Delete failed.");
+    }
+}
+
+function openCallCompositionModal(composition) {
+    compositionToCall = composition;
+
+    caller$("callCompositionSelectedName").textContent =
+        `Selected: ${composition.composition_name}`;
+
+    caller$("callActivityName").value =
+        composition.composition_name || "";
+
+    caller$("callActivityDescription").value = "";
+    caller$("callActivityDate").value = "";
+
+    caller$("callCompositionFeedback").textContent = "";
+    caller$("callCompositionResult").hidden = true;
+    caller$("generatedShareLink").value = "";
+
+    caller$("confirmCallComposition").disabled = false;
+    caller$("confirmCallComposition").hidden = false;
+
+    caller$("callCompositionModal").hidden = false;
+}
+
+function closeCallCompositionModal() {
+    caller$("callCompositionModal").hidden = true;
+    compositionToCall = null;
+}
+
+async function scheduleCompositionActivity() {
+    const credentials = getCallerCredentials();
+
+    if (!credentials) {
+        alert("Your caller session is invalid. Please log in again.");
+        return;
+    }
+
+    if (!compositionToCall?.id) {
+        caller$("callCompositionFeedback").textContent =
+            "Please select a saved composition.";
+
+        return;
+    }
+
+    const activityName = caller$("callActivityName").value.trim();
+    const description = caller$("callActivityDescription").value.trim();
+    const dateValue = caller$("callActivityDate").value;
+
+    if (!activityName) {
+        caller$("callCompositionFeedback").textContent =
+            "Please enter an activity name.";
+
+        return;
+    }
+
+    let scheduledAt = null;
+
+    if (dateValue) {
+        const parsedDate = new Date(dateValue);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+            caller$("callCompositionFeedback").textContent =
+                "Invalid schedule date.";
+
+            return;
+        }
+
+        scheduledAt = parsedDate.toISOString();
+    }
+
+    const confirmButton = caller$("confirmCallComposition");
+    const feedback = caller$("callCompositionFeedback");
+
+    try {
+        confirmButton.disabled = true;
+        feedback.textContent = "Creating activity and copying roster...";
+
+        const { data, error } = await supabaseClient.rpc(
+            "composition_schedule_activity",
+            {
+                ...getRpcCredentials(credentials),
+                p_composition_id: compositionToCall.id,
+                p_activity_name: activityName,
+                p_description: description || null,
+                p_scheduled_at: scheduledAt
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Could not schedule composition."
+            );
+        }
+
+        if (!data.share_code) {
+            throw new Error(
+                "Activity was created, but the share code was not returned."
+            );
+        }
+
+        const shareUrl = new URL(
+            "/shared-activity.html",
+            window.location.origin
+        );
+
+        shareUrl.searchParams.set("code", data.share_code);
+
+        caller$("generatedShareLink").value = shareUrl.href;
+        caller$("callCompositionResult").hidden = false;
+
+        feedback.textContent =
+            `Activity created successfully! Activity ID: ${data.activity_id}`;
+
+        confirmButton.hidden = true;
+
+    } catch (error) {
+        console.error("Schedule composition error:", error);
+
+        feedback.textContent =
+            error.message || "Failed to schedule composition.";
+
+        confirmButton.disabled = false;
+    }
+}
+
+async function copyGeneratedShareLink() {
+    const link = caller$("generatedShareLink").value;
+
+    if (!link) return;
+
+    try {
+        await navigator.clipboard.writeText(link);
+        caller$("copyShareLinkBtn").textContent = "COPIED!";
+    } catch (error) {
+        const input = caller$("generatedShareLink");
+        input.focus();
+        input.select();
+
+        const copied = document.execCommand("copy");
+
+        caller$("copyShareLinkBtn").textContent =
+            copied ? "COPIED!" : "PLEASE COPY THE LINK MANUALLY";
     }
 }
 
@@ -690,5 +842,33 @@ document.addEventListener("DOMContentLoaded", async () => {
         closeCompositionEditor
     );
     setupCompositionImport();
+
+    // Composition scheduling modal
+    caller$("closeCallComposition").addEventListener(
+        "click",
+        closeCallCompositionModal
+    );
+
+    caller$("cancelCallComposition").addEventListener(
+        "click",
+        closeCallCompositionModal
+    );
+
+    caller$("confirmCallComposition").addEventListener(
+        "click",
+        scheduleCompositionActivity
+    );
+
+    caller$("copyShareLinkBtn").addEventListener(
+        "click",
+        copyGeneratedShareLink
+    );
+
+    caller$("callCompositionModal").addEventListener("click", event => {
+        if (event.target.id === "callCompositionModal") {
+            closeCallCompositionModal();
+        }
+    });
+
     await loadCompositionList();
 });

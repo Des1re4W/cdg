@@ -68,7 +68,20 @@ if (loginForm) {
             }
 
             sessionStorage.removeItem("mustChangePassword");
-            window.location.href = "/index.html";
+
+            // RETURN TO THE ORIGINAL PAGE AFTER LOGIN
+            const params = new URLSearchParams(window.location.search);
+            const returnUrl = params.get("return");
+
+            if (
+                returnUrl &&
+                returnUrl.startsWith("/") &&
+                !returnUrl.startsWith("//")
+            ) {
+                window.location.replace(returnUrl);
+            } else {
+                window.location.replace("/index.html");
+            }
 
         } catch (error) {
             message.textContent = error.message || "Login failed.";
