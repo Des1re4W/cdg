@@ -1,6 +1,7 @@
 const currentUser = JSON.parse(
     sessionStorage.getItem("currentProfile") || "null"
 );
+
 if (!currentUser || !currentUser.ign) {
     window.location.replace("login.html");
 }
@@ -802,7 +803,8 @@ async function updateActivitiesCount() {
     try {
         const { count, error } = await supabaseClient
             .from("activities")
-            .select("id", { count: "exact", head: true });
+            .select("id", { count: "exact", head: true })
+            .neq("activity_type", "COMPOSITION");
 
         if (error) throw error;
 

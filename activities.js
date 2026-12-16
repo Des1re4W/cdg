@@ -281,8 +281,26 @@ async function loadActivities() {
             await supabaseClient
                 .from("activities")
                 .select("*")
+                .neq("activity_type", "COMPOSITION")
                 .order("created_at", { ascending: false });
+        // Never display shared compositions on the Activities page.
+        if (
+            table === "activities" &&
+            eventType !== "DELETE" &&
+            record?.activity_type === "COMPOSITION"
+        ) {
+            const existingIndex = activities.findIndex(
+                item => String(item.id) === String(record.id)
+            );
 
+            if (existingIndex !== -1) {
+                activities.splice(existingIndex, 1);
+            }
+
+            updateStatistics();
+            renderActivities();
+            return;
+        }
         if (activityError) throw activityError;
 
         const { data: partyData, error: partyError } =

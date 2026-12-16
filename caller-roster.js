@@ -1,4 +1,9 @@
+// SHOW COMP MANAGEMENT ONLY FOR CALLERS
+const callerActions = $("callerActions");
 
+if (callerActions) {
+    callerActions.hidden = currentUser?.is_caller !== true;
+}
 function getRosterCallerCredentials() {
     let profile;
 
@@ -142,8 +147,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const callerActions = document.getElementById("callerActions");
 
-    if (credentials && callerActions) {
-        callerActions.hidden = false;
+    if (callerActions) {
+        callerActions.hidden = currentUser?.is_caller !== true;
     }
 
     document.getElementById("compManagementBtn")

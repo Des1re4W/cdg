@@ -71,7 +71,19 @@
                 <div class="loading">Loading compositions...</div>
             </div>
         </section>
+        <!-- ACTIVE COMPOSITIONS -->
+        <section class="caller-panel">
+            <div class="caller-panel-header">
+                <div>
+                    <h2>ACTIVE COMP</h2>
+                    <p>Manage your currently called compositions and their share links.</p>
+                </div>
+            </div>
 
+            <div id="activeCompositionList" class="composition-list">
+                <div class="loading">Loading active compositions...</div>
+            </div>
+        </section>
         <!-- COMPOSITION EDITOR -->
         <section id="compositionEditor" class="caller-panel" hidden>
 
@@ -165,11 +177,33 @@
                 </button>
 
                 <button type="button" id="confirmCallComposition" class="gold-btn">
-                    CALL COMPOSITION
+                    CALL COMP
                 </button>
             </div>
         </div>
     </div>
+
+    <!-- MODERN CONFIRMATION MODAL -->
+    <div id="confirmModal" class="confirm-backdrop" hidden>
+        <div class="confirm-dialog">
+            <div class="confirm-icon">!</div>
+
+            <h2 id="confirmTitle">ARE YOU SURE?</h2>
+            <p id="confirmMessage">Please confirm this action.</p>
+
+            <div class="confirm-actions">
+                <button type="button" id="confirmCancel" class="reject-roster-btn">
+                    CANCEL
+                </button>
+
+                <button type="button" id="confirmProceed" class="gold-btn">
+                    CONFIRM
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="activity-toast"></div>
 
     <div id="toast" class="activity-toast"></div>
 

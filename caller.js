@@ -1,8 +1,106 @@
 let currentCompositionId = null;
 let compositionSlots = [];
 let compositionToCall = null;
-
 const caller$ = id => document.getElementById(id);
+
+// ==========================================
+// MODERN NOTIFICATIONS
+// ==========================================
+
+let toastTimeout = null;
+
+function showToast(message, type = "info", duration = 3500) {
+    const toast = caller$("toast");
+
+    if (!toast) return;
+
+    clearTimeout(toastTimeout);
+
+    toast.textContent = message;
+    toast.className = `activity-toast ${type} show`;
+
+    toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+    }, duration);
+}
+
+// ==========================================
+// MODERN CONFIRMATION DIALOG
+// ==========================================
+
+function showConfirm({
+    title = "ARE YOU SURE?",
+    message = "Please confirm this action.",
+    confirmText = "CONFIRM",
+    danger = false
+} = {}) {
+    return new Promise(resolve => {
+        const modal = caller$("confirmModal");
+        const titleElement = caller$("confirmTitle");
+        const messageElement = caller$("confirmMessage");
+        const cancelButton = caller$("confirmCancel");
+        const proceedButton = caller$("confirmProceed");
+
+        if (!modal || !titleElement || !messageElement ||
+            !cancelButton || !proceedButton) {
+            resolve(window.confirm(message));
+            return;
+        }
+
+        titleElement.textContent = title;
+        messageElement.textContent = message;
+        proceedButton.textContent = confirmText;
+
+        proceedButton.className = danger
+            ? "reject-roster-btn"
+            : "gold-btn";
+
+        modal.hidden = false;
+
+        let finished = false;
+
+        function close(result) {
+            if (finished) return;
+            finished = true;
+
+            modal.hidden = true;
+
+            cancelButton.removeEventListener("click", onCancel);
+            proceedButton.removeEventListener("click", onProceed);
+            modal.removeEventListener("click", onBackdrop);
+            document.removeEventListener("keydown", onKeydown);
+
+            resolve(result);
+        }
+
+        function onCancel() {
+            close(false);
+        }
+
+        function onProceed() {
+            close(true);
+        }
+
+        function onBackdrop(event) {
+            if (event.target === modal) {
+                close(false);
+            }
+        }
+
+        function onKeydown(event) {
+            if (event.key === "Escape") {
+                close(false);
+            }
+        }
+
+        cancelButton.addEventListener("click", onCancel);
+        proceedButton.addEventListener("click", onProceed);
+        modal.addEventListener("click", onBackdrop);
+        document.addEventListener("keydown", onKeydown);
+
+        proceedButton.focus();
+    });
+}
 
 function getCallerCredentials() {
     let profile;
@@ -272,7 +370,7 @@ async function loadCompositionList() {
             const callButton = document.createElement("button");
             callButton.type = "button";
             callButton.className = "gold-btn";
-            callButton.textContent = "CALL COMPOSITION";
+            callButton.textContent = "CALL COMP";
 
             callButton.addEventListener("click", () => {
                 openCallCompositionModal(composition);
@@ -449,9 +547,14 @@ async function saveComposition() {
 }
 
 async function deleteComposition(compositionId, compositionName) {
-    if (!confirm(`Delete "${compositionName}"? This cannot be undone.`)) {
-        return;
-    }
+    const confirmed = await showConfirm({
+        title: "DELETE COMPOSITION?",
+        message: `Are you sure you want to delete "${compositionName}"?\n\nThis action cannot be undone.`,
+        confirmText: "DELETE",
+        danger: true
+    });
+
+    if (!confirmed) return;
 
     const credentials = getCallerCredentials();
 
@@ -804,7 +907,257 @@ function setupCompositionImport() {
         }
     });
 }
+// ==========================================
+// ACTIVE COMPOSITION MANAGEMENT
+// ==========================================
 
+async function loadMyActiveCompositions() {
+    const container = caller$("activeCompositionList");
+    const credentials = getCallerCredentials();
+
+    if (!container || !credentials) return;
+
+    container.textContent = "Loading active compositions...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "composition_list_my_active_calls",
+            getRpcCredentials(credentials)
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Could not load active compositions."
+            );
+        }
+
+        const activities = data.activities || [];
+
+        container.replaceChildren();
+
+        if (!activities.length) {
+            const empty = document.createElement("p");
+            empty.textContent = "You have no active compositions.";
+            container.appendChild(empty);
+            return;
+        }
+
+        activities.forEach(activity => {
+            const item = document.createElement("div");
+            item.className = "composition-list-item";
+
+            const info = document.createElement("div");
+
+            const name = document.createElement("strong");
+            name.textContent = activity.activity_name;
+
+            const status = document.createElement("p");
+            status.textContent = `STATUS: ${activity.status}`;
+
+            const date = document.createElement("p");
+            date.textContent = activity.scheduled_at
+                ? `Scheduled: ${new Date(activity.scheduled_at).toLocaleString()}`
+                : `Created: ${new Date(activity.created_at).toLocaleString()}`;
+
+            info.append(name, status, date);
+
+            const actions = document.createElement("div");
+            actions.className = "composition-list-actions";
+
+            if (activity.share_code) {
+                const shareUrl = new URL(
+                    "/shared-activity.html",
+                    window.location.origin
+                );
+
+                shareUrl.searchParams.set("code", activity.share_code);
+
+                const linkInput = document.createElement("input");
+                linkInput.type = "text";
+                linkInput.readOnly = true;
+                linkInput.value = shareUrl.href;
+                linkInput.className = "active-composition-link";
+
+                const copyButton = document.createElement("button");
+                copyButton.type = "button";
+                copyButton.className = "gold-btn";
+                copyButton.textContent = "COPY LINK";
+
+                copyButton.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(shareUrl.href);
+                        copyButton.textContent = "COPIED!";
+                    } catch {
+                        linkInput.focus();
+                        linkInput.select();
+
+                        const copied = document.execCommand("copy");
+
+                        copyButton.textContent = copied
+                            ? "COPIED!"
+                            : "COPY MANUALLY";
+                    }
+                });
+
+                actions.append(linkInput, copyButton);
+            } else {
+                const warning = document.createElement("p");
+                warning.textContent =
+                    "No share link stored. Generate a new one for this activity.";
+                warning.className = "feedback";
+
+                const generateButton = document.createElement("button");
+                generateButton.type = "button";
+                generateButton.className = "gold-btn";
+                generateButton.textContent = "GENERATE NEW LINK";
+
+                generateButton.addEventListener("click", () => {
+                    regenerateCompositionShareLink(
+                        activity.activity_id,
+                        generateButton
+                    );
+                });
+
+                actions.append(warning, generateButton);
+            }
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "reject-roster-btn";
+            removeButton.textContent = "REMOVE ACTIVE COMP";
+
+            removeButton.addEventListener("click", () => {
+                cancelActiveComposition(
+                    activity.activity_id,
+                    activity.activity_name,
+                    removeButton
+                );
+            });
+
+            actions.appendChild(removeButton);
+
+            item.append(info, actions);
+            container.appendChild(item);
+        });
+
+    } catch (error) {
+        console.error("Active compositions error:", error);
+        container.textContent =
+            error.message || "Failed to load active compositions.";
+    }
+}
+async function regenerateCompositionShareLink(activityId, button) {
+    const credentials = getCallerCredentials();
+
+    if (!credentials) {
+        alert("Caller session is invalid. Please log in again.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "GENERATING...";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "composition_regenerate_share_link",
+            {
+                ...getRpcCredentials(credentials),
+                p_activity_id: activityId
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success || !data.share_code) {
+            throw new Error(
+                data?.error ||
+                data?.message ||
+                "Could not generate share link."
+            );
+        }
+
+        const shareUrl = new URL(
+            "/shared-activity.html",
+            window.location.origin
+        );
+
+        shareUrl.searchParams.set("code", data.share_code);
+
+        // Copy the new link, or display it for manual copying.
+        try {
+            await navigator.clipboard.writeText(shareUrl.href);
+            alert("New share link generated and copied!");
+        } catch {
+            window.prompt(
+                "New share link generated. Copy this link:",
+                shareUrl.href
+            );
+        }
+
+        await loadMyActiveCompositions();
+
+    } catch (error) {
+        console.error("Share link regeneration error:", error);
+
+        alert(error.message || "Failed to generate share link.");
+
+        button.disabled = false;
+        button.textContent = "GENERATE NEW LINK";
+    }
+}
+async function cancelActiveComposition(
+    activityId,
+    activityName,
+    button
+) {
+    const confirmed = await showConfirm({
+        title: "REMOVE ACTIVE COMP?",
+        message: `Remove "${activityName}" from active compositions?\n\nYour saved composition will NOT be deleted. Its existing share link will stop working.`,
+        confirmText: "REMOVE",
+        danger: true
+    });
+
+    if (!confirmed) return;
+
+    const credentials = getCallerCredentials();
+
+    if (!credentials) {
+        alert("Your caller session is invalid.");
+        return;
+    }
+
+    try {
+        button.disabled = true;
+        button.textContent = "REMOVING...";
+
+        const { data, error } = await supabaseClient.rpc(
+            "composition_cancel_activity",
+            {
+                ...getRpcCredentials(credentials),
+                p_activity_id: activityId
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Could not remove active composition."
+            );
+        }
+
+        await loadMyActiveCompositions();
+
+    } catch (error) {
+        console.error("Remove active composition error:", error);
+        alert(error.message || "Failed to remove active composition.");
+
+        button.disabled = false;
+        button.textContent = "REMOVE ACTIVE COMP";
+    }
+}
 document.addEventListener("DOMContentLoaded", async () => {
     const profile = getCallerCredentials()?.profile;
 
@@ -869,6 +1222,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             closeCallCompositionModal();
         }
     });
-
     await loadCompositionList();
+    await loadMyActiveCompositions();
 });

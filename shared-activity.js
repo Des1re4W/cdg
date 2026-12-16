@@ -1,3 +1,7 @@
+let sharedRealtimeChannel = null;
+let sharedRefreshTimer = null;
+let sharedIsLoading = false;
+let sharedSubscribedActivityId = null;
 const shared$ = id => document.getElementById(id);
 let selectedSharedSlot = null;
 let currentSharedActivity = null;
@@ -13,6 +17,78 @@ if (!sharedCurrentUser?.ign) {
         `login.html?return=${encodeURIComponent(returnUrl)}`
     );
 }
+function subscribeSharedActivity(activityId) {
+    // Remove the previous subscription if one exists.
+    if (sharedRealtimeChannel) {
+        supabaseClient.removeChannel(sharedRealtimeChannel);
+        sharedRealtimeChannel = null;
+    }
+
+    sharedRealtimeChannel = supabaseClient
+        .channel(`shared-activity-${activityId}`)
+
+        // Activity status and details
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activities",
+                filter: `id=eq.${activityId}`
+            },
+            handleSharedRealtimeChange
+        )
+
+        // Party changes
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activity_parties",
+                filter: `activity_id=eq.${activityId}`
+            },
+            handleSharedRealtimeChange
+        )
+
+        // Roster slot changes
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activity_roster_slots",
+                filter: `activity_id=eq.${activityId}`
+            },
+            handleSharedRealtimeChange
+        )
+
+        // Registration and transfer changes
+        .on(
+            "postgres_changes",
+            {
+                event: "*",
+                schema: "public",
+                table: "activity_members"
+            },
+            handleSharedRealtimeChange
+        )
+
+        .subscribe(status => {
+            console.log("Shared activity realtime:", status);
+        });
+}
+
+function handleSharedRealtimeChange(payload) {
+    console.log("Shared activity changed:", payload);
+
+    // Debounce multiple database events into one refresh.
+    clearTimeout(sharedRefreshTimer);
+
+    sharedRefreshTimer = setTimeout(() => {
+        loadSharedActivity(true);
+    }, 300);
+}
 function getShareCode() {
     return new URLSearchParams(window.location.search).get("code");
 }
@@ -25,6 +101,112 @@ function escapeSharedHTML(value) {
         '"': "&quot;",
         "'": "&#39;"
     })[char]);
+}
+
+let cdgConfirmResolver = null;
+
+function showCDGConfirm({
+    title = "Confirm Action",
+    message = "Are you sure you want to continue?",
+    confirmText = "CONFIRM",
+    cancelText = "GO BACK",
+    icon = "!",
+    danger = false
+} = {}) {
+    const modal = shared$("cdgConfirmModal");
+    const accept = shared$("cdgConfirmAccept");
+    const cancel = shared$("cdgConfirmCancel");
+
+    if (!modal || !accept || !cancel) {
+        return Promise.resolve(
+            window.confirm(message)
+        );
+    }
+
+    if (cdgConfirmResolver) {
+        cdgConfirmResolver(false);
+        cdgConfirmResolver = null;
+    }
+
+    shared$("cdgConfirmTitle").textContent = title;
+    shared$("cdgConfirmMessage").textContent = message;
+    shared$("cdgConfirmIcon").textContent = icon;
+
+    accept.textContent = confirmText;
+    cancel.textContent = cancelText;
+
+    accept.style.background = danger
+        ? "linear-gradient(135deg, #ef4444, #991b1b)"
+        : "";
+
+    accept.style.color = danger ? "#fff" : "";
+
+    modal.classList.add("show");
+
+    return new Promise(resolve => {
+        cdgConfirmResolver = resolve;
+
+        const finish = result => {
+            if (!cdgConfirmResolver) return;
+
+            const resolver = cdgConfirmResolver;
+            cdgConfirmResolver = null;
+
+            modal.classList.remove("show");
+
+            accept.disabled = false;
+            cancel.disabled = false;
+
+            accept.onclick = null;
+            cancel.onclick = null;
+
+            resolver(result);
+        };
+
+        accept.onclick = () => finish(true);
+        cancel.onclick = () => finish(false);
+
+        modal.onclick = event => {
+            if (event.target === modal) {
+                finish(false);
+            }
+        };
+    });
+}
+
+function showCDGToast(message, type = "success") {
+    const container = shared$("cdgToastContainer");
+    if (!container) return;
+
+    const icons = {
+        success: "✓",
+        error: "!",
+        warning: "!",
+        info: "i"
+    };
+
+    const toast = document.createElement("div");
+    toast.className = `cdg-toast ${type}`;
+
+    const icon = document.createElement("span");
+    icon.className = "cdg-toast-icon";
+    icon.textContent = icons[type] || "i";
+
+    const text = document.createElement("span");
+    text.textContent = message;
+
+    toast.append(icon, text);
+    container.appendChild(toast);
+
+    requestAnimationFrame(() => {
+        toast.classList.add("show");
+    });
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+
+        setTimeout(() => toast.remove(), 300);
+    }, 3500);
 }
 
 function renderSharedParty(party) {
@@ -58,13 +240,22 @@ function renderSharedParty(party) {
 
         if (registration) {
             registrationHTML = `
-                <span class="${registrationClass}">
-                    ${escapeSharedHTML(registrationText)}
-                </span>
-                ${isMyRegistration
-                    ? `<span class="shared-my-slot">YOUR SLOT</span>`
+        <span class="${registrationClass}">
+            ${escapeSharedHTML(registrationText)}
+        </span>
+
+        ${isMyRegistration
+                    ? `
+                <span class="shared-my-slot">YOUR SLOT</span>
+                <button
+                    type="button"
+                    class="btn shared-cancel-btn"
+                    onclick="cancelSharedRegistration(${Number(registration.id)})">
+                    CANCEL
+                </button>
+            `
                     : ""}
-            `;
+    `;
         } else if (currentSharedActivity?.status === "OPEN") {
             registrationHTML = myRegistration
                 ? `<button type="button"
@@ -81,8 +272,14 @@ function renderSharedParty(party) {
             registrationHTML = `<span>REGISTRATION CLOSED</span>`;
         }
 
+        const slotStatus = registration
+            ? "REGISTERED"
+            : currentSharedActivity?.status === "OPEN"
+                ? "AVAILABLE"
+                : "CLOSED";
+
         return `
-            <tr>
+            <tr data-slot-status="${slotStatus}">
                 <td>${escapeSharedHTML(slot.slot_number)}</td>
                 <td>${escapeSharedHTML(slot.notes)}</td>
                 <td>${escapeSharedHTML(slot.role)}</td>
@@ -126,6 +323,17 @@ function renderSharedParty(party) {
             </div>
         </div>
     `;
+}
+function filterSharedSlots() {
+    const filter = shared$("sharedSlotFilter")?.value || "ALL";
+
+    document.querySelectorAll(
+        ".shared-table tbody tr[data-slot-status]"
+    ).forEach(row => {
+        const status = row.dataset.slotStatus;
+
+        row.hidden = filter !== "ALL" && status !== filter;
+    });
 }
 
 function openSharedRegister(slotId) {
@@ -172,6 +380,70 @@ function openSharedRegister(slotId) {
     shared$("confirmRegister").textContent = "Confirm Registration";
 
     shared$("registerModal").classList.add("show");
+}
+
+async function cancelSharedRegistration(memberId) {
+    if (!memberId || !Number.isFinite(Number(memberId))) {
+        showCDGToast("Invalid registration ID.", "error");
+        return;
+    }
+
+    const confirmed = await showCDGConfirm({
+        title: "Cancel Registration?",
+        message: "Are you sure you want to leave this composition? Your slot will become available to other players.",
+        confirmText: "CANCEL REGISTRATION",
+        cancelText: "KEEP MY SLOT",
+        icon: "!",
+        danger: true
+    });
+
+    if (!confirmed) return;
+
+    try {
+        const isAdmin = sharedCurrentUser.role === true;
+
+        const { data, error } = await supabaseClient.rpc(
+            "activity_cancel_registration",
+            {
+                p_member_token: isAdmin
+                    ? null
+                    : sessionStorage.getItem("memberToken"),
+
+                p_admin_ign: isAdmin
+                    ? sharedCurrentUser.ign
+                    : null,
+
+                p_admin_token: isAdmin
+                    ? sessionStorage.getItem("adminToken")
+                    : null,
+
+                p_member_id: Number(memberId)
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Unable to cancel registration."
+            );
+        }
+
+        showCDGToast(
+            "Your registration has been cancelled successfully.",
+            "success"
+        );
+
+        await loadSharedActivity();
+
+    } catch (error) {
+        console.error("Cancel registration error:", error);
+
+        showCDGToast(
+            error.message || "Failed to cancel registration.",
+            "error"
+        );
+    }
 }
 
 function closeSharedRegister() {
@@ -357,8 +629,8 @@ async function submitSharedTransfer() {
     }
 }
 
-
-async function loadSharedActivity() {
+async function loadSharedActivity(isRealtimeRefresh = false) {
+    filterSharedSlots();
     const code = getShareCode();
 
     if (!code) {
@@ -390,6 +662,16 @@ async function loadSharedActivity() {
             ...activity,
             parties
         };
+
+        // Subscribe only once per activity.
+        if (
+            !sharedRealtimeChannel ||
+            sharedSubscribedActivityId !== activity.id
+        ) {
+            subscribeSharedActivity(activity.id);
+            sharedSubscribedActivityId = activity.id;
+        }
+
         shared$("activityName").textContent =
             activity.activity_name;
 
@@ -408,7 +690,9 @@ async function loadSharedActivity() {
         shared$("sharedParties").hidden = false;
 
         shared$("activityFeedback").textContent =
-            "Composition loaded successfully.";
+            isRealtimeRefresh
+                ? "Live updates synchronized."
+                : "Composition loaded successfully.";
 
     } catch (error) {
         console.error("Shared activity error:", error);
@@ -466,6 +750,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Load activity even if a modal element is missing
+    const sharedSlotFilter = shared$("sharedSlotFilter");
+
+    if (sharedSlotFilter) {
+        sharedSlotFilter.addEventListener("change", filterSharedSlots);
+    }
     loadSharedActivity();
 });
 
