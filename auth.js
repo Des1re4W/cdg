@@ -68,7 +68,7 @@ if (loginForm) {
             }
 
             sessionStorage.removeItem("mustChangePassword");
-            window.location.replace("/index");
+            window.location.href = "/index.html";
 
         } catch (error) {
             message.textContent = error.message || "Login failed.";

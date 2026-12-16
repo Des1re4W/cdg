@@ -1,0 +1,75 @@
+
+.caller-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.caller-actions[hidden] {
+    display: none !important;
+}
+
+.composition-select-box {
+    position: relative;
+}
+
+.composition-select-box > .transfer-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+}
+
+#compositionSelectModal {
+    display: none;
+    z-index: 10000;
+}
+
+#compositionSelectModal.is-open {
+    display: flex;
+}
+
+#compositionSelectList {
+    display: grid;
+    gap: 10px;
+    margin: 22px 0;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.composition-choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid rgba(214, 180, 90, 0.2);
+    border-radius: 10px;
+    background: rgba(214, 180, 90, 0.045);
+}
+
+.composition-choice strong {
+    display: block;
+    color: #e8cc83;
+}
+
+.composition-choice small {
+    display: block;
+    margin-top: 5px;
+    opacity: 0.65;
+}
+
+.composition-choice button {
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .caller-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .caller-actions button {
+        width: 100%;
+    }
+}

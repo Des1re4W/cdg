@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CDG | Caller Compositions</title>
+
+    <link rel="icon" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="caller.css">
+
+    <script src="idle-logout.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="caller.js?v=20261216-2" defer></script>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="topinner">
+            <div class="brand">
+                <div class="crest">
+                    <img src="logo.png" alt="CDG">
+                </div>
+                Coup De Grace
+            </div>
+
+            <a href="activities.html" class="back-btn">
+                ← BACK TO ACTIVITIES
+            </a>
+        </div>
+    </header>
+
+    <main class="caller-wrap">
+
+        <section class="caller-hero">
+            <div>
+                <span class="eyebrow">CALLER MANAGEMENT</span>
+                <h1>COMPOSITION MANAGER</h1>
+                <p>Create and manage your own 40-slot compositions.</p>
+            </div>
+
+            <span id="callerUserBadge" class="user-badge">LOADING...</span>
+        </section>
+
+        <!-- COMPOSITION LIST -->
+        <section class="caller-panel">
+            <div class="caller-panel-header">
+                <div>
+                    <h2>MY COMP</h2>
+                    <p>Load, edit, or delete your saved compositions.</p>
+                </div>
+
+                <div class="caller-header-actions">
+                    <input type="file" id="compositionFileInput" accept=".csv,.xlsx,.xls" hidden>
+
+                    <button type="button" id="importCompositionBtn" class="import-btn">
+                        <span>↑</span> IMPORT CSV / EXCEL
+                    </button>
+
+                    <button type="button" id="newCompositionBtn" class="gold-btn">
+                        + NEW COMPOSITION
+                    </button>
+                </div>
+            </div>
+
+            <div id="compositionList" class="composition-list">
+                <div class="loading">Loading compositions...</div>
+            </div>
+        </section>
+
+        <!-- COMPOSITION EDITOR -->
+        <section id="compositionEditor" class="caller-panel" hidden>
+
+            <div class="caller-panel-header">
+                <div>
+                    <span class="eyebrow">COMPOSITION EDITOR</span>
+                    <h2 id="editorTitle">NEW COMPOSITION</h2>
+                </div>
+
+                <button type="button" id="closeEditorBtn" class="reject-roster-btn">
+                    CLOSE
+                </button>
+            </div>
+
+            <div class="composition-name-field">
+                <label for="compositionName">COMPOSITION NAME</label>
+                <input type="text" id="compositionName" maxlength="100" placeholder="Example: Main ZvZ">
+            </div>
+
+            <div class="party-editor">
+                <div class="party-editor-header">
+                    <h3>PARTY 1</h3>
+                    <span>20 SLOTS</span>
+                </div>
+
+                <div id="party1Slots" class="composition-slots">
+                    <div class="loading">Preparing slots...</div>
+                </div>
+            </div>
+
+            <div class="party-editor">
+                <div class="party-editor-header">
+                    <h3>PARTY 2</h3>
+                    <span>20 SLOTS</span>
+                </div>
+
+                <div id="party2Slots" class="composition-slots">
+                    <div class="loading">Preparing slots...</div>
+                </div>
+            </div>
+
+            <p id="compositionFeedback" class="feedback"></p>
+
+            <div class="composition-actions">
+                <button type="button" id="cancelCompositionBtn" class="reject-roster-btn">
+                    CANCEL
+                </button>
+
+                <button type="button" id="saveCompositionBtn" class="gold-btn">
+                    SAVE COMPOSITION
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="activity-toast"></div>
+
+</body>
+
+</html>

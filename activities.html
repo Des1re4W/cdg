@@ -36,9 +36,7 @@
 
                 <label>DESCRIPTION</label>
                 <textarea id="editActivityDescription" rows="3"></textarea>
-
-                <label>SCHEDULE DATE AND TIME</label>
-                <label>SCHEDULE DATE (MM/DD/YY)</label>
+                <label>EDIT DATE (MM/DD/YY)</label>
 
                 <input type="text" id="editActivityDateDisplay" placeholder="MM/DD/YY" readonly
                     onclick="document.getElementById('editActivityDatePicker').showPicker()">
@@ -46,7 +44,7 @@
                 <input type="date" id="editActivityDatePicker"
                     style="position:absolute; opacity:0; pointer-events:none; width:1px;">
 
-                <label>SCHEDULE TIME (24-HOUR)</label>
+                <label>EDIT TIME (UTC)</label>
 
                 <input type="text" id="editActivityTime" placeholder="00:00" inputmode="numeric" maxlength="5"
                     autocomplete="off">

@@ -10,6 +10,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="caller-roster.js?v=20261216-1" defer></script>
+  <link rel="stylesheet" href="caller-roster.css">
+  <link rel="stylesheet" href="caller-roster.css">
   <title>CDG | Coup De Grace</title>
 </head>
 
@@ -56,6 +59,33 @@
         CONFIRM TRANSFER
       </button>
     </div>
+  </div>
+</div>
+<!-- COMPOSITION SELECTION MODAL -->
+<div id="compositionSelectModal" class="modal-backdrop" role="dialog" aria-modal="true"
+  aria-labelledby="compositionSelectTitle">
+
+  <div class="modal composition-select-box">
+
+    <button type="button" class="transfer-close" id="closeCompositionSelect">×</button>
+
+    <span class="transfer-eyebrow">CALLER MANAGEMENT</span>
+    <h2 id="compositionSelectTitle">SELECT COMP</h2>
+
+    <p>Choose one of your saved compositions.</p>
+
+    <div id="compositionSelectList">
+      <p>Loading compositions...</p>
+    </div>
+
+    <p id="compositionSelectFeedback" class="feedback"></p>
+
+    <div class="modal-actions">
+      <button type="button" class="btn" id="cancelCompositionSelect">
+        CANCEL
+      </button>
+    </div>
+
   </div>
 </div>
 
@@ -105,11 +135,19 @@
         <span>Open slots</span>
       </div>
       <button type="button" class="btn activities-btn" id="activitiesPageBtn"
-        onclick="window.location.href='/activities'">
+        onclick="window.location.href='/activities.html'">
 
         <span>⚔ ACTIVITIES</span>
         <span id="activitiesCount" class="activities-count"></span>
+        <div id="callerActions" class="caller-actions" hidden>
+          <button type="button" class="btn" id="compManagementBtn">
+            ⚔ COMP MANAGEMENT
+          </button>
 
+          <button type="button" class="btn primary" id="selectCompositionBtn">
+            SET CTA
+          </button>
+        </div>
       </button>
     </section>
 
