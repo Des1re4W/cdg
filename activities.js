@@ -182,6 +182,23 @@ function setupTabs() {
             renderActivities();
         });
     });
+
+    // ACTIVITY SEARCH
+    const searchInput = $("activitySearch");
+    const clearButton = $("clearActivitySearch");
+
+    searchInput?.addEventListener("input", () => {
+        renderActivities();
+    });
+
+    clearButton?.addEventListener("click", () => {
+        if (!searchInput) return;
+
+        searchInput.value = "";
+        searchInput.focus();
+
+        renderActivities();
+    });
 }
 
 
@@ -612,11 +629,31 @@ function renderActivities() {
 
     const list = $("activityList");
 
-    const filtered = currentFilter === "ALL"
-        ? activities
+    // First filter by activity type
+    let filtered = currentFilter === "ALL"
+        ? [...activities]
         : activities.filter(activity =>
             activity.activity_type === currentFilter
         );
+
+    // Then filter by search input
+    const searchTerm = ($("activitySearch")?.value || "")
+        .trim()
+        .toLowerCase();
+
+    if (searchTerm) {
+        filtered = filtered.filter(activity => {
+
+            const searchableText = [
+                activity.activity_name,
+                activity.activity_type,
+                activity.host_ign,
+                activity.description
+            ].join(" ").toLowerCase();
+
+            return searchableText.includes(searchTerm);
+        });
+    }
 
     if (!filtered.length) {
         list.innerHTML = `

@@ -705,6 +705,7 @@ $("search").addEventListener("input", render);
 
 
 let transferring = false;
+
 async function transferTo(party, slot) {
     if (transferring) return;
 
@@ -726,31 +727,55 @@ async function transferTo(party, slot) {
         return;
     }
 
+    if (!target.id) {
+        alert("Invalid destination slot.");
+        return;
+    }
+
     transferring = true;
     render();
 
     try {
+        const isAdmin = currentUser.role === true;
+
         const { data, error } = await supabaseClient.rpc(
             "transfer_roster_registration",
             {
-                p_current_ign: currentUser.ign,
-                p_target_party: target.party,
-                p_target_slot: target.slot,
-                p_target_weapon: target.weapon
+                p_member_token: isAdmin
+                    ? null
+                    : sessionStorage.getItem("memberToken"),
+
+                p_admin_ign: isAdmin
+                    ? currentUser.ign
+                    : null,
+
+                p_admin_token: isAdmin
+                    ? sessionStorage.getItem("adminToken")
+                    : null,
+
+                p_target_slot_id: target.id
             }
         );
 
         if (error) throw error;
 
         if (!data?.success) {
-            throw new Error(data?.message || "Transfer failed.");
+            throw new Error(
+                data?.message || "Transfer failed."
+            );
         }
+
+        alert("Registration transferred successfully!");
 
         await loadRoster();
 
     } catch (error) {
         console.error("Transfer error:", error);
-        alert(error.message || "Unable to transfer registration.");
+
+        alert(
+            error.message || "Unable to transfer registration."
+        );
+
         await loadRoster();
 
     } finally {
@@ -758,6 +783,7 @@ async function transferTo(party, slot) {
         render();
     }
 }
+
 
 
 $("roleFilter").addEventListener("change", render);
