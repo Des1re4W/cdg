@@ -326,16 +326,85 @@ function renderSharedParty(party) {
 }
 function filterSharedSlots() {
     const filter = shared$("sharedSlotFilter")?.value || "ALL";
+    const selectedRole = shared$("sharedRoleFilter")?.value || "ALL";
+
+    const searchTerm = (
+        shared$("sharedActivitySearch")?.value || ""
+    ).trim().toLowerCase();
 
     document.querySelectorAll(
         ".shared-table tbody tr[data-slot-status]"
     ).forEach(row => {
+
         const status = row.dataset.slotStatus;
 
-        row.hidden = filter !== "ALL" && status !== filter;
+        // ROLE is the third table column
+        const rowRole = (row.cells[2]?.textContent || "")
+            .trim()
+            .toLowerCase();
+
+        const normalizedSelectedRole = selectedRole
+            .trim()
+            .toLowerCase();
+
+        const rowText = row.textContent.toLowerCase();
+
+        const matchesStatus =
+            filter === "ALL" || status === filter;
+
+        const matchesRole =
+            selectedRole === "ALL" ||
+            rowRole === normalizedSelectedRole;
+
+        const matchesSearch =
+            !searchTerm || rowText.includes(searchTerm);
+
+        row.hidden = !(
+            matchesStatus &&
+            matchesRole &&
+            matchesSearch
+        );
     });
 }
+function populateSharedRoleFilter() {
+    const roleFilter = shared$("sharedRoleFilter");
 
+    if (!roleFilter) {
+        console.error("sharedRoleFilter element not found.");
+        return;
+    }
+
+    const currentValue = roleFilter.value || "ALL";
+
+    const roles = [
+        ...new Set(
+            (currentSharedActivity?.parties || [])
+                .flatMap(party => party.slots || [])
+                .map(slot => String(slot.role || "").trim())
+                .filter(role => role !== "")
+        )
+    ].sort((a, b) => a.localeCompare(b));
+
+    roleFilter.innerHTML = `
+        <option value="ALL">ALL ROLES</option>
+        ${roles.map(role => `
+            <option value="${escapeSharedHTML(role)}">
+                ${escapeSharedHTML(role.toUpperCase())}
+            </option>
+        `).join("")}
+    `;
+
+    // Restore selection after realtime refresh
+    roleFilter.value = roles.some(
+        role => role.toLowerCase() === currentValue.toLowerCase()
+    )
+        ? roles.find(
+            role => role.toLowerCase() === currentValue.toLowerCase()
+        )
+        : "ALL";
+
+    console.log("Available shared roles:", roles);
+}
 function openSharedRegister(slotId) {
     if (
         currentSharedActivity?.parties?.some(party =>
@@ -689,6 +758,10 @@ async function loadSharedActivity(isRealtimeRefresh = false) {
 
         shared$("sharedParties").hidden = false;
 
+        // Refresh available roles and reapply all filters
+        populateSharedRoleFilter();
+        filterSharedSlots();
+
         shared$("activityFeedback").textContent =
             isRealtimeRefresh
                 ? "Live updates synchronized."
@@ -750,11 +823,41 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Load activity even if a modal element is missing
+    // Slot filter
     const sharedSlotFilter = shared$("sharedSlotFilter");
 
-    if (sharedSlotFilter) {
-        sharedSlotFilter.addEventListener("change", filterSharedSlots);
+    // Role filter
+    const sharedRoleFilter = shared$("sharedRoleFilter");
+
+    if (sharedRoleFilter) {
+        sharedRoleFilter.addEventListener(
+            "change",
+            filterSharedSlots
+        );
+    } else {
+        console.error("Role filter dropdown is missing from HTML.");
     }
+
+    // Search input
+    const sharedSearch = shared$("sharedActivitySearch");
+    const clearSharedSearch = shared$("clearSharedSearch");
+
+    if (sharedSearch) {
+        sharedSearch.addEventListener("input", filterSharedSlots);
+    }
+
+    // Clear search
+    if (clearSharedSearch) {
+        clearSharedSearch.addEventListener("click", () => {
+            if (!sharedSearch) return;
+
+            sharedSearch.value = "";
+            sharedSearch.focus();
+
+            filterSharedSlots();
+        });
+    }
+
     loadSharedActivity();
 });
 

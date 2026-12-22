@@ -44,19 +44,36 @@
 
         <section id="sharedParties" hidden>
 
-            <div class="shared-filter">
-                <label for="sharedSlotFilter">FILTER SLOTS:</label>
+            <div class="shared-controls">
 
-                <select id="sharedSlotFilter">
-                    <option value="ALL">ALL SLOTS</option>
-                    <option value="AVAILABLE">AVAILABLE</option>
-                    <option value="REGISTERED">REGISTERED</option>
-                </select>
+                <div class="shared-search">
+                    <span class="search-icon">⌕</span>
+
+                    <input type="search" id="sharedActivitySearch"
+                        placeholder="Search IGN, role, weapon, or equipment..." autocomplete="off">
+
+                    <button type="button" id="clearSharedSearch" aria-label="Clear search">
+                        ×
+                    </button>
+                </div>
+                <div class="shared-filter">
+                    <label for="sharedSlotFilter">FILTER SLOTS:</label>
+                    <select id="sharedSlotFilter">
+                        <option value="ALL">ALL SLOTS</option>
+                        <option value="AVAILABLE">AVAILABLE</option>
+                        <option value="REGISTERED">REGISTERED</option>
+                    </select>
+                </div>
+                <div class="shared-filter">
+                    <label for="sharedRoleFilter">FILTER ROLE:</label>
+
+                    <select id="sharedRoleFilter">
+                        <option value="ALL">ALL ROLES</option>
+                    </select>
+                </div>
             </div>
-
             <div id="sharedParty1"></div>
             <div id="sharedParty2"></div>
-
         </section>
     </main>
 
@@ -103,31 +120,31 @@
         </div>
     </div>
 
-<!-- CDG CONFIRMATION MODAL -->
-<div id="cdgConfirmModal" class="cdg-overlay">
-    <div class="cdg-confirm-card">
-        <div class="cdg-confirm-icon" id="cdgConfirmIcon">!</div>
+    <!-- CDG CONFIRMATION MODAL -->
+    <div id="cdgConfirmModal" class="cdg-overlay">
+        <div class="cdg-confirm-card">
+            <div class="cdg-confirm-icon" id="cdgConfirmIcon">!</div>
 
-        <h2 id="cdgConfirmTitle">Confirm Action</h2>
+            <h2 id="cdgConfirmTitle">Confirm Action</h2>
 
-        <p id="cdgConfirmMessage">
-            Are you sure you want to continue?
-        </p>
+            <p id="cdgConfirmMessage">
+                Are you sure you want to continue?
+            </p>
 
-        <div class="cdg-confirm-actions">
-            <button type="button" id="cdgConfirmCancel">
-                GO BACK
-            </button>
+            <div class="cdg-confirm-actions">
+                <button type="button" id="cdgConfirmCancel">
+                    GO BACK
+                </button>
 
-            <button type="button" id="cdgConfirmAccept">
-                CONFIRM
-            </button>
+                <button type="button" id="cdgConfirmAccept">
+                    CONFIRM
+                </button>
+            </div>
         </div>
     </div>
-</div>
 
-<!-- CDG TOAST NOTIFICATIONS -->
-<div id="cdgToastContainer" class="cdg-toast-container"></div>
+    <!-- CDG TOAST NOTIFICATIONS -->
+    <div id="cdgToastContainer" class="cdg-toast-container"></div>
 
 </body>
 

@@ -544,3 +544,98 @@
         width: calc(100% - 24px);
     }
 }
+/* =====================================
+   MODERN SHARED ACTIVITY SEARCH
+===================================== */
+
+.shared-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.shared-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 480px;
+    height: 48px;
+    background: linear-gradient(145deg, #171717, #101010);
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.25s ease;
+}
+
+.shared-search:hover {
+    border-color: rgba(212, 175, 55, 0.4);
+}
+
+.shared-search:focus-within {
+    border-color: #c9a84c;
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
+}
+
+.shared-search .search-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    color: #c9a84c;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.shared-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 8px;
+    color: #f5f5f5;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 13px;
+}
+
+.shared-search input::placeholder {
+    color: #777;
+}
+
+.shared-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.shared-search button {
+    width: 42px;
+    height: 100%;
+    color: #888;
+    background: transparent;
+    border: none;
+    font-size: 23px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.shared-search button:hover {
+    color: #d4af37;
+}
+
+@media (max-width: 600px) {
+    .shared-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .shared-search {
+        max-width: 100%;
+    }
+}
+.shared-table td:nth-child(4) {
+    color: #3cf518;
+    font-weight: 700;
+}
