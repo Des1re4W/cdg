@@ -822,9 +822,17 @@ document.addEventListener("DOMContentLoaded", () => {
         console.error("Missing HTML element: registerModal");
     }
 
-    // Load activity even if a modal element is missing
     // Slot filter
     const sharedSlotFilter = shared$("sharedSlotFilter");
+
+    if (sharedSlotFilter) {
+        sharedSlotFilter.addEventListener(
+            "change",
+            filterSharedSlots
+        );
+    } else {
+        console.error("Slot filter dropdown is missing from HTML.");
+    }
 
     // Role filter
     const sharedRoleFilter = shared$("sharedRoleFilter");
