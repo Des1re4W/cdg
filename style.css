@@ -1359,3 +1359,276 @@ h1 {
         width: 100%;
     }
 }
+
+
+/* ==========================================
+   CDG NOTIFICATION SYSTEM
+========================================== */
+
+:root {
+    --cdg-gold: #d6ad55;
+    --cdg-gold-light: #f3d58b;
+    --cdg-bg: #111318;
+    --cdg-panel: #191c23;
+    --cdg-border: rgba(214, 173, 85, 0.24);
+    --cdg-text: #f2f2f2;
+    --cdg-muted: #969ba6;
+}
+
+/* TOAST CONTAINER */
+.cdg-toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+/* TOAST */
+.cdg-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 16px 18px;
+    background: linear-gradient(145deg, #20232b, #15171d);
+    border: 1px solid var(--cdg-border);
+    border-left: 4px solid var(--cdg-gold);
+    border-radius: 12px;
+    color: var(--cdg-text);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .45);
+    pointer-events: auto;
+    animation: cdgToastIn .3s ease forwards;
+}
+
+.cdg-toast.success {
+    border-left-color: #43c58a;
+}
+
+.cdg-toast.error {
+    border-left-color: #e35d65;
+}
+
+.cdg-toast.warning {
+    border-left-color: #e6aa45;
+}
+
+.cdg-toast.info {
+    border-left-color: #5b9ee8;
+}
+
+.cdg-toast-icon {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(214, 173, 85, .13);
+    color: var(--cdg-gold-light);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.cdg-toast.success .cdg-toast-icon {
+    color: #43c58a;
+}
+
+.cdg-toast.error .cdg-toast-icon {
+    color: #e35d65;
+}
+
+.cdg-toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.cdg-toast-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    margin-bottom: 4px;
+    color: var(--cdg-gold-light);
+    text-transform: uppercase;
+}
+
+.cdg-toast-message {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #c5c8cf;
+    overflow-wrap: anywhere;
+}
+
+.cdg-toast-close {
+    border: 0;
+    background: transparent;
+    color: #858b96;
+    cursor: pointer;
+    font-size: 19px;
+    padding: 0;
+    line-height: 1;
+}
+
+.cdg-toast-close:hover {
+    color: white;
+}
+
+.cdg-toast.removing {
+    animation: cdgToastOut .25s ease forwards;
+}
+
+@keyframes cdgToastIn {
+    from {
+        opacity: 0;
+        transform: translateX(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes cdgToastOut {
+    to {
+        opacity: 0;
+        transform: translateX(25px);
+    }
+}
+
+/* ==========================================
+   CDG CONFIRMATION DIALOG
+========================================== */
+
+.cdg-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .78);
+    backdrop-filter: blur(7px);
+    animation: cdgOverlayIn .2s ease;
+}
+
+.cdg-confirm-box {
+    width: min(420px, 100%);
+    padding: 27px;
+    background: linear-gradient(145deg, #20232b, #15171d);
+    border: 1px solid var(--cdg-border);
+    border-radius: 17px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, .65);
+    animation: cdgDialogIn .25s ease;
+}
+
+.cdg-confirm-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+    border-radius: 14px;
+    background: rgba(214, 173, 85, .12);
+    color: var(--cdg-gold-light);
+    font-size: 23px;
+}
+
+.cdg-confirm-title {
+    color: var(--cdg-gold-light);
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+
+.cdg-confirm-message {
+    color: #aeb3bd;
+    font-size: 14px;
+    line-height: 1.65;
+    margin-bottom: 25px;
+    overflow-wrap: anywhere;
+}
+
+.cdg-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.cdg-confirm-btn {
+    min-width: 105px;
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.cdg-confirm-cancel {
+    background: #292d36;
+    border: 1px solid #393e49;
+    color: #c4c8d0;
+}
+
+.cdg-confirm-cancel:hover {
+    background: #343944;
+    color: white;
+}
+
+.cdg-confirm-accept {
+    background: linear-gradient(135deg, #e5c16f, #b98b35);
+    border: 1px solid #e5c16f;
+    color: #17130b;
+}
+
+.cdg-confirm-accept:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.cdg-confirm-accept.danger {
+    background: linear-gradient(135deg, #df6868, #a9363e);
+    border-color: #df6868;
+    color: white;
+}
+
+@keyframes cdgOverlayIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes cdgDialogIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 600px) {
+    .cdg-toast-container {
+        top: 12px;
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+
+    .cdg-confirm-box {
+        padding: 22px;
+    }
+
+    .cdg-confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .cdg-confirm-btn {
+        width: 100%;
+    }
+}
