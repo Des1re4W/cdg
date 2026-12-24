@@ -12,7 +12,6 @@
   <script src="script.js" defer></script>
   <script src="caller-roster.js?v=20261216-1" defer></script>
   <link rel="stylesheet" href="caller-roster.css">
-  <link rel="stylesheet" href="caller-roster.css">
   <title>CDG | Coup De Grace</title>
 </head>
 
@@ -99,6 +98,12 @@
           <img src="logo.png" alt="Guild Crest">
         </div>
         <div>Coup De Grace</div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn profile-btn" id="openProfile">
+          <span>♟</span> MY PROFILE
+        </button>
       </div>
     </div>
   </header>
@@ -214,7 +219,7 @@
       </p>
 
       <div class="logged-in-player">
-        Register as:
+        REGISTERING FOR
         <strong id="loggedInIGN"></strong>
       </div>
 
@@ -277,7 +282,53 @@
 
     </div>
   </div>
+  <!-- PROFILE MODAL -->
+  <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
 
+    <div class="modal profile-modal">
+
+      <div class="modal-header">
+        <h2 id="profileModalTitle">MY PROFILE</h2>
+
+        <button type="button" id="closeProfile" class="modal-close">
+          &times;
+        </button>
+      </div>
+
+      <div class="profile-content">
+
+        <div class="profile-field">
+          <span>IN-GAME NAME</span>
+          <strong id="profileIGN">—</strong>
+        </div>
+
+        <div class="profile-field">
+          <span>ACCOUNT TYPE</span>
+          <strong id="profileRole">—</strong>
+        </div>
+
+        <div class="profile-field">
+          <span>REGISTERED AS</span>
+          <strong id="profileRegisteredAs">Not registered</strong>
+        </div>
+
+      </div>
+
+      <div class="modal-actions profile-actions">
+
+        <button type="button" id="changePasswordBtn" class="btn">
+          CHANGE PASSWORD
+        </button>
+
+        <button type="button" id="profileDone" class="btn primary">
+          DONE
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
 </body>
 
 </html>

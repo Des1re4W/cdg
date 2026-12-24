@@ -21,7 +21,7 @@ let activeParty = "1";
 let selectedPlayer = null;
 let pendingRemoval = null;
 let transferring = false;
-
+let pendingTransferTarget = null;
 const $ = id => document.getElementById(id);
 
 // ==========================================
@@ -725,12 +725,16 @@ ${!filled ? `
 ` : `
     <div class="slot-actions">
         ${isMyRegistration ? `
-            <button
-                class="btn remove-btn"
-                onclick="cancelMyRegistration()">
-                CANCEL REGISTRATION
-            </button>
-        ` : ""}
+    <button
+        class="btn remove-btn"
+        ${!registrationAvailable ? "disabled" : ""}
+        onclick="cancelMyRegistration()">
+        ${registrationAvailable
+                ? "CANCEL REGISTRATION"
+                : "REGISTRATION CLOSED"
+            }
+    </button>
+` : ""}
 
         ${currentUser?.role === true ? `
             <button
@@ -769,7 +773,7 @@ function openRegister(party, slot) {
     $("modalDescription").textContent =
         `${selectedPlayer.role} — ${selectedPlayer.weapon}`;
 
-    $("loggedInIGN").textContent = currentUser.ign;
+    $("loggedInIGN").textContent = selectedPlayer.weapon || "Weapon not specified";
 
     $("modalFeedback").textContent = "";
     $("modalFeedback").className = "feedback";
@@ -1154,9 +1158,15 @@ document.querySelectorAll(".tab").forEach(button => {
 // TRANSFER REGISTRATION
 // ==========================================
 
-async function transferTo(party, slot) {
+
+// ==========================================
+// TRANSFER REGISTRATION — CONFIRMATION MODAL
+// ==========================================
+
+function transferTo(party, slot) {
 
     if (transferring) return;
+
     if (!registrationAvailable) {
         showToast(
             "Transfers are currently disabled because registration is closed.",
@@ -1164,10 +1174,14 @@ async function transferTo(party, slot) {
         );
         return;
     }
+
     const currentRegistration = getMyRegistration();
 
     if (!currentRegistration) {
-        alert("You don't have an existing registration.");
+        showToast(
+            "You don't have an existing registration.",
+            "warning"
+        );
         return;
     }
 
@@ -1177,19 +1191,109 @@ async function transferTo(party, slot) {
     );
 
     if (!target || target.ign.trim()) {
-        alert("This roster slot is no longer available.");
-        await loadRoster();
+        showToast(
+            "This roster slot is no longer available.",
+            "warning"
+        );
+        loadRoster();
         return;
     }
 
     if (!target.id) {
-        alert("Invalid destination slot.");
+        showToast("Invalid destination slot.", "error");
         return;
     }
 
-    if (target.id === currentRegistration.id) return;
+    if (target.id === currentRegistration.id) {
+        showToast("You are already in this slot.", "info");
+        return;
+    }
+
+    // Store destination until confirmation.
+    pendingTransferTarget = target;
+
+    // Populate current position.
+    $("transferCurrentParty").textContent =
+        `PARTY ${currentRegistration.party}`;
+
+    $("transferCurrentRole").textContent =
+        currentRegistration.role || "UNASSIGNED";
+
+    $("transferCurrentWeapon").textContent =
+        currentRegistration.weapon || "No weapon specified";
+
+    // Populate destination position.
+    $("transferNewParty").textContent =
+        `PARTY ${target.party}`;
+
+    $("transferNewRole").textContent =
+        target.role || "UNASSIGNED";
+
+    $("transferNewWeapon").textContent =
+        target.weapon || "No weapon specified";
+
+    // Reset confirmation button.
+    const confirmButton = $("confirmTransfer");
+
+    if (confirmButton) {
+        confirmButton.disabled = false;
+        confirmButton.textContent = "CONFIRM TRANSFER";
+    }
+
+    // Show modal.
+    $("transferModal")?.classList.add("show");
+}
+
+function closeTransferModal() {
+
+    if (transferring) return;
+
+    $("transferModal")?.classList.remove("show");
+
+    pendingTransferTarget = null;
+}
+
+// ==========================================
+// CONFIRM TRANSFER
+// ==========================================
+
+async function confirmTransfer() {
+
+    if (transferring || !pendingTransferTarget) return;
+
+    if (!registrationAvailable) {
+        showToast(
+            "Registration is currently closed. Transfer cancelled.",
+            "warning"
+        );
+
+        closeTransferModal();
+        return;
+    }
+
+    const target = pendingTransferTarget;
+    const currentRegistration = getMyRegistration();
+
+    if (!currentRegistration) {
+        showToast(
+            "Your current registration could not be found.",
+            "error"
+        );
+
+        closeTransferModal();
+        await loadRoster();
+        return;
+    }
+
+    const confirmButton = $("confirmTransfer");
 
     transferring = true;
+
+    if (confirmButton) {
+        confirmButton.disabled = true;
+        confirmButton.textContent = "TRANSFERRING...";
+    }
+
     render();
 
     try {
@@ -1223,7 +1327,13 @@ async function transferTo(party, slot) {
             );
         }
 
-        alert("Registration transferred successfully!");
+        $("transferModal")?.classList.remove("show");
+        pendingTransferTarget = null;
+
+        showToast(
+            `Successfully transferred to Party ${target.party}, Slot ${target.slot}.`,
+            "success"
+        );
 
         await loadRoster();
 
@@ -1231,8 +1341,9 @@ async function transferTo(party, slot) {
 
         console.error("TRANSFER ERROR:", error);
 
-        alert(
-            error.message || "Unable to transfer registration."
+        showToast(
+            error.message || "Unable to transfer registration.",
+            "error"
         );
 
         await loadRoster();
@@ -1240,14 +1351,60 @@ async function transferTo(party, slot) {
     } finally {
 
         transferring = false;
+
+        if (confirmButton) {
+            confirmButton.disabled = false;
+            confirmButton.textContent = "CONFIRM TRANSFER";
+        }
+
         render();
     }
 }
 
+
+// ==========================================
+// MODAL AND FILTER EVENT LISTENERS
+// ==========================================
 // ==========================================
 // MODAL AND FILTER EVENT LISTENERS
 // ==========================================
 
+// Your existing modal and filter listeners stay here...
+
+// ==========================================
+// TRANSFER MODAL CONTROLS
+// ==========================================
+
+$("closeTransfer")?.addEventListener(
+    "click",
+    closeTransferModal
+);
+
+$("cancelTransfer")?.addEventListener(
+    "click",
+    closeTransferModal
+);
+
+$("confirmTransfer")?.addEventListener(
+    "click",
+    confirmTransfer
+);
+
+$("transferModal")?.addEventListener("click", event => {
+    if (event.target === $("transferModal")) {
+        closeTransferModal();
+    }
+});
+
+// Close transfer modal using Escape key
+document.addEventListener("keydown", event => {
+    if (
+        event.key === "Escape" &&
+        $("transferModal")?.classList.contains("show")
+    ) {
+        closeTransferModal();
+    }
+});
 $("roleFilter")?.addEventListener(
     "change",
     render
@@ -1565,5 +1722,91 @@ async function initializeCDGPage() {
 
     console.log("CDG PAGE INITIALIZED");
 }
+// ==========================================
+// PROFILE MANAGEMENT
+// ==========================================
 
+// ==========================================
+// PROFILE MANAGEMENT
+// ==========================================
+
+function openProfile() {
+
+    const modal = $("profileModal");
+
+    if (!modal) {
+        console.error("PROFILE MODAL NOT FOUND");
+        return;
+    }
+
+    const registration = getMyRegistration();
+
+    $("profileIGN").textContent = currentUser.ign;
+
+    $("profileRole").textContent =
+        currentUser.role === true ? "ADMIN" : "MEMBER";
+
+    $("profileRegisteredAs").textContent =
+        registration
+            ? registration.weapon || registration.role || "Not specified"
+            : "Not registered";
+
+    modal.classList.add("show");
+}
+
+function closeProfile() {
+    $("profileModal")?.classList.remove("show");
+}
+
+$("openProfile")?.addEventListener("click", openProfile);
+
+$("closeProfile")?.addEventListener("click", closeProfile);
+
+$("profileDone")?.addEventListener("click", closeProfile);
+
+$("profileModal")?.addEventListener("click", event => {
+    if (event.target === $("profileModal")) {
+        closeProfile();
+    }
+});
+
+$("changePasswordBtn")?.addEventListener("click", () => {
+    window.location.href = "change-password.html";
+});
+
+function closeProfile() {
+    $("profileModal")?.classList.remove("show");
+}
+
+$("openProfile")?.addEventListener(
+    "click",
+    openProfile
+);
+
+$("closeProfile")?.addEventListener(
+    "click",
+    closeProfile
+);
+
+$("profileDone")?.addEventListener(
+    "click",
+    closeProfile
+);
+
+$("profileModal")?.addEventListener(
+    "click",
+    event => {
+        if (event.target === $("profileModal")) {
+            closeProfile();
+        }
+    }
+);
+
+// CHANGE PASSWORD
+$("changePasswordBtn")?.addEventListener(
+    "click",
+    () => {
+        window.location.href = "change-password.html";
+    }
+);
 initializeCDGPage();
