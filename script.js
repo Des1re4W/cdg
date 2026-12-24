@@ -1365,15 +1365,6 @@ async function confirmTransfer() {
 // ==========================================
 // MODAL AND FILTER EVENT LISTENERS
 // ==========================================
-// ==========================================
-// MODAL AND FILTER EVENT LISTENERS
-// ==========================================
-
-// Your existing modal and filter listeners stay here...
-
-// ==========================================
-// TRANSFER MODAL CONTROLS
-// ==========================================
 
 $("closeTransfer")?.addEventListener(
     "click",
@@ -1455,7 +1446,7 @@ $("removeModal")?.addEventListener("click", event => {
     }
 
 });
-
+// end modal and filter event listeners
 // ==========================================
 // ADMIN BUTTON VISIBILITY
 // ==========================================
