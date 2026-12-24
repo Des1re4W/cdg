@@ -2723,3 +2723,83 @@ h1 {
         animation: none;
     }
 }
+/* ==========================================
+   CHANGE PASSWORD MODAL
+========================================== */
+
+.password-modal {
+    width: min(440px, calc(100% - 30px));
+    padding: 28px;
+}
+
+.password-modal .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.password-modal h2 {
+    margin: 8px 0 0;
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+}
+
+.password-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.password-modal label {
+    margin-top: 8px;
+    color: #b9c2d0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.password-modal input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 14px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 9px;
+    outline: none;
+    background: #101722;
+    color: #fff;
+    font: inherit;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.password-modal input:focus {
+    border-color: #c9a45c;
+    box-shadow: 0 0 0 3px rgba(201,164,92,.12);
+}
+
+.password-modal .feedback {
+    min-height: 20px;
+    margin: 8px 0;
+    font-size: .85rem;
+}
+
+.password-modal .feedback.error {
+    color: #f87171;
+}
+
+.password-modal .feedback.success {
+    color: #4ade80;
+}
+
+.password-modal .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.password-modal button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}

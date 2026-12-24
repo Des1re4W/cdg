@@ -329,6 +329,50 @@
     </div>
 
   </div>
+  <!-- CHANGE PASSWORD MODAL -->
+  <div class="modal-backdrop" id="changePasswordModal" role="dialog" aria-modal="true"
+    aria-labelledby="changePasswordTitle">
+
+    <div class="modal password-modal">
+
+      <div class="modal-header">
+        <div>
+          <span class="transfer-eyebrow">ACCOUNT SECURITY</span>
+          <h2 id="changePasswordTitle">CHANGE PASSWORD</h2>
+        </div>
+
+        <button type="button" class="modal-close" id="closeChangePassword">&times;</button>
+      </div>
+
+      <form id="changePasswordForm">
+
+        <label for="currentPassword">CURRENT PASSWORD</label>
+        <input type="password" id="currentPassword" placeholder="Enter current password" autocomplete="current-password"
+          required>
+
+        <label for="newPassword">NEW PASSWORD</label>
+        <input type="password" id="newPassword" placeholder="Enter new password" autocomplete="new-password"
+          minlength="8" required>
+
+        <label for="confirmNewPassword">CONFIRM NEW PASSWORD</label>
+        <input type="password" id="confirmNewPassword" placeholder="Confirm new password" autocomplete="new-password"
+          minlength="8" required>
+
+        <p id="changePasswordFeedback" class="feedback"></p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn" id="cancelChangePassword">
+            CANCEL
+          </button>
+
+          <button type="submit" class="btn primary" id="saveNewPassword">
+            UPDATE PASSWORD
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
 </body>
 
 </html>

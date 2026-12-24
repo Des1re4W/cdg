@@ -1869,8 +1869,161 @@ $("profileModal")?.addEventListener("click", event => {
     }
 });
 
-$("changePasswordBtn")?.addEventListener("click", () => {
-    window.location.href = "change-password.html";
+// ==========================================
+// CHANGE PASSWORD MODAL
+// ==========================================
+
+const changePasswordModal =
+    document.getElementById("changePasswordModal");
+
+const changePasswordForm =
+    document.getElementById("changePasswordForm");
+
+const changePasswordFeedback =
+    document.getElementById("changePasswordFeedback");
+
+const saveNewPassword =
+    document.getElementById("saveNewPassword");
+
+function openChangePasswordModal() {
+    document.getElementById("profileModal")
+        ?.classList.remove("show");
+
+    changePasswordForm?.reset();
+
+    changePasswordFeedback.textContent = "";
+    changePasswordFeedback.className = "feedback";
+
+    changePasswordModal?.classList.add("show");
+}
+
+function closeChangePasswordModal() {
+    changePasswordModal?.classList.remove("show");
+    changePasswordForm?.reset();
+}
+
+document.getElementById("changePasswordBtn")
+    ?.addEventListener("click", openChangePasswordModal);
+
+document.getElementById("closeChangePassword")
+    ?.addEventListener("click", closeChangePasswordModal);
+
+document.getElementById("cancelChangePassword")
+    ?.addEventListener("click", closeChangePasswordModal);
+
+changePasswordModal?.addEventListener("click", event => {
+    if (event.target === changePasswordModal) {
+        closeChangePasswordModal();
+    }
+});
+
+// ==========================================
+// SUBMIT PASSWORD CHANGE
+// ==========================================
+
+changePasswordForm?.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const currentPassword =
+        document.getElementById("currentPassword").value;
+
+    const newPassword =
+        document.getElementById("newPassword").value;
+
+    const confirmPassword =
+        document.getElementById("confirmNewPassword").value;
+
+    const profile = JSON.parse(
+        sessionStorage.getItem("currentProfile") || "null"
+    );
+
+    if (!profile?.ign) {
+        changePasswordFeedback.textContent =
+            "Your session has expired. Please log in again.";
+
+        changePasswordFeedback.className = "feedback error";
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        changePasswordFeedback.textContent =
+            "Password must contain at least 8 characters.";
+
+        changePasswordFeedback.className = "feedback error";
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        changePasswordFeedback.textContent =
+            "New passwords do not match.";
+
+        changePasswordFeedback.className = "feedback error";
+        return;
+    }
+
+    if (currentPassword === newPassword) {
+        changePasswordFeedback.textContent =
+            "New password must be different from your current password.";
+
+        changePasswordFeedback.className = "feedback error";
+        return;
+    }
+
+    saveNewPassword.disabled = true;
+    saveNewPassword.textContent = "UPDATING...";
+
+    changePasswordFeedback.textContent = "";
+
+    try {
+        const { data, error } = await supabaseClient.rpc(
+            "change_own_password",
+            {
+                p_ign: profile.ign,
+                p_current_password: currentPassword,
+                p_new_password: newPassword
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Unable to update password."
+            );
+        }
+
+        changePasswordFeedback.textContent =
+            "Password updated successfully!";
+
+        changePasswordFeedback.className =
+            "feedback success";
+
+        changePasswordForm.reset();
+
+        // Clear the forced password-change flag, if present.
+        sessionStorage.removeItem("mustChangePassword");
+
+        saveNewPassword.textContent = "UPDATED";
+
+        setTimeout(() => {
+            closeChangePasswordModal();
+
+            saveNewPassword.disabled = false;
+            saveNewPassword.textContent = "UPDATE PASSWORD";
+        }, 1200);
+
+    } catch (error) {
+        console.error("Change password error:", error);
+
+        changePasswordFeedback.textContent =
+            error.message || "Failed to update password.";
+
+        changePasswordFeedback.className =
+            "feedback error";
+
+        saveNewPassword.disabled = false;
+        saveNewPassword.textContent = "UPDATE PASSWORD";
+    }
 });
 
 function closeProfile() {
@@ -1901,11 +2054,5 @@ $("profileModal")?.addEventListener(
     }
 );
 
-// CHANGE PASSWORD
-$("changePasswordBtn")?.addEventListener(
-    "click",
-    () => {
-        window.location.href = "change-password.html";
-    }
-);
+
 initializeCDGPage();
