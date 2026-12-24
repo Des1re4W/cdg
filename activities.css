@@ -997,3 +997,86 @@
         font-size: 12px;
     }
 }
+/* =========================================
+   MODERN TRANSFER SLOT BUTTON
+========================================= */
+
+.transfer-slot-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    width: 100%;
+    min-height: 40px;
+    margin-top: 12px;
+    padding: 10px 15px;
+
+    color: #f5d77b;
+    background: linear-gradient(
+        135deg,
+        rgba(212, 175, 55, 0.13),
+        rgba(212, 175, 55, 0.04)
+    );
+
+    border: 1px solid rgba(212, 175, 55, 0.38);
+    border-radius: 9px;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.transfer-slot-btn:hover {
+    color: #fff3c4;
+    background: linear-gradient(
+        135deg,
+        rgba(212, 175, 55, 0.27),
+        rgba(212, 175, 55, 0.12)
+    );
+
+    border-color: #d4af37;
+    box-shadow: 0 0 16px rgba(212, 175, 55, 0.13);
+    transform: translateY(-2px);
+}
+
+.transfer-slot-btn:active {
+    transform: translateY(0);
+}
+
+.transfer-slot-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.transfer-slot-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 22px;
+    height: 22px;
+
+    color: #11151d;
+    background: #d4af37;
+    border-radius: 6px;
+
+    font-size: 15px;
+    font-weight: 900;
+}
+
+@media (max-width: 600px) {
+    .transfer-slot-btn {
+        min-height: 42px;
+        font-size: 10px;
+    }
+}

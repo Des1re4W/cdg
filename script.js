@@ -1556,18 +1556,53 @@ $("removeModal")?.addEventListener("click", event => {
 });
 // end modal and filter event listeners
 // ==========================================
-// ADMIN BUTTON VISIBILITY
+// ADMIN / CALLER BUTTON VISIBILITY
 // ==========================================
 
-const removeAllButton =
-    $("removeAllRegistrationsButton");
+// Remove All button — ADMIN ONLY
+const removeAllButton = $("removeAllRegistrationsButton");
 
 if (removeAllButton) {
-
     removeAllButton.style.display =
         currentUser?.role === true ? "" : "none";
-
 }
+
+// Comp Management — CALLERS ONLY
+// ==========================================
+// COMP MANAGEMENT — CALLERS ONLY
+// ==========================================
+
+const callerActions = $("callerActions");
+const compManagementBtn = $("compManagementBtn");
+
+const isCaller = currentUser?.is_caller === true;
+
+if (callerActions) {
+    callerActions.hidden = !isCaller;
+
+    callerActions.style.setProperty(
+        "display",
+        isCaller ? "flex" : "none",
+        "important"
+    );
+}
+
+if (compManagementBtn) {
+    compManagementBtn.disabled = !isCaller;
+
+    compManagementBtn.addEventListener("click", () => {
+        if (!isCaller) return;
+
+        window.location.href = "caller.html";
+    });
+}
+
+console.log("CALLER PERMISSION CHECK:", {
+    ign: currentUser?.ign,
+    is_caller: currentUser?.is_caller,
+    visible: isCaller,
+    buttonFound: !!compManagementBtn
+});
 
 // ==========================================
 // ACTIVITIES COUNTER

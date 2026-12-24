@@ -246,8 +246,20 @@ function setupButtons() {
             );
             return;
         }
+        // TRANSFER REGISTRATION
+        const transferButton = event.target.closest(
+            "[data-transfer-registration]"
+        );
 
-        // REMOVE PLAYER / CANCEL REGISTRATION
+        if (transferButton) {
+            await openRegistrationTransfer(
+                transferButton.dataset.transferRegistration,
+                transferButton.dataset.transferActivity,
+                transferButton.dataset.transferSlot
+            );
+            return;
+        }
+        // REMOVE PLAYER / CANCEL REGISTRATION  
         const removeRegistrationButton = event.target.closest(
             "[data-remove-registration]"
         );
@@ -269,6 +281,8 @@ function setupButtons() {
             await registerRosterSlot(
                 registerButton.dataset.registerSlot
             );
+
+            return;
         }
         // EDIT ACTIVITY
         const editButton = event.target.closest("[data-edit-activity]");
@@ -287,39 +301,26 @@ function setupButtons() {
 ========================================= */
 
 async function loadActivities() {
-
     const list = $("activityList");
 
-    list.innerHTML = `<div class="loading">Loading activities...</div>`;
+    if (!list) return;
+
+    list.innerHTML = `
+        <div class="loading">Loading activities...</div>
+    `;
 
     try {
-
+        // Load activities, excluding compositions.
         const { data: activityData, error: activityError } =
             await supabaseClient
                 .from("activities")
                 .select("*")
                 .neq("activity_type", "COMPOSITION")
                 .order("created_at", { ascending: false });
-        // Never display shared compositions on the Activities page.
-        if (
-            table === "activities" &&
-            eventType !== "DELETE" &&
-            record?.activity_type === "COMPOSITION"
-        ) {
-            const existingIndex = activities.findIndex(
-                item => String(item.id) === String(record.id)
-            );
 
-            if (existingIndex !== -1) {
-                activities.splice(existingIndex, 1);
-            }
-
-            updateStatistics();
-            renderActivities();
-            return;
-        }
         if (activityError) throw activityError;
 
+        // Load parties.
         const { data: partyData, error: partyError } =
             await supabaseClient
                 .from("activity_parties")
@@ -328,7 +329,7 @@ async function loadActivities() {
 
         if (partyError) throw partyError;
 
-        // Load all party roster slots
+        // Load roster slots.
         const { data: rosterData, error: rosterError } =
             await supabaseClient
                 .from("activity_roster_slots")
@@ -336,7 +337,8 @@ async function loadActivities() {
                 .order("slot_number", { ascending: true });
 
         if (rosterError) throw rosterError;
-        // Load member registrations
+
+        // Load registrations.
         const { data: memberData, error: memberError } =
             await supabaseClient
                 .from("activity_members")
@@ -344,6 +346,7 @@ async function loadActivities() {
                 .order("joined_at", { ascending: true });
 
         if (memberError) throw memberError;
+
         activities = activityData || [];
         parties = partyData || [];
         rosterSlots = rosterData || [];
@@ -353,7 +356,6 @@ async function loadActivities() {
         renderActivities();
 
     } catch (error) {
-
         console.error("Activity loading error:", error);
 
         list.innerHTML = `
@@ -420,7 +422,24 @@ async function handleActivityRealtimeChange(table, payload) {
     const record = eventType === "DELETE"
         ? payload.old
         : payload.new;
+    // Never display shared compositions on the Activities page.
+    if (
+        table === "activities" &&
+        eventType !== "DELETE" &&
+        record?.activity_type === "COMPOSITION"
+    ) {
+        const existingIndex = activities.findIndex(
+            item => String(item.id) === String(record.id)
+        );
 
+        if (existingIndex !== -1) {
+            activities.splice(existingIndex, 1);
+        }
+
+        updateStatistics();
+        renderActivities();
+        return;
+    }
     const recordId = record?.id;
 
     if (recordId == null) {
@@ -488,50 +507,49 @@ function updateStatistics() {
 
 function renderRosterSlot(slot) {
     const profile = getProfile();
+    const currentIgn = String(profile?.ign || "").toLowerCase();
 
+    const activeStatuses = ["PENDING", "APPROVED"];
+
+    // Find the player registered in THIS slot.
     const registration = activityMembers.find(member =>
         String(member.slot_id) === String(slot.id) &&
-        ["PENDING", "APPROVED"].includes(
+        activeStatuses.includes(
             String(member.registration_status).toUpperCase()
         )
     );
 
+    // Find the player's registration in THIS activity only.
     const myRegistration = activityMembers.find(member =>
-        String(member.player_ign).toLowerCase() ===
-        String(profile?.ign || "").toLowerCase() &&
-        ["PENDING", "APPROVED"].includes(
+        String(member.activity_id) === String(slot.activity_id) &&
+        String(member.player_ign).toLowerCase() === currentIgn &&
+        activeStatuses.includes(
             String(member.registration_status).toUpperCase()
         )
     );
 
-    const activity = activities.find(
-        item => String(item.id) === String(slot.activity_id)
+    const activity = activities.find(item =>
+        String(item.id) === String(slot.activity_id)
     );
 
-    const status = registration ? "REGISTERED" : "AVAILABLE";
+    const isHost = profile?.role === true;
+    const isMember = profile?.role === false;
 
     const isMyRegistration = registration &&
-        String(registration.player_ign).toLowerCase() ===
-        String(profile?.ign || "").toLowerCase();
+        String(registration.player_ign || "").trim().toLowerCase() ===
+        currentIgn.trim();
 
     const isMyHostedActivity = activity &&
-        String(activity.host_ign).toLowerCase() ===
-        String(profile?.ign || "").toLowerCase();
+        String(activity.host_ign).toLowerCase() === currentIgn;
+
+    const status = registration ? "REGISTERED" : "AVAILABLE";
 
     let actionHTML = "";
 
     if (registration) {
 
-        if (profile?.role === true && isMyHostedActivity) {
-            actionHTML = `
-            <button
-                type="button"
-                class="reject-roster-btn"
-                data-remove-registration="${escapeHTML(registration.id)}">
-                REMOVE
-            </button>
-        `;
-        } else if (profile?.role === false && isMyRegistration) {
+        // Your current slot: allow cancellation, but don't show transfer here.
+        if (isMyRegistration) {
             actionHTML = `
             <button
                 type="button"
@@ -542,13 +560,35 @@ function renderRosterSlot(slot) {
         `;
         }
 
+        // Host can remove another player's registration in their own activity.
+        else if (isHost && isMyHostedActivity) {
+            actionHTML = `
+            <button
+                type="button"
+                class="reject-roster-btn"
+                data-remove-registration="${escapeHTML(registration.id)}">
+                REMOVE
+            </button>
+        `;
+        }
+
     } else if (myRegistration) {
 
+        // Other available roles: transfer your existing registration here.
         actionHTML = `
+        <button
+            type="button"
+            class="transfer-slot-btn"
+            data-transfer-registration="${escapeHTML(myRegistration.id)}"
+            data-transfer-activity="${escapeHTML(slot.activity_id)}"
+            data-transfer-slot="${escapeHTML(slot.id)}">
 
+            <span class="transfer-slot-icon">↗</span>
+            <span>TRANSFER HERE</span>
+        </button>
     `;
 
-    } else if (profile?.role === false || profile?.role === true) {
+    } else if (isMember || isHost) {
 
         actionHTML = `
         <button
@@ -562,10 +602,8 @@ function renderRosterSlot(slot) {
 
     return `
         <div class="roster-slot">
-
             <div class="roster-slot-header">
                 <strong>SLOT ${escapeHTML(slot.slot_number)}</strong>
-
                 <span class="roster-role">
                     ${escapeHTML(slot.role || "UNASSIGNED")}
                 </span>
@@ -580,48 +618,42 @@ function renderRosterSlot(slot) {
                     <span>WEAPON</span>
                     <strong>${escapeHTML(slot.weapon || "—")}</strong>
                 </div>
-
                 <div>
                     <span>OFFHAND</span>
                     <strong>${escapeHTML(slot.offhand || "—")}</strong>
                 </div>
-
                 <div>
                     <span>HEAD</span>
                     <strong>${escapeHTML(slot.head || "—")}</strong>
                 </div>
-
                 <div>
                     <span>CHEST</span>
                     <strong>${escapeHTML(slot.chest || "—")}</strong>
                 </div>
-
                 <div>
                     <span>SHOES</span>
                     <strong>${escapeHTML(slot.shoes || "—")}</strong>
                 </div>
             </div>
 
-<div class="roster-registration">
-    <strong>PLAYER:</strong>
+            <div class="roster-registration">
+                <strong>PLAYER:</strong>
 
-    <span class="registered-player-ign">
-        ${registration
+                <span class="registered-player-ign">
+                    ${registration
             ? escapeHTML(registration.player_ign)
             : "No registered player"}
-    </span>
+                </span>
 
-    <span class="registration-status ${status.toLowerCase()}">
-        ${escapeHTML(status)}
-    </span>
+                <span class="registration-status ${status.toLowerCase()}">
+                    ${status}
+                </span>
 
-    ${actionHTML}
-</div>
-
+                ${actionHTML}
+            </div>
         </div>
     `;
 }
-
 
 
 
@@ -1033,6 +1065,128 @@ async function removeRosterRegistration(memberId) {
     } catch (error) {
         console.error("Registration removal error:", error);
         showToast(error.message || "Unable to remove registration.");
+    }
+}
+async function openRegistrationTransfer(memberId, activityId, targetSlotId) {
+    const profile = getProfile();
+
+    if (!profile?.ign) {
+        showToast("Please log in first.");
+        return;
+    }
+
+    const currentIgn = String(profile.ign).trim().toLowerCase();
+
+    // Find your existing registration.
+    const currentRegistration = activityMembers.find(member =>
+        String(member.id) === String(memberId) &&
+        String(member.activity_id) === String(activityId) &&
+        String(member.player_ign || "").trim().toLowerCase() === currentIgn &&
+        ["PENDING", "APPROVED"].includes(
+            String(member.registration_status).toUpperCase()
+        )
+    );
+
+    if (!currentRegistration) {
+        showToast("Your registration was not found. Please refresh.");
+        return;
+    }
+
+    // Find the selected destination slot.
+    const targetSlot = rosterSlots.find(slot =>
+        String(slot.id) === String(targetSlotId) &&
+        String(slot.activity_id) === String(activityId)
+    );
+
+    if (!targetSlot) {
+        showToast("Selected roster slot was not found.");
+        return;
+    }
+
+    // Make sure the destination is still available.
+    const occupied = activityMembers.some(member =>
+        String(member.slot_id) === String(targetSlot.id) &&
+        ["PENDING", "APPROVED"].includes(
+            String(member.registration_status).toUpperCase()
+        )
+    );
+
+    if (occupied) {
+        showToast("This roster slot is no longer available.");
+        await loadActivities();
+        return;
+    }
+
+    if (String(currentRegistration.slot_id) === String(targetSlot.id)) {
+        showToast("You are already registered in this slot.");
+        return;
+    }
+
+    const confirmed = await showCDGConfirm({
+        title: "TRANSFER REGISTRATION?",
+        subtitle: `SLOT ${targetSlot.slot_number}`,
+        message: `Move your registration to ${targetSlot.role || "UNASSIGNED"}? Your current slot will become available.`,
+        confirmText: "CONFIRM TRANSFER"
+    });
+
+    if (!confirmed) return;
+
+    const isAdmin = profile.role === true;
+
+    const memberToken = !isAdmin
+        ? sessionStorage.getItem("memberToken")
+        : null;
+
+    const adminCredentials = isAdmin
+        ? getAdminCredentials()
+        : null;
+
+    if (isAdmin && !adminCredentials) {
+        showToast("Host session expired. Please log in again.");
+        return;
+    }
+
+    if (!isAdmin && !memberToken) {
+        showToast("Member session expired. Please log in again.");
+        return;
+    }
+
+    try {
+        const button = document.querySelector(
+            `[data-transfer-slot="${CSS.escape(String(targetSlotId))}"]`
+        );
+
+        if (button) {
+            button.disabled = true;
+            button.innerHTML = "TRANSFERRING...";
+        }
+
+        const { data, error } = await supabaseClient.rpc(
+            "transfer_roster_registration",
+            {
+                p_member_token: memberToken,
+                p_admin_ign: adminCredentials?.p_admin_ign || null,
+                p_admin_token: adminCredentials?.p_admin_token || null,
+                p_target_slot_id: Number(targetSlot.id)
+            }
+        );
+
+        if (error) throw error;
+
+        if (!data?.success) {
+            throw new Error(
+                data?.message || "Unable to transfer registration."
+            );
+        }
+
+        showToast(data.message || "Registration transferred successfully.");
+
+        await loadActivities();
+
+    } catch (error) {
+        console.error("Transfer registration error:", error);
+        showToast(error.message || "Transfer failed.");
+        await loadActivities();
     }
 }
 

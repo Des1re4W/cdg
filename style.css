@@ -2803,3 +2803,11 @@ h1 {
     opacity: .55;
     cursor: not-allowed;
 }
+#callerActions[hidden],
+#callerActions {
+    display: none !important;
+}
+
+#callerActions:not([hidden]) {
+    display: flex !important;
+}
