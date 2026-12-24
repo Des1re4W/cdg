@@ -176,75 +176,113 @@ const esc = value =>
 // ==========================================
 // ACTIVE CALLED COMPOSITIONS
 // ==========================================
-
 async function loadActiveCalls() {
     const callerFilter = $("callerFilter");
     const info = $("calledCompositionInfo");
 
+    console.log("========== LOAD ACTIVE CALLS ==========");
+
+    if (!callerFilter) {
+        console.error(
+            "MISSING HTML ELEMENT: #callerFilter"
+        );
+        return;
+    }
+
     try {
+        console.log("Calling composition_list_active_calls...");
+
         const { data, error } = await supabaseClient.rpc(
             "composition_list_active_calls"
         );
+
+        console.log("RPC DATA:", data);
+        console.log("RPC ERROR:", error);
 
         if (error) throw error;
 
         if (!data?.success) {
             throw new Error(
-                data?.message || "Unable to load compositions."
+                data?.message || "RPC did not return success."
             );
         }
 
-        activeCalls = data.activities || [];
+        activeCalls = Array.isArray(data.activities)
+            ? data.activities
+            : [];
 
-        const previousCaller = callerFilter?.value || "";
+        activeCalls = activeCalls.filter(activity =>
+            activity &&
+            (activity.id ?? activity.activity_id) != null &&
+            activity.host_ign
+        );
 
-        const callers = [
-            ...new Set(
-                activeCalls
-                    .map(activity => activity.host_ign)
-                    .filter(Boolean)
-            )
-        ];
+        console.log(
+            "VALID ACTIVE COMPOSITIONS:",
+            activeCalls.length,
+            activeCalls
+        );
 
-        if (!callerFilter) {
-            throw new Error("Caller filter element not found.");
-        }
+        const previousId = String(
+            selectedActivity?.id ??
+            selectedActivity?.activity_id ??
+            callerFilter.value ??
+            ""
+        );
 
         callerFilter.innerHTML = "";
 
-        if (callers.length === 0) {
+        if (activeCalls.length === 0) {
             callerFilter.innerHTML =
-                '<option value="">No active callers</option>';
+                '<option value="">No active compositions</option>';
 
             selectedActivity = null;
             roster = [];
 
             if (info) {
                 info.textContent =
-                    "No composition has been called yet.";
+                    "No active composition has been called yet.";
             }
 
             populateRoles();
             render();
+
             return;
         }
 
-        callers.forEach(ign => {
+        activeCalls.forEach(activity => {
+            const id = String(
+                activity.id ?? activity.activity_id
+            );
+
             const option = document.createElement("option");
 
-            option.value = ign;
-            option.textContent = ign;
+            option.value = id;
+            option.textContent =
+                `${activity.host_ign} — ${activity.activity_name || "Untitled Composition"} (#${id})`;
 
             callerFilter.appendChild(option);
         });
 
-        const selectedCaller = callers.includes(previousCaller)
-            ? previousCaller
-            : callers[0];
+        const exists = activeCalls.some(activity =>
+            String(activity.id ?? activity.activity_id) === previousId
+        );
 
-        callerFilter.value = selectedCaller;
+        callerFilter.value = exists
+            ? previousId
+            : String(
+                activeCalls[0].id ??
+                activeCalls[0].activity_id
+            );
+
+        console.log(
+            "DROPDOWN SELECTED ID:",
+            callerFilter.value
+        );
 
         displaySelectedCallerComposition();
+
+        console.log("COMPOSITION DISPLAY FINISHED.");
 
     } catch (error) {
         console.error(
@@ -254,33 +292,44 @@ async function loadActiveCalls() {
 
         if (info) {
             info.textContent =
-                "Failed to load called compositions.";
+                `Failed to load called compositions: ${error.message}`;
         }
+
+        showToast(
+            error.message || "Unable to load compositions.",
+            "error"
+        );
     }
 }
+
 
 // ==========================================
 // DISPLAY SELECTED CALLER
 // ==========================================
-
 function displaySelectedCallerComposition() {
     const callerFilter = $("callerFilter");
     const info = $("calledCompositionInfo");
 
-    if (!callerFilter) return;
+    if (!callerFilter) {
+        console.error("MISSING #callerFilter");
+        return;
+    }
 
-    const selectedCaller = callerFilter.value;
+    const selectedId = String(callerFilter.value || "");
 
-    selectedActivity = activeCalls.find(
-        activity => activity.host_ign === selectedCaller
+    selectedActivity = activeCalls.find(activity =>
+        String(activity.id ?? activity.activity_id) === selectedId
     ) || null;
+
+    console.log("DISPLAY SELECTED ID:", selectedId);
+    console.log("MATCHED ACTIVITY:", selectedActivity);
 
     if (!selectedActivity) {
         roster = [];
 
         if (info) {
             info.textContent =
-                "This caller has no active composition.";
+                "This composition is no longer available.";
         }
 
         populateRoles();
@@ -288,58 +337,63 @@ function displaySelectedCallerComposition() {
         return;
     }
 
+    const parties = Array.isArray(selectedActivity.parties)
+        ? selectedActivity.parties
+        : [];
+
     roster = [];
 
-    (selectedActivity.parties || []).forEach(
-        (party, partyIndex) => {
+    parties.forEach((party, partyIndex) => {
+        const slots = Array.isArray(party.slots)
+            ? party.slots
+            : [];
 
-            (party.slots || []).forEach(slot => {
+        slots.forEach(slot => {
+            const registration = slot.registration;
 
-                const registration = slot.registration;
+            roster.push({
+                id: slot.id,
+                registrationId: registration?.id || null,
 
-                roster.push({
-                    id: slot.id,
-                    registrationId: registration?.id || null,
+                party: partyIndex + 1,
+                slot: Number(slot.slot_number),
 
-                    party: partyIndex + 1,
-                    slot: Number(slot.slot_number),
+                notes: slot.notes || "",
+                role: slot.role || "",
+                weapon: slot.weapon || "",
 
-                    notes: slot.notes || "",
-                    role: slot.role || "",
-                    weapon: slot.weapon || "",
+                ign: registration?.player_ign || "",
+                registrationStatus:
+                    registration?.registration_status || "",
 
-                    ign: registration?.player_ign || "",
+                offhand: slot.offhand || "",
+                head: slot.head || "",
+                chest: slot.chest || "",
+                boots: slot.shoes || "",
+                cape: slot.cape || "",
+                food: slot.food || "",
+                potion: slot.potion || "",
 
-                    registrationStatus:
-                        registration?.registration_status || "",
-
-                    offhand: slot.offhand || "",
-                    head: slot.head || "",
-                    chest: slot.chest || "",
-                    boots: slot.shoes || "",
-                    cape: slot.cape || "",
-                    food: slot.food || "",
-                    potion: slot.potion || "",
-
-                    online: false
-                });
+                online: false
             });
-        }
-    );
+        });
+    });
+
+    console.log("PARTIES FOUND:", parties.length);
+    console.log("SLOTS FOUND:", roster.length);
+    console.log("FINAL ROSTER:", roster);
 
     if (info) {
         info.textContent =
-            `${selectedActivity.activity_name} | ` +
+            `${selectedActivity.activity_name || "Untitled Composition"} | ` +
             `Called by ${selectedActivity.host_ign} | ` +
             `${roster.length} slots | ` +
-            `${selectedActivity.status}`;
+            `ACTIVITY: ${selectedActivity.status} | ` +
+            `REGISTRATION: ${selectedActivity.registration_status || "UNKNOWN"}`;
     }
 
     populateRoles();
     render();
-
-    console.log("SELECTED ACTIVITY:", selectedActivity);
-    console.log("FINAL ROSTER:", roster);
 }
 
 // Register caller filter listener ONCE.
@@ -353,6 +407,26 @@ $("callerFilter")?.addEventListener("change", () => {
 
 let registrationAvailable = false;
 
+
+function readAvailability(data) {
+    if (typeof data === "boolean") {
+        return data;
+    }
+
+    if (
+        data &&
+        typeof data === "object" &&
+        typeof data.availability === "boolean"
+    ) {
+        return data.availability;
+    }
+
+    throw new Error(
+        "Unexpected availability response: " +
+        JSON.stringify(data)
+    );
+}
+
 async function loadAvailability() {
     try {
         const { data, error } = await supabaseClient.rpc(
@@ -361,18 +435,27 @@ async function loadAvailability() {
 
         if (error) throw error;
 
-        registrationAvailable = data === true;
+        // SQL function RETURNS boolean
+        if (typeof data !== "boolean") {
+            throw new Error(
+                "Invalid availability response: " + JSON.stringify(data)
+            );
+        }
+
+        registrationAvailable = data;
+
+        console.log("REGISTRATION AVAILABILITY:", registrationAvailable);
+
+        updateAvailabilityUI();
 
     } catch (error) {
-        console.error(
-            "AVAILABILITY LOADING ERROR:",
-            error
+        console.error("AVAILABILITY LOADING ERROR:", error);
+
+        showToast(
+            error.message || "Unable to load registration availability.",
+            "error"
         );
-
-        registrationAvailable = false;
     }
-
-    updateAvailabilityUI();
 }
 
 function updateAvailabilityUI() {
@@ -434,39 +517,43 @@ async function toggleAvailability() {
 
         if (error) throw error;
 
-        if (!data?.success) {
+        console.log("SET AVAILABILITY RESPONSE:", data);
+
+        if (!data || data.success !== true) {
             throw new Error(
                 data?.message || "Unable to update registration."
             );
         }
 
-        registrationAvailable =
-            data.availability === true;
+        // SQL function RETURNS jsonb
+        registrationAvailable = data.availability === true;
 
         updateAvailabilityUI();
 
-    } catch (error) {
-        console.error(
-            "AVAILABILITY UPDATE ERROR:",
-            error
-        );
-
-        showToast(
-            error.message || "Unable to update registration.",
-            "error"
-        );
-
-    } finally {
-        button.disabled = false;
-        updateAvailabilityUI();
         showToast(
             registrationAvailable
                 ? "Registration is now open."
                 : "Registration is now closed.",
             "success"
         );
+
+    } catch (error) {
+        console.error("AVAILABILITY UPDATE ERROR:", error);
+
+        showToast(
+            error.message || "Unable to update registration.",
+            "error"
+        );
+
+        // Reload the actual database value after a failed update.
+        await loadAvailability();
+
+    } finally {
+        button.disabled = false;
+        updateAvailabilityUI();
     }
 }
+
 
 $("availabilityButton")?.addEventListener(
     "click",
@@ -529,19 +616,37 @@ function populateRoles() {
 // ==========================================
 // ROSTER RENDERING
 // ==========================================
-
 function render() {
     const rosterElement = $("roster");
+    const sectionTitle = $("sectionTitle");
+    const sectionSubtitle = $("sectionSubtitle");
 
-    if (!rosterElement) return;
+    console.log("RENDER DEBUG:", {
+        selectedActivityId:
+            selectedActivity?.id ?? selectedActivity?.activity_id,
+        selectedActivity: selectedActivity?.activity_name,
+        rosterLength: roster.length,
+        rosterElementFound: !!rosterElement,
+        sectionTitleFound: !!sectionTitle,
+        sectionSubtitleFound: !!sectionSubtitle
+    });
+
+    if (!rosterElement) {
+        console.error(
+            "ROSTER ELEMENT NOT FOUND. Check your HTML for id='roster'."
+        );
+        return;
+    }
 
     if (!selectedActivity || roster.length === 0) {
+        if (sectionTitle) {
+            sectionTitle.textContent = "NO ACTIVE COMPOSITION";
+        }
 
-        $("sectionTitle").textContent =
-            "NO ACTIVE COMPOSITION";
-
-        $("sectionSubtitle").textContent =
-            "Waiting for a caller to set a composition.";
+        if (sectionSubtitle) {
+            sectionSubtitle.textContent =
+                "Waiting for a caller to set a composition.";
+        }
 
         rosterElement.innerHTML = `
             <div class="empty">
@@ -562,7 +667,6 @@ function render() {
     const status = $("statusFilter")?.value || "";
 
     const filtered = roster.filter(player => {
-
         const partyMatch =
             activeParty === "all" ||
             String(player.party) === activeParty;
@@ -589,13 +693,17 @@ function render() {
         );
     });
 
-    $("sectionTitle").textContent =
-        activeParty === "all"
-            ? "ALL PLAYERS"
-            : `PARTY ${activeParty}`;
+    if (sectionTitle) {
+        sectionTitle.textContent =
+            activeParty === "all"
+                ? "ALL PLAYERS"
+                : `PARTY ${activeParty}`;
+    }
 
-    $("sectionSubtitle").textContent =
-        `${selectedActivity.activity_name} · ${filtered.length} slots`;
+    if (sectionSubtitle) {
+        sectionSubtitle.textContent =
+            `${selectedActivity.activity_name || "Untitled Composition"} · ${filtered.length} slots`;
+    }
 
     rosterElement.innerHTML = filtered.length
         ? filtered.map(player => cardHTML(player)).join("")

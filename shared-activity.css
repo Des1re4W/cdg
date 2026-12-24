@@ -639,3 +639,67 @@
     color: #3cf518;
     font-weight: 700;
 }
+
+/* =========================================
+   ACTIVITY SCHEDULE
+========================================= */
+
+.shared-schedule {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px auto 0;
+}
+
+.shared-schedule[hidden] {
+    display: none !important;
+}
+
+.schedule-item {
+    min-width: 180px;
+    padding: 13px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(213, 168, 79, .10),
+        rgba(21, 29, 40, .85)
+    );
+
+    border: 1px solid rgba(213, 168, 79, .25);
+    border-radius: 12px;
+}
+
+.schedule-label {
+    color: #98a7b9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.schedule-item strong {
+    color: #f2d28b;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+@media (max-width: 480px) {
+    .shared-schedule {
+        gap: 8px;
+    }
+
+    .schedule-item {
+        flex: 1;
+        min-width: 140px;
+        padding: 12px 10px;
+    }
+
+    .schedule-item strong {
+        font-size: 13px;
+    }
+}

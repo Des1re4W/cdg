@@ -1,11 +1,42 @@
 let sharedRealtimeChannel = null;
 let sharedRefreshTimer = null;
 let sharedIsLoading = false;
+let sharedRefreshQueued = false;
 let sharedSubscribedActivityId = null;
+let sharedSubscriptionPromise = null;
 const shared$ = id => document.getElementById(id);
 let selectedSharedSlot = null;
 let currentSharedActivity = null;
+let sharedGlobalRegistrationAvailable = false;
+function isSharedActivityOpen() {
+    return String(currentSharedActivity?.status || "")
+        .trim()
+        .toUpperCase() === "OPEN";
+}
+function isSharedRegistrationOpen() {
+    return (
+        isSharedActivityOpen() &&
+        sharedGlobalRegistrationAvailable === true
+    );
+}
+async function loadSharedGlobalAvailability() {
+    const { data, error } = await supabaseClient.rpc(
+        "get_registration_availability"
+    );
 
+    if (error) {
+        console.error("GLOBAL AVAILABILITY ERROR:", error);
+        sharedGlobalRegistrationAvailable = false;
+        return;
+    }
+
+    sharedGlobalRegistrationAvailable = data === true;
+
+    console.log(
+        "SHARED GLOBAL REGISTRATION:",
+        sharedGlobalRegistrationAvailable
+    );
+}
 const sharedCurrentUser = JSON.parse(
     sessionStorage.getItem("currentProfile") || "null"
 );
@@ -17,76 +48,217 @@ if (!sharedCurrentUser?.ign) {
         `login.html?return=${encodeURIComponent(returnUrl)}`
     );
 }
-function subscribeSharedActivity(activityId) {
-    // Remove the previous subscription if one exists.
-    if (sharedRealtimeChannel) {
-        supabaseClient.removeChannel(sharedRealtimeChannel);
-        sharedRealtimeChannel = null;
+async function subscribeSharedActivity(activityId) {
+    const normalizedId = Number(activityId);
+
+    if (!normalizedId) {
+        console.error("Invalid activity ID for Realtime.");
+        return;
     }
 
-    sharedRealtimeChannel = supabaseClient
-        .channel(`shared-activity-${activityId}`)
+    // Avoid creating duplicate subscriptions.
+    if (
+        sharedRealtimeChannel &&
+        sharedSubscribedActivityId === normalizedId
+    ) {
+        console.log(
+            "Already subscribed to activity:",
+            normalizedId
+        );
+        return;
+    }
 
-        // Activity status and details
-        .on(
+    // Prevent simultaneous subscription attempts.
+    if (sharedSubscriptionPromise) {
+        await sharedSubscriptionPromise;
+    }
+
+    sharedSubscriptionPromise = (async () => {
+        if (sharedRealtimeChannel) {
+            console.log("Removing previous Realtime channel.");
+
+            await supabaseClient.removeChannel(
+                sharedRealtimeChannel
+            );
+
+            sharedRealtimeChannel = null;
+            sharedSubscribedActivityId = null;
+        }
+
+        const channelName =
+            `shared-activity-${normalizedId}-${Date.now()}`;
+
+        console.log("Creating Realtime channel:", channelName);
+
+        const channel = supabaseClient.channel(channelName);
+
+        // ==========================================
+        // GLOBAL REGISTRATION AVAILABILITY
+        // ==========================================
+
+        channel.on(
+            "postgres_changes",
+            {
+                event: "UPDATE",
+                schema: "public",
+                table: "active"
+            },
+            async payload => {
+                console.log(
+                    "GLOBAL REGISTRATION EVENT RECEIVED:",
+                    payload
+                );
+
+                await refreshSharedActivity();
+            }
+        );
+
+        // ==========================================
+        // ACTIVITY DETAILS
+        // ==========================================
+
+        channel.on(
             "postgres_changes",
             {
                 event: "*",
                 schema: "public",
                 table: "activities",
-                filter: `id=eq.${activityId}`
+                filter: `id=eq.${normalizedId}`
             },
-            handleSharedRealtimeChange
-        )
+            payload => {
+                console.log("ACTIVITY EVENT:", payload);
+                handleSharedRealtimeChange(payload);
+            }
+        );
 
-        // Party changes
-        .on(
+        // ==========================================
+        // PARTIES
+        // ==========================================
+
+        channel.on(
             "postgres_changes",
             {
                 event: "*",
                 schema: "public",
                 table: "activity_parties",
-                filter: `activity_id=eq.${activityId}`
+                filter: `activity_id=eq.${normalizedId}`
             },
-            handleSharedRealtimeChange
-        )
+            payload => {
+                console.log("PARTY EVENT:", payload);
+                handleSharedRealtimeChange(payload);
+            }
+        );
 
-        // Roster slot changes
-        .on(
+        // ==========================================
+        // ROSTER SLOTS
+        // ==========================================
+
+        channel.on(
             "postgres_changes",
             {
                 event: "*",
                 schema: "public",
                 table: "activity_roster_slots",
-                filter: `activity_id=eq.${activityId}`
+                filter: `activity_id=eq.${normalizedId}`
             },
-            handleSharedRealtimeChange
-        )
+            payload => {
+                console.log("ROSTER SLOT EVENT:", payload);
+                handleSharedRealtimeChange(payload);
+            }
+        );
 
-        // Registration and transfer changes
-        .on(
+        // ==========================================
+        // REGISTRATIONS
+        // ==========================================
+
+        channel.on(
             "postgres_changes",
             {
                 event: "*",
                 schema: "public",
                 table: "activity_members"
             },
-            handleSharedRealtimeChange
-        )
+            payload => {
+                console.log("MEMBER EVENT:", payload);
+                handleSharedRealtimeChange(payload);
+            }
+        );
 
-        .subscribe(status => {
-            console.log("Shared activity realtime:", status);
+        sharedRealtimeChannel = channel;
+        sharedSubscribedActivityId = normalizedId;
+
+        channel.subscribe((status, err) => {
+            console.log(
+                "SHARED REALTIME STATUS:",
+                status
+            );
+
+            if (err) {
+                console.error(
+                    "SHARED REALTIME ERROR:",
+                    err
+                );
+            }
+
+            if (status === "SUBSCRIBED") {
+                console.log(
+                    "REALTIME CONNECTED:",
+                    normalizedId
+                );
+            }
+
+            if (
+                status === "CHANNEL_ERROR" ||
+                status === "TIMED_OUT" ||
+                status === "CLOSED"
+            ) {
+                console.error(
+                    "REALTIME CONNECTION PROBLEM:",
+                    status,
+                    err || ""
+                );
+            }
         });
+    })();
+
+    try {
+        await sharedSubscriptionPromise;
+    } finally {
+        sharedSubscriptionPromise = null;
+    }
 }
+async function refreshSharedActivity() {
+    if (sharedIsLoading) {
+        sharedRefreshQueued = true;
+        return;
+    }
 
+    sharedIsLoading = true;
+
+    try {
+        await loadSharedActivity(true);
+    } finally {
+        sharedIsLoading = false;
+
+        if (sharedRefreshQueued) {
+            sharedRefreshQueued = false;
+
+            setTimeout(() => {
+                refreshSharedActivity();
+            }, 100);
+        }
+    }
+}
 function handleSharedRealtimeChange(payload) {
-    console.log("Shared activity changed:", payload);
+    console.log(
+        "SHARED ACTIVITY DATABASE CHANGE:",
+        payload
+    );
 
-    // Debounce multiple database events into one refresh.
     clearTimeout(sharedRefreshTimer);
 
     sharedRefreshTimer = setTimeout(() => {
-        loadSharedActivity(true);
+        refreshSharedActivity();
     }, 300);
 }
 function getShareCode() {
@@ -256,25 +428,29 @@ function renderSharedParty(party) {
             `
                     : ""}
     `;
-        } else if (currentSharedActivity?.status === "OPEN") {
+        } else if (isSharedRegistrationOpen()) {
             registrationHTML = myRegistration
                 ? `<button type="button"
-                        class="btn primary shared-transfer-btn"
-                        onclick="openSharedTransfer(${Number(slot.id)})">
-                        TRANSFER HERE
-                   </button>`
+                class="btn primary shared-transfer-btn"
+                onclick="openSharedTransfer(${Number(slot.id)})">
+                TRANSFER HERE
+           </button>`
                 : `<button type="button"
-                        class="btn primary shared-register-btn"
-                        onclick="openSharedRegister(${Number(slot.id)})">
-                        REGISTER
-                   </button>`;
+                class="btn primary shared-register-btn"
+                onclick="openSharedRegister(${Number(slot.id)})">
+                REGISTER
+           </button>`;
         } else {
-            registrationHTML = `<span>REGISTRATION CLOSED</span>`;
+            registrationHTML = `
+        <span class="shared-registration-closed">
+            REGISTRATION CLOSED
+        </span>
+    `;
         }
 
         const slotStatus = registration
             ? "REGISTERED"
-            : currentSharedActivity?.status === "OPEN"
+            : isSharedRegistrationOpen()
                 ? "AVAILABLE"
                 : "CLOSED";
 
@@ -406,29 +582,40 @@ function populateSharedRoleFilter() {
     console.log("Available shared roles:", roles);
 }
 function openSharedRegister(slotId) {
-    if (
-        currentSharedActivity?.parties?.some(party =>
-            party.slots?.some(slot =>
-                slot.registration?.player_ign?.toLowerCase() ===
-                sharedCurrentUser?.ign?.toLowerCase()
-            )
+    if (!isSharedRegistrationOpen()) {
+        showCDGToast(
+            "Registration is currently closed for this activity.",
+            "warning"
+        );
+        return;
+    }
+
+    const alreadyRegistered = (
+        currentSharedActivity?.parties || []
+    ).some(party =>
+        (party.slots || []).some(slot =>
+            String(slot.registration?.player_ign || "").toLowerCase() ===
+            String(sharedCurrentUser?.ign || "").toLowerCase()
         )
-    ) {
-        alert("You are already registered in this composition.");
+    );
+
+    if (alreadyRegistered) {
+        showCDGToast(
+            "You are already registered in this composition.",
+            "warning"
+        );
         return;
     }
 
-    if (currentSharedActivity?.status !== "OPEN") {
-        alert("This composition is no longer open.");
-        return;
-    }
-
-    const slot = (currentSharedActivity.parties || [])
+    const slot = (currentSharedActivity?.parties || [])
         .flatMap(party => party.slots || [])
         .find(slot => Number(slot.id) === Number(slotId));
 
     if (!slot || slot.registration) {
-        alert("This slot is no longer available.");
+        showCDGToast(
+            "This slot is no longer available.",
+            "error"
+        );
         loadSharedActivity();
         return;
     }
@@ -525,9 +712,20 @@ async function submitSharedRegistration() {
         return;
     }
 
+    if (!isSharedRegistrationOpen()) {
+        showCDGToast(
+            "Registration is closed. You cannot register for this activity.",
+            "warning"
+        );
+
+        closeSharedRegister();
+        await loadSharedActivity();
+        return;
+    }
+
     const button = shared$("confirmRegister");
     button.disabled = true;
-    button.textContent = "Registering...";
+    button.textContent = "REGISTERING...";
 
     try {
         const isAdmin = sharedCurrentUser.role === true;
@@ -559,13 +757,14 @@ async function submitSharedRegistration() {
             );
         }
 
-        shared$("modalFeedback").textContent =
-            "Registration successful!";
-
-        shared$("modalFeedback").className = "feedback success";
-
         closeSharedRegister();
-        await loadSharedActivity()
+
+        showCDGToast(
+            "Registration successful!",
+            "success"
+        );
+
+        await loadSharedActivity();
 
     } catch (error) {
         console.error("Shared registration error:", error);
@@ -580,12 +779,14 @@ async function submitSharedRegistration() {
     }
 }
 
-
 let selectedTransferSlot = null;
 
 function openSharedTransfer(newSlotId) {
-    if (currentSharedActivity?.status !== "OPEN") {
-        alert("This composition is no longer open.");
+    if (!isSharedRegistrationOpen()) {
+        showCDGToast(
+            "Transfers are currently disabled because registration is closed.",
+            "warning"
+        );
         return;
     }
 
@@ -645,7 +846,16 @@ async function submitSharedTransfer() {
     const newSlotId = Number(selectedTransferSlot);
 
     if (!newSlotId) return;
+    if (!isSharedRegistrationOpen()) {
+        showCDGToast(
+            "Registration is closed. Transfers are disabled.",
+            "warning"
+        );
 
+        closeSharedTransfer();
+        await loadSharedActivity();
+        return;
+    }
     const button = shared$("confirmTransfer");
     button.disabled = true;
     button.textContent = "TRANSFERRING...";
@@ -700,6 +910,7 @@ async function submitSharedTransfer() {
 
 async function loadSharedActivity(isRealtimeRefresh = false) {
     filterSharedSlots();
+    await loadSharedGlobalAvailability();
     const code = getShareCode();
 
     if (!code) {
@@ -729,16 +940,32 @@ async function loadSharedActivity(isRealtimeRefresh = false) {
 
         currentSharedActivity = {
             ...activity,
+
+            status: String(activity?.status || "")
+                .trim()
+                .toUpperCase(),
+
+            registration_status: String(
+                activity?.registration_status || ""
+            ).trim().toUpperCase(),
+
             parties
         };
-
+        console.log("ACTIVITY ID:", activity.id);
+        console.log("ACTIVITY STATUS:", activity.status);
+        console.log("REGISTRATION STATUS FROM RPC:", activity.registration_status);
+        console.log("NORMALIZED REGISTRATION STATUS:", currentSharedActivity.registration_status);
+        console.log("IS ACTIVITY OPEN:", isSharedActivityOpen());
+        console.log("IS REGISTRATION OPEN:", isSharedRegistrationOpen());
+        console.log("Shared activity status:", currentSharedActivity.status);
+        console.log("FULL ACTIVITY RESPONSE:", data.activity);
+        console.log("STATUS CHECK:", isSharedActivityOpen());
         // Subscribe only once per activity.
         if (
             !sharedRealtimeChannel ||
-            sharedSubscribedActivityId !== activity.id
+            sharedSubscribedActivityId !== Number(activity.id)
         ) {
-            subscribeSharedActivity(activity.id);
-            sharedSubscribedActivityId = activity.id;
+            await subscribeSharedActivity(activity.id);
         }
 
         shared$("activityName").textContent =
@@ -748,7 +975,12 @@ async function loadSharedActivity(isRealtimeRefresh = false) {
             activity.description || "";
 
         shared$("activityMeta").textContent =
-            `HOST: ${activity.host_ign} | STATUS: ${activity.status}`;
+            `HOST: ${activity.host_ign} | ` +
+            `ACTIVITY: ${activity.status} | ` +
+            `REGISTRATION: ${currentSharedActivity.registration_status}`;
+
+        // Display scheduled date and time
+        renderActivitySchedule(activity);
 
         shared$("sharedParty1").innerHTML =
             parties[0] ? renderSharedParty(parties[0]) : "";
@@ -869,4 +1101,38 @@ document.addEventListener("DOMContentLoaded", () => {
     loadSharedActivity();
 });
 
+function renderActivitySchedule(activity) {
+    const schedule = document.getElementById("activitySchedule");
+    const dateElement = document.getElementById("activityScheduleDate");
+    const timeElement = document.getElementById("activityScheduleTime");
 
+    if (!schedule || !dateElement || !timeElement) return;
+
+    if (!activity?.scheduled_at) {
+        schedule.hidden = true;
+        return;
+    }
+
+    const scheduledDate = new Date(activity.scheduled_at);
+
+    if (Number.isNaN(scheduledDate.getTime())) {
+        schedule.hidden = true;
+        return;
+    }
+
+    dateElement.textContent = scheduledDate.toLocaleDateString("en-US", {
+        timeZone: "UTC",
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+    });
+
+    timeElement.textContent = scheduledDate.toLocaleTimeString("en-US", {
+        timeZone: "UTC",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }) + " UTC";
+
+    schedule.hidden = false;
+}
